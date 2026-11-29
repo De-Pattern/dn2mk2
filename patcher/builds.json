@@ -1,5 +1,20 @@
 [
  {
+  "version": "0.76-t2",
+  "name": "STEREO",
+  "sha256": "781b7f3351a57c3d0d9b98e626c7b2cf362130d1bc18c9551872487269c5015b",
+  "zip": "dnfw-v0.76-t2.zip",
+  "inputs": [
+   "dn2",
+   "dt2",
+   "md",
+   "mnm"
+  ],
+  "zip_sha256": "10fc228fcbf6b1a57417c1153b059e2d814bdcfdf3e8d278d82021157f26a858",
+  "file": "DN2mod_v0.76-t2_STEREO_OS1.11.syx",
+  "test": true
+ },
+ {
   "version": "0.76-t1",
   "name": "STEREO",
   "sha256": "532b451d5981ed383fe272afb16da78ee4d221b58eeed38ca6ad43ab69ff8dd5",
