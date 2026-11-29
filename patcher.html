@@ -122,6 +122,10 @@ input[type=file] { display: none; }
 
 /* cards */
 .cards { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; align-items: start; }
+/* the left column: the MOD's card, then community forks beneath it (owner: no third column) */
+.lcol { display: grid; gap: 22px; align-content: start; min-width: 0; }
+#forks[hidden] { display: none; }
+#forks .fork-src { font-size: 12px; color: var(--dim); }
 .card { background: rgba(12,13,15,.94); border: 2px solid var(--edge); border-radius: 14px; padding: 22px 16px 16px; min-width: 0; }
 .card-h { display: grid; grid-template-columns: auto 1fr auto; gap: 6px 22px; align-items: start; padding: 0 6px 18px; margin-bottom: 16px; border-bottom: 1px solid var(--line2); position: relative; }
 .card-h .ico { padding-top: 4px; }
@@ -335,6 +339,7 @@ html.icur #icur.show { display: block; }
   </section>
 
   <main class="cards">
+    <div class="lcol">
     <!-- ===================== DN2 mk2 MOD ===================== -->
     <section class="card" id="mod" aria-labelledby="modTitle">
       <div class="card-h">
@@ -412,6 +417,36 @@ html.icur #icur.show { display: block; }
         </div>
       </div>
     </section>
+
+    <!-- ===================== COMMUNITY FORKS (beneath the MOD; filled from builds.json's fork entries) ===================== -->
+    <section class="card" id="forks" aria-labelledby="forksTitle" hidden>
+      <div class="card-h">
+        <svg class="ico" width="48" height="48"><use href="#i-layers"/></svg>
+        <div>
+          <h2 id="forksTitle">COMMUNITY FORKS</h2>
+          <p>Other builders' lines of the DN2 mk2 mod. Each version listed here passed the same ship gate as the mod, run here on that exact file, and builds from the same stock files as the mod's step 2.</p>
+        </div>
+      </div>
+      <div class="warnbox">
+        <b>Before you flash a fork</b>
+        <ul>
+          <li>A fork is its builder's work, not a version of the mod: its features, fixes and support come from them. Report its bugs in its own channel.</li>
+          <li>A fork starts from an older version of the mod, so it does not have the mod's later changes (its note says which version it starts from).</li>
+          <li>Projects saved on a fork may not open the same on the mod or stock. Save a copy before switching.</li>
+        </ul>
+      </div>
+      <div class="step">
+        <h3 class="step-h"><svg width="22" height="22"><use href="#i-layers"/></svg>Version</h3>
+        <div class="step-b">
+          <div class="row"><select id="fver" aria-label="Fork version"></select><span id="fverNote" class="pill warn">loading…</span></div>
+          <p id="fdesc" class="note"></p>
+          <p class="fork-src">Source: <a id="fsrc" href="#" target="_blank" rel="noopener"></a></p>
+          <div class="row"><button id="fuse" class="primary">Build it with the MOD's steps 2-4</button></div>
+          <p class="note">This selects the fork in the MOD's step 1. Then use the MOD's step 2 (the same stock files), 3 (Build) and 4 (Flash).</p>
+        </div>
+      </div>
+    </section>
+    </div>
 
     <!-- ===================== RIFT ===================== -->
     <section class="card" id="rift" aria-labelledby="riftTitle">
@@ -596,8 +631,27 @@ fetch("patcher/builds.json", { cache: "no-cache" }).then(r => r.json()).then(lis
     + (frk.length ? `<optgroup label="COMMUNITY FORKS: other builders' lines, gated here">${frk.map(b => opt(b, false)).join("")}</optgroup>` : "");
   note(rel[0] || list[0]);
   ready();
+  forkCard(frk);
   try { status.mod = { rel, tst }; paintStatus(); } catch (e) { /* the strip is only a summary */ }
 }).catch(() => { $("#verNote").textContent = "could not load the list"; $("#verNote").className = "pill bad"; status.fail = true; paintStatus(); });
+// community forks: a card beneath the MOD's (owner, 2026-11-29), built through the MOD's own steps
+function forkCard(frk) {
+  if (!frk.length) return;
+  $("#forks").hidden = false;
+  $("#fver").innerHTML = frk.map(b => `<option value="${b.version}">${b.fork.by}: v${b.version} ${b.name}</option>`).join("");
+  const show = () => {
+    const b = frk.find(x => x.version === $("#fver").value) || frk[0];
+    $("#fverNote").textContent = `by ${b.fork.by} · sha256 ${b.sha256.slice(0, 12)}…`;
+    $("#fdesc").textContent = b.fork.note;
+    const src = b.fork.source.startsWith("http") ? b.fork.source : "https://" + b.fork.source;
+    $("#fsrc").href = src; $("#fsrc").textContent = b.fork.source;
+  };
+  $("#fver").onchange = show; show();
+  $("#fuse").onclick = () => {
+    $("#ver").value = $("#fver").value; $("#ver").onchange();
+    document.getElementById("mod").scrollIntoView({ behavior: "smooth", block: "start" });
+  };
+}
 function note(b) {
   const n = $("#verNote");
   if (!b) { n.textContent = "none"; return; }
