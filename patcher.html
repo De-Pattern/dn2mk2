@@ -578,10 +578,12 @@ addEventListener("online", net); addEventListener("offline", net); net();
 fetch("patcher/builds.json", { cache: "no-cache" }).then(r => r.json()).then(list => {
   builds = list;
   // test builds (a feature branch, gated like any other) are listed apart, never the latest
-  const rel = list.filter(b => !b.test), tst = list.filter(b => b.test);
-  const opt = (b, latest) => `<option value="${b.version}">${label(b)} ${b.name}${latest ? " (latest)" : ""}${b.test ? " · TEST" : ""}</option>`;
+  // community forks (another builder's line, gated here like ours) are listed apart again, never the latest
+  const rel = list.filter(b => !b.test && !b.fork), tst = list.filter(b => b.test && !b.fork), frk = list.filter(b => b.fork);
+  const opt = (b, latest) => `<option value="${b.version}">${label(b)} ${b.name}${latest ? " (latest)" : ""}${b.test ? " · TEST" : ""}${b.fork ? " · by " + b.fork.by : ""}</option>`;
   $("#ver").innerHTML = rel.map((b, i) => opt(b, !i)).join("")
-    + (tst.length ? `<optgroup label="TEST builds: unreleased, may change">${tst.map(b => opt(b, false)).join("")}</optgroup>` : "");
+    + (tst.length ? `<optgroup label="TEST builds: unreleased, may change">${tst.map(b => opt(b, false)).join("")}</optgroup>` : "")
+    + (frk.length ? `<optgroup label="COMMUNITY FORKS: other builders' lines, gated here">${frk.map(b => opt(b, false)).join("")}</optgroup>` : "");
   note(rel[0] || list[0]);
   ready();
   try { status.mod = { rel, tst }; paintStatus(); } catch (e) { /* the strip is only a summary */ }
@@ -589,8 +591,9 @@ fetch("patcher/builds.json", { cache: "no-cache" }).then(r => r.json()).then(lis
 function note(b) {
   const n = $("#verNote");
   if (!b) { n.textContent = "none"; return; }
-  n.textContent = (b.test ? "TEST build: unreleased, may change. " : "") + "sha256 " + b.sha256.slice(0, 12) + "…";
-  n.className = "pill" + (b.test ? " warn" : "");
+  n.textContent = (b.fork ? `Community fork by ${b.fork.by} (${b.fork.note}). Source: ${b.fork.source}. ` : "")
+    + (b.test ? "TEST build: unreleased, may change. " : "") + "sha256 " + b.sha256.slice(0, 12) + "…";
+  n.className = "pill" + (b.test || b.fork ? " warn" : "");
 }
 $("#ver").onchange = () => { const b = cur(); failed = false; note(b); out = null; $("#save").disabled = true; $("#result").textContent = ""; ready(); };
 
