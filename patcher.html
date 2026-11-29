@@ -230,6 +230,14 @@ footer .net::before { content: "● "; }
 .device.playing .anim { opacity: 1; }
 .device.playing .still { opacity: 0; }
 .device .still { transition: opacity .3s ease; }
+/* the pointer: the Windows "Inverted" style (owner, 2026-11-29): an arrow, a hand over what can be clicked and an
+   I-beam over text fields, each inverting what is under it (difference blend). Mouse and trackpad only */
+html.icur, html.icur * { cursor: none !important; }
+#icur { position: fixed; left: 0; top: 0; width: 24px; height: 24px; pointer-events: none; z-index: 2147483647;
+  mix-blend-mode: difference; display: none; will-change: transform; }
+html.icur #icur.show { display: block; }
+#icur svg { position: absolute; left: 0; top: 0; shape-rendering: crispEdges; display: none; }
+#icur[data-k="a"] .ca, #icur[data-k="h"] .ch, #icur[data-k="t"] .ct { display: block; }
 </style>
 </head>
 <body id="top">
@@ -973,6 +981,34 @@ $("#rsave").onclick = () => {
   watch("mgate", "https://raw.githubusercontent.com/De-Pattern/dn2mk2-firmware/gate-status/status.json", "mod");
   watch("rgate", "https://raw.githubusercontent.com/De-Pattern/DN2-Rift/gate-status/status.json", "rift");
 }
+</script>
+<div id="icur" data-k="a" aria-hidden="true">
+  <svg class="ca" width="12" height="19" viewBox="0 0 12 19"><path fill="#fff" d="M0 0h1v1h-1zM0 1h2v1h-2zM0 2h3v1h-3zM0 3h4v1h-4zM0 4h5v1h-5zM0 5h6v1h-6zM0 6h7v1h-7zM0 7h8v1h-8zM0 8h9v1h-9zM0 9h10v1h-10zM0 10h11v1h-11zM0 11h12v1h-12zM0 12h7v1h-7zM0 13h3v1h-3zM4 13h4v1h-4zM0 14h2v1h-2zM4 14h4v1h-4zM0 15h1v1h-1zM5 15h4v1h-4zM5 16h4v1h-4zM6 17h3v1h-3zM6 18h2v1h-2z"/></svg>
+  <svg class="ch" width="16" height="19" viewBox="0 0 16 19"><path fill="#fff" d="M5 0H8V1H8V7H10V7H12V8H14V9H15V16H14V18H13V19H5V18H4V16H3V14H2V12H1V10H0V8H3V9H4V10H5Z"/></svg>
+  <svg class="ct" width="9" height="18" viewBox="0 0 9 18"><path fill="#fff" d="M0 0H3V1H6V0H9V1H5V17H9V18H6V17H3V18H0V17H4V1H0Z"/></svg>
+</div>
+<script>
+(function () {
+  if (!window.matchMedia || !matchMedia("(hover: hover) and (pointer: fine)").matches) return;
+  var c = document.getElementById("icur"); if (!c) return;
+  document.documentElement.classList.add("icur");
+  var HOT = { a: [0, 0], h: [6, 0], t: [4, 9] };
+  var CLICK = "a,button,label,select,summary,[role=button],input[type=file],input[type=checkbox],input[type=radio],input[type=range],.file,.man,tr.folder td,tr.up td,.crumb a";
+  var TEXT = "input:not([type]),input[type=text],input[type=search],input[type=number],input[type=email],input[type=url],textarea,[contenteditable=true]";
+  var x = -100, y = -100, k = "a", raf = 0;
+  function draw() { raf = 0; var h = HOT[k]; c.style.transform = "translate(" + (x - h[0]) + "px," + (y - h[1]) + "px)"; }
+  document.addEventListener("pointermove", function (e) {
+    if (e.pointerType && e.pointerType !== "mouse") { c.classList.remove("show"); return; }
+    x = e.clientX; y = e.clientY;
+    var t = e.target, nk = "a";
+    if (t && t.closest) { if (t.closest(TEXT)) nk = "t"; else if (t.closest(CLICK) && !t.closest(":disabled")) nk = "h"; }
+    if (nk !== k) { k = nk; c.setAttribute("data-k", k); }
+    c.classList.add("show");
+    if (!raf) raf = requestAnimationFrame(draw);
+  }, { passive: true });
+  document.addEventListener("pointerout", function (e) { if (!e.relatedTarget) c.classList.remove("show"); });
+  window.addEventListener("blur", function () { c.classList.remove("show"); });
+})();
 </script>
 </body>
 </html>
