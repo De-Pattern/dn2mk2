@@ -1,5 +1,18 @@
 [
  {
+  "version": "0.32",
+  "name": "HOLD",
+  "sha256": "fc32c376458e3dcc0241f503e5d7fd0270ccc96c524aad0e909713494ab07a13",
+  "zip": "dnfw-v0.32.zip",
+  "inputs": [
+   "dn2",
+   "dt2",
+   "md"
+  ],
+  "zip_sha256": "eb836b7f89fb39ce441c52ce708c4cb13b61ffbd21617d6bb66c09915bb9e5f8",
+  "file": "RIFT_v0.32_HOLD_OS1.11.syx"
+ },
+ {
   "version": "0.30",
   "name": "LEAN",
   "sha256": "0aab3b435fc5eb6057eb0abce6f9f633efc368163cc4aca3966864a3948bad86",
