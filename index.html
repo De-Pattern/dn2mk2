@@ -50,6 +50,7 @@ td input[type=number] { padding: 3px 6px; font-family: ui-monospace, Consolas, m
 td input[type=text] { width: 7.5em; padding: 3px 6px; font-family: ui-monospace, Consolas, monospace; text-transform: uppercase; }
 tr[draggable=true] { cursor: grab; }
 tr.dragging { opacity: .4; }
+#libT tr.over td, .crumb a.over { background: color-mix(in srgb, var(--accent) 22%, transparent); outline: 1px dashed var(--accent); }
 tr.lfold td { font-weight: 600; cursor: pointer; }
 tr.lfold button.tw { background: none; border: 0; color: var(--dim); font: inherit; width: 1.4em; padding: 0; cursor: pointer; }
 tr.lfold .fico { color: var(--accent); vertical-align: -1px; margin-right: 2px; }
@@ -183,6 +184,7 @@ label.proj-only { max-width: 100%; }
       <div class="pane" id="rightPane">
         <div class="pane-head"><b>Digitone II</b> <span id="crumb" class="crumb"></span><span class="spacer"></span>
           <button id="newFolderBtn" class="lib-only" disabled>New folder</button>
+          <select id="moveSel" class="lib-only" disabled aria-label="Move the selected samples and folders" title="Move the ticked samples and folders into a folder (v0.79 or later on the instrument)"><option value="">Move to…</option></select>
           <button id="delSelBtn" class="lib-only" disabled>Delete selected</button>
           <button id="reloadBtn" title="Read the instrument again" disabled>↻</button>
         </div>
@@ -196,7 +198,7 @@ label.proj-only { max-width: 100%; }
       </div>
     </div>
     <datalist id="folderList"></datalist>
-    <p class="note">Select samples on the left and press Send, or drag them onto the right; audio files dropped straight onto the +Drive go into the folder that is open. Names: the instrument's list shows the whole name (up to 35 characters); the seven letters under it are its short name. A dropped folder's samples get its name as their folder, and its folders stay folders inside it (v0.40 or later on the instrument; six levels at most, deeper files go into the sixth; before v0.40, each path is one folder). Ticked folders are deleted with their samples (v0.35 or later on the instrument; before that, empty folders go on the instrument: +DRIVE, RIGHT). Moving and renaming: on the instrument.</p>
+    <p class="note">Select samples on the left and press Send, or drag them onto the right; audio files dropped straight onto the +Drive go into the folder that is open. Names: the instrument's list shows the whole name (up to 35 characters); the seven letters under it are its short name. A dropped folder's samples get its name as their folder, and its folders stay folders inside it (v0.40 or later on the instrument; six levels at most, deeper files go into the sixth; before v0.40, each path is one folder). Ticked folders are deleted with their samples (v0.35 or later on the instrument; before that, empty folders go on the instrument: +DRIVE, RIGHT). Moving: drag samples or folders onto a folder or onto the path above the list, or tick them and use Move to… (v0.79 or later on the instrument; before that, MOVE SELECTED on the instrument). Renaming: on the instrument.</p>
   </section>
 
   <section>
@@ -262,7 +264,7 @@ const DN2 = (() => {
     CMD: { HELLO: 1, WRITE: 2, STATUS: 3, BEGIN: 8, END: 9, DIR: 10, DIAG: 24, SCAN: 25, ENTRY: 27 },
     /* v0.31 (sample link 5): the +Drive's library, little-endian (csrc/sampler/lib.c) */
     LIB: { INFO: 16, FOLDER: 17, BEGIN: 18, WRITE: 19, END: 20, LIST: 21, DELETE: 22, FOLDERS: 23, DROP: 26,
-           FOLDER_IN: 30, TREE: 31 }, LIB_CAP: 2048,
+           FOLDER_IN: 30, TREE: 31, MOVE: 32, MOVE_FOLDER: 33 }, LIB_CAP: 2048,
     /* v0.40 (sample link 7): folders inside folders, six levels at most (lib.c LIB_DEPTH,
      * dnfw.sampler.libtree); a dropped folder's path kept whole until it is sent */
     LIB_DEPTH: 6, PATH_MAX: 200,
@@ -1060,10 +1062,10 @@ if (typeof module !== "undefined") module.exports = DN2;
     if (!lr) { $("crumb").textContent = ""; $("libNote").textContent = ""; return; }
     while (libAt != null && !lr.folders[libAt] && !lr.rows.some(e => e.folder === libAt)) libAt = libParent(libAt) < 0 ? null : libParent(libAt);   /* gone: the nearest above */
     const crumb = $("crumb"); crumb.innerHTML = "";
-    const top = document.createElement(libAt == null ? "span" : "a"); top.textContent = "+DRIVE"; crumb.append(top);
+    const top = document.createElement(libAt == null ? "span" : "a"); top.textContent = "+DRIVE"; crumb.append(top); moveTarget(top, -1);
     if (libAt != null) {                /* v0.40: each level of the path a link up to it */
       top.onclick = () => openFolder(null);
-      libChain(libAt).forEach(g => { crumb.append(" / "); const a = document.createElement(g === libAt ? "span" : "a"); a.textContent = libFolder(g); if (g !== libAt) a.onclick = () => openFolder(g); crumb.append(a); });
+      libChain(libAt).forEach(g => { crumb.append(" / "); const a = document.createElement(g === libAt ? "span" : "a"); a.textContent = libFolder(g); if (g !== libAt) { a.onclick = () => openFolder(g); moveTarget(a, g); } crumb.append(a); });
     }
     const add = (html, cls, onopen) => { const tr = document.createElement("tr"); tr.innerHTML = html; if (cls) tr.className = cls; if (onopen) tr.onclick = e => { if (!e.target.closest("input,button")) onopen(); }; lt.append(tr); return tr; };
     const tick = (key, tr) => { const c = tr.querySelector(".ck input"); if (!c) return; c.checked = libSel.has(key); if (c.checked) tr.classList.add("sel"); c.onchange = e => { e.target.checked ? libSel.add(key) : libSel.delete(key); refresh(); }; };
@@ -1081,6 +1083,7 @@ if (typeof module !== "undefined") module.exports = DN2;
       const what = [n ? n + " sample" + (n > 1 ? "s" : "") : "", subs ? subs + " folder" + (subs > 1 ? "s" : "") : ""].filter(Boolean).join(", ") || "empty";
       const tr = add(`<td class="ck">${n || (f >= 2 && dev.proto >= 6) ? `<input type="checkbox" aria-label="Select the folder">` : ""}</td><td><span class="ico">▸</span>${esc(libFolder(f))} <span class="note">${what}</span></td><td class="num">${n ? fmtSize(bytes) : ""}</td><td></td>`, "folder", () => openFolder(f));
       tick("f" + f, tr); if (n || (f >= 2 && dev.proto >= 6)) keys.push("f" + f);
+      moveTarget(tr, f); if (f >= 2) moveSource(tr, "f" + f);
     });
     if (libAt == null) {
       if (!fs.length) add(`<td></td><td class="note" colspan="3">The library is empty: send samples into it, or make a folder.</td>`);
@@ -1093,7 +1096,7 @@ if (typeof module !== "undefined") module.exports = DN2;
       const seen = new Map(); rows.forEach(e => seen.set(e.name, (seen.get(e.name) || 0) + 1));
       rows.forEach(e => {
         const tr = add(`<td class="ck"><input type="checkbox" aria-label="Select"></td><td class="slot" title="entry ${e.k}">${esc(e.name)}${seen.get(e.name) > 1 ? ` <span class="note">#${e.k}</span>` : ""}</td><td class="num">${fmtSize(2 * e.frames)}</td><td><button class="x" title="Delete from the +Drive">✕</button></td>`);
-        tick(e.k, tr); keys.push(e.k);
+        tick(e.k, tr); keys.push(e.k); moveSource(tr, e.k);
         tr.querySelector(".x").onclick = () => libDelete([e.k]);
       });
       if (!rows.length && !fs.length) add(`<td></td><td class="note" colspan="3">Empty folder: drop audio files here, or select samples on the left and Send.</td>`);
@@ -1101,6 +1104,12 @@ if (typeof module !== "undefined") module.exports = DN2;
     const all = $("libAll"), nk = keys.filter(k => libSel.has(k)).length;
     all.checked = !!keys.length && nk === keys.length; all.indeterminate = nk > 0 && nk < keys.length; all.disabled = !keys.length;
     all.onchange = () => { keys.forEach(k => all.checked ? libSel.add(k) : libSel.delete(k)); refresh(); };
+    const ms = $("moveSel"); ms.style.display = canMove() ? "" : "none";
+    if (canMove()) {
+      const fsAll = lr.folders.map((nm, g) => nm ? g : -1).filter(g => g >= 0).sort((a, b) => libPath(a).localeCompare(libPath(b), undefined, { numeric: true }));
+      ms.innerHTML = `<option value="">Move to…</option><option value="-1">+DRIVE (the top: folders only)</option>` + fsAll.map(g => `<option value="${g}">${esc(libPath(g))}</option>`).join("");
+      ms.disabled = busy || !libSel.size;
+    }
     const free = lr.room != null ? Math.max(0, lr.room - lr.used) : null;
     $("libNote").textContent = `${lr.rows.length} of ${(lr.cap || C.LIB_CAP).toLocaleString()} samples` + (free != null ? ` · ${fmtSize(free)} free` : "") + (libSel.size ? ` · ${selEntries().length} ticked` : "");
   }
@@ -1158,6 +1167,61 @@ if (typeof module !== "undefined") module.exports = DN2;
     libSel.clear();
     try { await readLib(); } catch (x) { log(String(x.message || x)); }
     busy = false; refresh();
+  }
+  /* v0.79 (link 8): the ticked samples and folders into folder TO (-1: the top, folders only).
+   * A folder goes with everything inside it (MOVE FOLDER, 33); a sample in a ticked folder
+   * goes with its folder, not on its own (MOVE, 32). The instrument refuses a folder into
+   * itself or a folder inside it, INCOMING and RECORDED, past six levels, onto a name already
+   * there, and a 31-letter name going inside a folder. */
+  const canMove = () => !!(dev && dev.lib && dev.proto >= 8);
+  async function libMove(ks, folders, to) {
+    const lr = dev && dev.lib; if (busy || !canMove() || (!ks.length && !folders.length)) return;
+    folders = folders.filter(f => f >= 2 && f !== to && !folders.some(g => g !== f && libUnder(f, g)));
+    const rows = lr.rows.filter(e => ks.includes(e.k) && !folders.some(f => libUnder(e.folder, f)) && e.folder !== to);
+    if (to < 0 && rows.length) { log("Samples live in folders: open a folder and drop them there."); if (!folders.length) return; }
+    const into = to < 0 ? "+DRIVE" : libPath(to);
+    busy = true; refresh();
+    let moved = 0, refused = 0;
+    try {
+      for (const f of folders) {
+        if (to >= 0 && libUnder(to, f)) { log(`${libPath(f)}: not into itself or a folder inside it`); refused++; continue; }
+        const ok = await call(C.LIB.MOVE_FOLDER, [f, to < 0 ? 0xFF : to], 10000, 1).then(() => true, () => false);
+        if (ok) { moved++; log(`${libPath(f)}: moved into ${into}`); }
+        else { refused++; log(`${libPath(f)}: not moved (six levels at most; a folder of that name there; INCOMING and RECORDED stay; a 31-letter name needs renaming to 30 first)`); }
+      }
+      if (to >= 0) for (const e of rows) {
+        $("sendState").textContent = `moving ${moved + 1}`;
+        const ok = await call(C.LIB.MOVE, [e.k & 255, e.k >> 8, to], 10000, 1).then(() => true, () => false);
+        ok ? moved++ : refused++;
+        if (!ok) log(`${e.name}: not moved`);
+      }
+      $("sendState").textContent = `moved ${moved}` + (refused ? `, ${refused} refused` : "");
+      $("sendState").className = "pill " + (refused ? "warn" : "ok");
+    } catch (x) { log(String(x.message || x)); $("sendState").textContent = "move failed"; $("sendState").className = "pill bad"; }
+    libSel.clear();
+    try { await readLib(); } catch (x) { log(String(x.message || x)); }
+    busy = false; refresh();
+  }
+  const selFolders = () => [...libSel].filter(k => typeof k === "string" && k[0] === "f").map(k => +k.slice(1));
+  /* a right-side row or path link as a place to drop rows of the +Drive on */
+  function moveTarget(el, to) {
+    el.addEventListener("dragover", e => { if (canMove() && e.dataTransfer.types.includes("application/x-dn2-lib")) { e.preventDefault(); e.dataTransfer.dropEffect = "move"; el.classList.add("over"); } });
+    el.addEventListener("dragleave", () => el.classList.remove("over"));
+    el.addEventListener("drop", e => {
+      if (!e.dataTransfer.types.includes("application/x-dn2-lib")) return;
+      e.preventDefault(); e.stopPropagation(); el.classList.remove("over");
+      libMove(selEntries().map(x => x.k), selFolders(), to);
+    });
+  }
+  /* a right-side row dragged: it, or the ticked ones with it */
+  function moveSource(tr, key) {
+    if (!canMove()) return;
+    tr.draggable = true;
+    tr.addEventListener("dragstart", e => {
+      if (!libSel.has(key)) { libSel.clear(); libSel.add(key); }
+      e.dataTransfer.setData("application/x-dn2-lib", "1"); e.dataTransfer.effectAllowed = "move"; tr.classList.add("dragging");
+    });
+    tr.addEventListener("dragend", () => { tr.classList.remove("dragging"); refresh(); });
   }
   const folderBytes = name => [...String(name).toUpperCase()].map(ch => ch.charCodeAt(0)).filter(c => c >= 32 && c < 127).slice(0, C.FOLDER_MAX);
   async function newFolder() {
@@ -1454,6 +1518,7 @@ if (typeof module !== "undefined") module.exports = DN2;
   $("listAll").onchange = e => { items.forEach(it => { it.sel = e.target.checked; }); refresh(); };
   $("newFolderBtn").onclick = newFolder;
   $("upBtn").onclick = () => openFolder(libAt == null || libParent(libAt) < 0 ? null : libParent(libAt));   /* v0.40: up a level */
+  $("moveSel").onchange = e => { const v = e.target.value; e.target.value = ""; if (v !== "") libMove(selEntries().map(x => x.k), selFolders(), +v); };
   $("delSelBtn").onclick = () => libDelete(selEntries().map(e => e.k), [...libSel].filter(k => typeof k === "string" && k[0] === "f").map(k => +k.slice(1)));
   $("reloadBtn").onclick = async () => { if (busy || !dev) return; busy = true; refresh(); try { await readDir(); await readLib(); } catch (x) { log(String(x.message || x)); } busy = false; refresh(); };
   $("sendBtn").onclick = send;
