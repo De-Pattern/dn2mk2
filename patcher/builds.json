@@ -1,5 +1,19 @@
 [
  {
+  "version": "0.78",
+  "name": "ONEVOICE",
+  "sha256": "637e6e0bda7a2f1b6b0a3e92c24d19acf58534a6ded6f334d9c8c7b5d234fb89",
+  "zip": "dnfw-v0.78.zip",
+  "inputs": [
+   "dn2",
+   "dt2",
+   "md",
+   "mnm"
+  ],
+  "zip_sha256": "06a593771ea5205aa5e9b2c424a5080048d1bc71677b01aac27a4f6d69418077",
+  "file": "DN2mod_v0.78_ONEVOICE_OS1.11.syx"
+ },
+ {
   "version": "0.76-t3",
   "name": "STEREO",
   "sha256": "5b7fc1a7de081655100808cd55bafa263eced162528b6031a7182252dee881f7",

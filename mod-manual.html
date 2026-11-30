@@ -18,7 +18,7 @@ ul{padding-left:20px}li{margin:3px 0}
 h4{font-size:14px;margin:16px 0 4px;color:var(--dim);letter-spacing:.06em}
 ol{padding-left:22px}
 </style></head><body><a class="pdfbtn" href="mod-manual.pdf" download title="The manual as one PDF">Download PDF</a><main><h1>DN2 mk2 MOD</h1>
-<p class="dim">User Manual · For firmware v0.77 LIGHTER, based on Digitone II OS 1.11</p>
+<p class="dim">User Manual · For firmware v0.78 ONEVOICE, based on Digitone II OS 1.11</p>
 <nav><a href="#intro">Introduction</a><a href="#install">Install &amp; recovery</a><a href="#map">Quick reference</a><a href="#perc">PERC</a><a href="#mnm">Monomachine</a><a href="#samples">Sample machines</a><a href="#slice">SLICE &amp; GRID</a><a href="#flex">FLEX &amp; recorder</a><a href="#browser">Samples &amp; +Drive</a><a href="#seq">Sequencer</a><a href="#perform">PERFORM</a><a href="#inkey">In key</a><a href="#tuning">Microtuning</a><a href="#guardrail">DSP limit</a><a href="#dsp">DSP time</a><a href="#stock">Back to stock</a><a href="#versions">Versions</a></nav>
 <h2 id="intro">1. INTRODUCTION</h2>
 <p>The DN2 mk2 MOD is unofficial firmware for the Elektron Digitone II. It adds the following to the instrument:</p>
@@ -509,6 +509,8 @@ ol{padding-left:22px}
 <h2 id="dsp">15. DSP TIME</h2>
 <p>The Machinedrum and Monomachine machines need a lot of DSP time. All tracks share the voices, and the DSP can run out of time when many voices sound at once.</p>
 <p>A guard measures every audio frame. If a voice does not fit, it rests until its next note so that the sound does not break up. Sample voices get DSP time first. Finished voices rest and use no DSP time until their next note.</p>
+<h3 id="s15-0">ONE VOICE FOR HEAVY TRACKS</h3>
+<p>When you change a track to PERC, SLICE or a Monomachine machine from any other kind of machine, the track is set to one voice in VOICE SETUP (v0.78). This keeps the heavy machines from taking voices from the rest of the kit. You can raise VOICES on the track by hand. A change from one of these machines to another, for example from DYN to STAT, keeps the track's VOICES, and a saved pattern keeps the VOICES it was saved with.</p>
 <h3 id="s15-1">15.1 THE LOAD METER</h3>
 <p>Press and hold <span class="k">FUNC</span> on a PERC or Monomachine page. The tempo display shows the DSP load, as the peak of the last half second. The display shows CPU while the guard is leaving a voice out.</p>
 <h2 id="stock">16. RETURNING TO THE STOCK FIRMWARE</h2>
@@ -523,6 +525,7 @@ ol{padding-left:22px}
 <div class="box"><b>Note.</b> Use Overbridge 2.26.10 or later. It is the first version that supports OS 1.11.</div>
 <h2 id="versions">APPENDIX A: VERSION HISTORY</h2>
 <p>Each build contains all earlier builds. Install only the newest one. The test results and known issues for each release are posted in the #announcements channel on Discord.</p>
+<div class="box" id="v0.78"><b>v0.78 · ONEVOICE</b><ul><li>A track changed to PERC, SLICE or a Monomachine machine from another kind of machine starts on one voice, set through VOICE SETUP. You can raise VOICES by hand.</li><li>A change from one of these machines to another keeps the track's VOICES. Saved patterns keep the VOICES they were saved with.</li></ul></div>
 <div class="box" id="v0.77"><b>v0.77 · LIGHTER</b><ul><li>The ColdFire processor does less work in every audio frame. The slide smoother, the MUTE SRC voice pass and the sampler per-voice pass skip themselves when no function uses them. The sample voices are found in one scan per frame.</li><li>In the emulator, a frame takes 41,288 instructions, down from 42,347 in v0.76. Stock OS 1.11 takes 39,924.</li><li>The sound is unchanged. The DSP code is the same as in v0.76.</li></ul></div>
 <div class="box" id="v0.76-t3"><b>v0.76-t3 · STEREO (TEST BUILD)</b><ul><li>Replaces v0.76-t2. Stereo now works on every voice. In t2, a stereo sample changed to mono when the sampler used voices 9–16, and with an FM chord on the low voices the sampler could go silent until a power cycle. On a high voice, the stereo code overwrote the sound of another voice. The stereo code now uses the same voice table as the DSP pan stage.</li><li>All other functions are the same as in v0.76-t2. t3 is built on v0.76 and does not include the changes in v0.77.</li><li>Comb− and Comb+ play the left channel of a stereo sample on both sides. The recorder and FLEX still record in mono.</li></ul></div>
 <p class="dim">v0.76-t3 is listed under TEST in the patcher. v0.77 is the current release. If anything sounds wrong, return to v0.77 for everyday use. Back up the +Drive and projects first.</p>
