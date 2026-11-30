@@ -1,5 +1,18 @@
 [
  {
+  "version": "0.34",
+  "name": "STEADY",
+  "sha256": "1960d1407c9dc84aeebe239433c0a08d3d1d66628ba648080edbef5df1999c66",
+  "zip": "dnfw-v0.34.zip",
+  "inputs": [
+   "dn2",
+   "dt2",
+   "md"
+  ],
+  "zip_sha256": "4bcaab3adb4892e53667b9a017127230dc76ac62f5738c5f2c9eeb3313f4d0cb",
+  "file": "RIFT_v0.34_STEADY_OS1.11.syx"
+ },
+ {
   "version": "0.33",
   "name": "CHORUS",
   "sha256": "9102596d07795180dcd0f56ef2e154bade9191c6e71f345b68d4a7ff426b9ad3",
