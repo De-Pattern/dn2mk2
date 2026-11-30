@@ -50,6 +50,9 @@ td input[type=number] { padding: 3px 6px; font-family: ui-monospace, Consolas, m
 td input[type=text] { width: 7.5em; padding: 3px 6px; font-family: ui-monospace, Consolas, monospace; text-transform: uppercase; }
 tr[draggable=true] { cursor: grab; }
 tr.dragging { opacity: .4; }
+tr.lfold td { font-weight: 600; cursor: pointer; }
+tr.lfold button.tw { background: none; border: 0; color: var(--dim); font: inherit; width: 1.4em; padding: 0; cursor: pointer; }
+tr.lfold .fico { color: var(--accent); vertical-align: -1px; margin-right: 2px; }
 .slot { font-family: ui-monospace, Consolas, monospace; }
 .bar { position: relative; height: 22px; border-radius: 6px; background: var(--bg); border: 1px solid var(--line); overflow: hidden; display: flex; }
 .bar > div { height: 100%; }
@@ -795,6 +798,7 @@ if (typeof module !== "undefined") module.exports = DN2;
     return addFiles(out);
   }
   let loading = null;             /* {done, total, skipped} while a batch of files is read */
+  const closedDirs = new Set();   /* the computer's folders closed in the list (their paths) */
   async function addFiles(files) {
     files = [...files];
     const audio = files.filter(f => AUDIO.test(f.name));
@@ -871,7 +875,7 @@ if (typeof module !== "undefined") module.exports = DN2;
     $("tabLib").setAttribute("aria-selected", lib); $("tabProj").setAttribute("aria-selected", !lib);
     const tb = $("list").tBodies[0]; tb.innerHTML = "";
     const devAt = new Map(dev ? dev.slots.map(s => [s.k, s]) : []);
-    items.forEach((it, k) => {
+    const sampleRow = (it, k, depth) => {
       const tr = document.createElement("tr"); tr.draggable = mode === "fill" || lib; tr.dataset.k = k;
       if (it.sel) tr.className = "sel";
       const sz = DN2.itemBytes(it.w.frames.length, it.slices.length, stOn(it));
@@ -902,8 +906,50 @@ if (typeof module !== "undefined") module.exports = DN2;
         tr.ondragover = e => e.preventDefault();
         tr.ondrop = e => { e.preventDefault(); e.stopPropagation(); const from = +e.dataTransfer.getData("text/plain"); if (Number.isFinite(from) && from !== k) { const [m] = items.splice(from, 1); items.splice(k, 0, m); refresh(); } };
       }
+      if (depth) { const c = tr.children[lib ? 2 : 2]; c.style.paddingLeft = (8 + 18 * depth) + "px"; }
       tb.append(tr);
-    });
+    };
+    if (!lib) items.forEach((it, k) => sampleRow(it, k, 0));
+    else {
+      /* the samples read from the computer as their folders (as Elektron's Transfer shows them):
+       * a row per folder, open or closed, its samples and folders beneath it, indented */
+      const root = { name: "", path: "", kids: new Map(), own: [] };
+      items.forEach((it, k) => {
+        let n = root;
+        String(it.folder || "").split("/").filter(Boolean).forEach(part => {
+          if (!n.kids.has(part)) n.kids.set(part, { name: part, path: n.path ? n.path + "/" + part : part, kids: new Map(), own: [] });
+          n = n.kids.get(part);
+        });
+        n.own.push(k);
+      });
+      const under = n => [...n.own, ...[...n.kids.values()].flatMap(under)];
+      const walk = (n, depth) => {
+        [...n.kids.values()].sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true })).forEach(f => {
+          const ks = under(f), open = !closedDirs.has(f.path), nSel = ks.filter(k => items[k].sel).length;
+          const bytes = ks.reduce((a, k) => a + bpf(items[k]) * items[k].w.frames.length, 0);
+          const tr = document.createElement("tr"); tr.className = "lfold" + (nSel && nSel === ks.length ? " sel" : ""); tr.draggable = true;
+          tr.innerHTML = `<td class="ck"><input type="checkbox" aria-label="Select the folder"></td><td class="slot proj-only"></td>`
+            + `<td colspan="3" style="padding-left:${8 + 18 * depth}px"><button class="tw" aria-expanded="${open}" title="${open ? "Close" : "Open"} the folder">${open ? "▾" : "▸"}</button>`
+            + `<svg class="fico" width="14" height="11" viewBox="0 0 14 11" aria-hidden="true"><path d="M0 1.5A1.5 1.5 0 0 1 1.5 0h3.6l1.4 1.6h6A1.5 1.5 0 0 1 14 3.1v6.4A1.5 1.5 0 0 1 12.5 11h-11A1.5 1.5 0 0 1 0 9.5z" fill="currentColor"/></svg> ${esc(f.name)} <span class="note">${ks.length} sample${ks.length === 1 ? "" : "s"}</span></td>`
+            + `<td class="num proj-only hide-sm"></td><td class="num">${fmtMB(bytes)}</td><td><button class="x" title="Remove the folder from the list">✕</button></td>`;
+          const cb = tr.querySelector(".ck input"); cb.checked = !!nSel && nSel === ks.length; cb.indeterminate = nSel > 0 && nSel < ks.length;
+          cb.onchange = e => { ks.forEach(k => { items[k].sel = e.target.checked; }); refresh(); };
+          const flip = () => { open ? closedDirs.add(f.path) : closedDirs.delete(f.path); refresh(); };
+          tr.querySelector(".tw").onclick = flip;
+          tr.onclick = e => { if (!e.target.closest("input,button")) flip(); };
+          tr.querySelector(".x").onclick = () => { const drop = new Set(ks); items = items.filter((_, k) => !drop.has(k)); refresh(); };
+          tr.ondragstart = e => {      /* the whole folder onto the instrument */
+            items.forEach((x, k) => { x.sel = ks.includes(k); });
+            e.dataTransfer.setData("application/x-dn2-items", "1"); e.dataTransfer.effectAllowed = "copy"; tr.classList.add("dragging");
+          };
+          tr.ondragend = () => { tr.classList.remove("dragging"); refresh(); };
+          tb.append(tr);
+          if (open) walk(f, depth + 1);
+        });
+        n.own.forEach(k => sampleRow(items[k], k, depth));
+      };
+      walk(root, 0);
+    }
     $("dropHint").style.display = items.length ? "none" : "";
     const nSel = items.filter(it => it.sel).length;
     $("listAll").checked = !!items.length && nSel === items.length;
