@@ -1,5 +1,24 @@
 [
  {
+  "version": "0.646",
+  "name": "FORK-KITTITO",
+  "sha256": "7b9f0297cc40bec531df6cf256ef45fbc4355024ffb64e285283ad52485ee0d2",
+  "zip": "dnfw-v0.646.zip",
+  "inputs": [
+   "dn2",
+   "dt2",
+   "md",
+   "mnm"
+  ],
+  "zip_sha256": "cbf7f6ed332cf11dae2be38f5a95a0d2e91e82b5bf1ec67657376a31a950fe99",
+  "file": "DN2mod_v0.646_FORK-KITTITO_OS1.11.syx",
+  "fork": {
+   "by": "kittito",
+   "source": "github.com/marky1389/mnm-fx-and-routing-fork",
+   "note": "Monomachine FX filters, track routing, Machinedrum and Monomachine machines; based on DN2 mk2 v0.63; emulator-tested, flash at your own risk and back up first"
+  }
+ },
+ {
   "version": "0.78",
   "name": "ONEVOICE",
   "sha256": "637e6e0bda7a2f1b6b0a3e92c24d19acf58534a6ded6f334d9c8c7b5d234fb89",
