@@ -7,7 +7,7 @@
     "source": "github.com/marky1389/mnm-fx-and-routing-fork",
     "adds": "Six Monomachine effects in every track's FLTR slot (Chorus, Flanger, Phaser, Ring Mod, Reverb, Flt+Dly), FX TRIG, track routing into up to five other tracks, an FX machine that is an effect bus, and Trig + D sample locks.",
     "status": "In the ship gate",
-    "detail": "The gate has been run on v0.646 here: the unit tests and 40 of its steps have passed. The last step, the machine sweep (12 parts, about four hours here), is still to run. The build appears here, ready to build and flash, once the whole gate clears on that exact file.",
+    "detail": "The gate is running on v0.646 here. Its long last step, the machine sweep, now keeps each part's pass as it goes, so it no longer has to finish inside one job. The build appears here, ready to build and flash, once the whole gate clears on that exact file.",
     "updated": "2026-11-30"
   }
 ]
