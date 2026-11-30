@@ -1,5 +1,18 @@
 [
  {
+  "version": "0.35",
+  "name": "KEEP",
+  "sha256": "fae31f5ebc1cf6b7e17c7100a45a7a8806c1226e310d0b7286e69cb21017e83c",
+  "zip": "dnfw-v0.35.zip",
+  "inputs": [
+   "dn2",
+   "dt2",
+   "md"
+  ],
+  "zip_sha256": "7c06210cc646b5a76dd667d5f220c47dac2d17c83107bce20a8f8570f761ee9a",
+  "file": "RIFT_v0.35_KEEP_OS1.11.syx"
+ },
+ {
   "version": "0.34",
   "name": "STEADY",
   "sha256": "1960d1407c9dc84aeebe239433c0a08d3d1d66628ba648080edbef5df1999c66",
