@@ -15,323 +15,553 @@ td,th{border:1px solid var(--line);padding:5px 8px;text-align:left;vertical-alig
 ul{padding-left:20px}li{margin:3px 0}
 :target{scroll-margin-top:16px}
 .pdfbtn{position:fixed;top:10px;right:14px;z-index:20;font:600 13px/1 'Space Grotesk',ui-sans-serif,system-ui,sans-serif;letter-spacing:.04em;color:#141414;background:#b8901f;border:1px solid #d4aa35;border-radius:8px;padding:9px 13px;text-decoration:none}.pdfbtn:hover{background:#cc9f24}@media print{.pdfbtn{display:none}}
-</style></head><body><a class="pdfbtn" href="mod-manual.pdf" download title="The manual as one PDF">Download PDF</a><main><h1>DN2 mk2 MOD</h1><p class="dim">The manual · covers v0.76 FLOW</p>
-<p>The <b>DN2 mk2 mod</b> is unofficial firmware for the Elektron Digitone II on OS 1.11. It adds the Machinedrum's machines (PERC), eight Monomachine machines, the Digitakt II's sample machines with a sample library on the +Drive, FLEX live buffers, a recorder, Direct Jump, parameter slides, keyboard HOLD and microtuning. Everything stock still works as in Elektron's manual; this page covers only what the mod adds. Not made or supported by Elektron.</p>
-<p class="dim">The version you're running shows as "MOD v…" at the top of the sample browser and over the last frame of the start-up animation.</p>
-<nav><a href="#install">Install &amp; recovery</a><a href="#map">Where things are</a><a href="#perc">PERC</a><a href="#mnm">Monomachine</a><a href="#samples">Sample machines</a><a href="#slice">SLICE &amp; GRID</a><a href="#flex">FLEX</a><a href="#recorder">Recorder</a><a href="#browser">Samples &amp; +Drive</a><a href="#seq">Sequencer</a><a href="#perform">PERFORM</a><a href="#inkey">In key</a><a href="#tuning">Microtuning</a><a href="#guardrail">DSP limit</a><a href="#dsp">DSP time</a><a href="#stock">Back to stock</a><a href="#versions">Versions</a></nav>
-
-<h2 id="install">Install &amp; recovery</h2>
+h4{font-size:14px;margin:16px 0 4px;color:var(--dim);letter-spacing:.06em}
+ol{padding-left:22px}
+</style></head><body><a class="pdfbtn" href="mod-manual.pdf" download title="The manual as one PDF">Download PDF</a><main><h1>DN2 mk2 MOD</h1>
+<p class="dim">User Manual · For firmware v0.77 LIGHTER, based on Digitone II OS 1.11</p>
+<nav><a href="#intro">Introduction</a><a href="#install">Install &amp; recovery</a><a href="#map">Quick reference</a><a href="#perc">PERC</a><a href="#mnm">Monomachine</a><a href="#samples">Sample machines</a><a href="#slice">SLICE &amp; GRID</a><a href="#flex">FLEX &amp; recorder</a><a href="#browser">Samples &amp; +Drive</a><a href="#seq">Sequencer</a><a href="#perform">PERFORM</a><a href="#inkey">In key</a><a href="#tuning">Microtuning</a><a href="#guardrail">DSP limit</a><a href="#dsp">DSP time</a><a href="#stock">Back to stock</a><a href="#versions">Versions</a></nav>
+<h2 id="intro">1. INTRODUCTION</h2>
+<p>The DN2 mk2 MOD is unofficial firmware for the Elektron Digitone II. It adds the following to the instrument:</p>
 <ul>
-<li><b>Stock OS 1.11 only.</b> The mod is built on 1.11 (so there's no Outbox). On 1.12 or later, flashing it takes you back to a 1.11-based OS.</li>
-<li><b>Back up first, every time:</b> the +Drive and your projects, with Elektron Transfer.</li>
-<li>Build the file in the <a href="patcher.html">DN2 Firmware Patcher</a> from your own stock files (the Digitone II 1.11, the Digitakt II, the Machinedrum and the Monomachine OS files). It only lets you save a file that is byte for byte the cleared build. Flash it over USB like any OS update, at low volume.</li>
-<li>Keep the stock OS 1.11 file and a DIN MIDI cable for recovery (the patcher's Flash section). The start-up code and the updater are Elektron's own, untouched.</li>
-<li>Each build contains everything before it: flash only the newest.</li>
+<li>The Machinedrum machines, combined in one machine called PERC.</li>
+<li>Eight Monomachine machines.</li>
+<li>The Digitakt II sample machines, with a sample library stored on the +Drive.</li>
+<li>FLEX, a machine that records into live RAM buffers and plays them back.</li>
+<li>A sample recorder.</li>
+<li>Direct Jump, parameter slides, keyboard HOLD, performance macros, in-key arpeggiation and microtuning.</li>
 </ul>
-
-<h2 id="map">Where things are</h2>
+<p>All stock functions work as described in the Digitone II User Manual. This manual describes only the functions the MOD adds.</p>
+<div class="box"><b>Note.</b> The DN2 mk2 MOD is not made or supported by Elektron.</div>
+<h3 id="s1-1">1.1 CONVENTIONS IN THIS MANUAL</h3>
+<p>This manual uses the following conventions:</p>
+<ul>
+<li>Key names are written in uppercase inside a box. For example, <span class="k">FUNC</span> or <span class="k">YES</span>.</li>
+<li>Key combinations are written with a plus sign. <span class="k">FUNC</span> + <span class="k">SYN</span> means: press and hold <span class="k">FUNC</span>, then press <span class="k">SYN</span>.</li>
+<li>The <i>DATA ENTRY</i> knobs are written as <i>A</i> to <i>H</i>. "Push <i>H</i>" means press the knob down.</li>
+<li>Parameter names, menu names and screen messages are written in uppercase. For example, TUNE, MACHINE SEL or DSP LIMIT.</li>
+<li>The sixteen trig keys are written as <span class="k">[TRIG]</span> keys.</li>
+</ul>
+<h3 id="s1-2">1.2 CHECKING THE FIRMWARE VERSION</h3>
+<p>The installed version appears as "MOD v…" in two places:</p>
+<ul>
+<li>At the top of the sample browser.</li>
+<li>Over the last frame of the start-up animation.</li>
+</ul>
+<h2 id="install">2. INSTALLATION AND RECOVERY</h2>
+<h3 id="s2-1">2.1 REQUIREMENTS</h3>
+<p>The MOD installs only over stock Digitone II OS 1.11. The MOD is built on OS 1.11, so the Outbox function from OS 1.12 is not available. If your Digitone II runs OS 1.12 or later, installing the MOD returns it to an OS based on 1.11.</p>
+<div class="box"><b>Note.</b> Back up your +Drive and your projects with Elektron Transfer before every installation.</div>
+<h3 id="s2-2">2.2 BUILDING THE FIRMWARE FILE</h3>
+<p>You build the firmware file yourself in the <a href="patcher.html">DN2 Firmware Patcher</a>. The patcher requires your own copies of these stock OS files:</p>
+<ul>
+<li>Digitone II OS 1.11</li>
+<li>Digitakt II OS</li>
+<li>Machinedrum OS</li>
+<li>Monomachine OS</li>
+</ul>
+<p>The patcher saves the file only if it matches the cleared build byte for byte.</p>
+<h3 id="s2-3">2.3 INSTALLING</h3>
+<ol>
+<li>Turn the volume down.</li>
+<li>Connect the Digitone II to your computer over USB.</li>
+<li>Send the firmware file the same way as a stock OS update.</li>
+</ol>
+<p>Each build contains all earlier builds. Install only the newest one.</p>
+<h3 id="s2-4">2.4 RECOVERY</h3>
+<p>Keep these two items available in case you need to recover the instrument:</p>
+<ul>
+<li>The stock OS 1.11 file.</li>
+<li>A DIN MIDI cable.</li>
+</ul>
+<p>The Flash section of the patcher describes the recovery procedure. The MOD does not change the start-up code or the updater. Both are Elektron's original code.</p>
+<h2 id="map">3. QUICK REFERENCE</h2>
 <div class="tw"><table>
-<tr><th>New machines</th><td>MACHINE SEL (<span class="k">FUNC</span> + <span class="k">SYN</span>), after Swarmer: PERC, the Monomachine machines and the sample machines. With the cursor on one of them, the left pane shows its icon and name (v0.68): PERC, WAVE, DDRW, DENS, VO-6, STAT, PAR, DYN, SID, DT2 (the sample machines), FLEX.</td></tr>
-<tr><th>Sample list</th><td>Turn SAMP on a sample track. <span class="k">FUNC</span> + <span class="k">YES</span> in it opens the browser.</td></tr>
-<tr><th>Recorder / FLEX REC</th><td><span class="k">FUNC</span> + <span class="k">VOICE</span> (FLEX REC on a FLEX track, the RECORDER on any other).</td></tr>
-<tr><th>Slice menus</th><td><span class="k">YES</span> on a SLICE or GRID track's page.</td></tr>
-<tr><th>Direct Jump</th><td>Hold <span class="k">PTN</span>, then <span class="k">YES</span> (on) or <span class="k">NO</span> (off).</td></tr>
-<tr><th>Keyboard HOLD</th><td>Hold <span class="k">PTN</span>, press <span class="k">KEYBOARD</span>.</td></tr>
-<tr><th>Parameter slides</th><td>TRIG page 2: SLD (encoder E) and SLEN (encoder F).</td></tr>
-<tr><th>Microtuning</th><td>KB SETUP (<span class="k">FUNC</span> + <span class="k">KEYBOARD</span>), knob H: TUNE. Push H for TUNING.</td></tr>
-<tr><th>DSP load</th><td>Hold <span class="k">FUNC</span> on a PERC or Monomachine page.</td></tr>
-<tr><th>ERASE MOD DATA</th><td>Top of the sample browser, on +DRIVE press <span class="k">RIGHT</span>.</td></tr>
+<tr><th>New machines</th><td>Press <span class="k">FUNC</span> + <span class="k">SYN</span> to open MACHINE SEL. The new machines follow Swarmer.</td></tr>
+<tr><th>Sample list</th><td>Turn SAMP on a sample track. Press <span class="k">FUNC</span> + <span class="k">YES</span> in the list to open the browser.</td></tr>
+<tr><th>Recorder / FLEX REC</th><td>Press <span class="k">FUNC</span> + <span class="k">VOICE</span>. On a FLEX track this opens FLEX REC. On other tracks it opens the RECORDER.</td></tr>
+<tr><th>Slice menus</th><td>Press <span class="k">YES</span> on the page of a SLICE or GRID track.</td></tr>
+<tr><th>Direct Jump</th><td>Press and hold <span class="k">PTN</span>, then press <span class="k">YES</span> (on) or <span class="k">NO</span> (off).</td></tr>
+<tr><th>Keyboard HOLD</th><td>Press and hold <span class="k">PTN</span>, then press <span class="k">KEYBOARD</span>.</td></tr>
+<tr><th>Parameter slides</th><td>TRIG page 2: SLD on <i>E</i>, SLEN on <i>F</i>.</td></tr>
+<tr><th>Microtuning</th><td>Press <span class="k">FUNC</span> + <span class="k">KEYBOARD</span> to open KB SETUP. Turn <i>H</i> to set TUNE. Push <i>H</i> to open TUNING.</td></tr>
+<tr><th>DSP load</th><td>Press and hold <span class="k">FUNC</span> on a PERC or Monomachine page.</td></tr>
+<tr><th>ERASE MOD DATA</th><td>At the top of the sample browser, select +DRIVE and press <span class="k">RIGHT</span>.</td></tr>
 <tr><th>Your own samples</th><td>Send them to the +Drive library with <a href="index.html">DN2 Sample Import</a>.</td></tr>
 </table></div>
-
-<h2 id="perc">PERC: the Machinedrum</h2>
-<p>34 Machinedrum machines in one, run from your MD's own firmware: TRX (BD B2 SD XT CP RS CB CH OH CY MA CL XC S2), EFM (BD SD XT CP RS CB HH CY), GND (SN NS IM) and the physical-model P-I machines (BD SD MT ML MA RS RC CC HH). The MD's sample-based E-12 machines are not included.</p>
+<p>In MACHINE SEL, the left pane shows the icon and name of the highlighted MOD machine: PERC, WAVE, DDRW, DENS, VO-6, STAT, PAR, DYN, SID, DT2 (the sample machines) and FLEX.</p>
+<h2 id="perc">4. PERC (MACHINEDRUM)</h2>
+<p>PERC combines 34 Machinedrum machines in one machine. It runs the sound code from your own Machinedrum firmware file. PERC includes these machines:</p>
 <ul>
-<li><b>Page 1:</b> the chosen machine's eight parameters, named as on the MD. The labels follow TYPE.</li>
-<li><b>Page 2:</b> <b>TYPE</b> picks the machine, then the MD's track effects: AMD, AMF (amp modulation), EQF, EQG (EQ), FLTF, FLTW, FLTQ (filter).</li>
-<li><b>TYPE can be p-locked</b>, so each step of a PERC track can be a different machine.</li>
-<li>Hold SYN to see the values. <span class="k">FUNC</span> + turn on TYPE steps one machine a click.</li>
+<li><b>TRX:</b> BD, B2, SD, XT, CP, RS, CB, CH, OH, CY, MA, CL, XC, S2</li>
+<li><b>EFM:</b> BD, SD, XT, CP, RS, CB, HH, CY</li>
+<li><b>GND:</b> SN, NS, IM</li>
+<li><b>P-I</b> (physical models): BD, SD, MT, ML, MA, RS, RC, CC, HH</li>
 </ul>
-
-<h2 id="mnm">Monomachine machines</h2>
-<p>Built from your Monomachine SFX-6/60 OS file. Polyphonic: each note is its own voice, as many as DSP time allows (see <a href="#dsp">DSP time</a>). Each page is drawn the Monomachine's way, with its own animated controls; choice knobs take four detents a choice on a short list.</p>
+<p>PERC does not include the sample-based E-12 machines.</p>
+<h3 id="s4-1">4.1 SYN PAGE 1</h3>
+<p>Page 1 holds the eight parameters of the selected machine. The parameter names match the Machinedrum, and they change when you change TYPE.</p>
+<h3 id="s4-2">4.2 SYN PAGE 2</h3>
 <ul>
-<li><b>Shape them with the AMP envelope.</b> As on the Monomachine, these voices never go quiet on their own.</li>
-<li><b>TUNE</b> (knob H) reads −64..+63, 0 in tune, the whole knob ±2 semitones. <span class="k">FUNC</span> + turn jumps a semitone.</li>
-<li><b>FM+ DYN's 1FRQ and 2FRQ</b> are continuous; <span class="k">FUNC</span> + turn jumps to whole ratios (v0.66): 1FRQ 0, 1, 2; 2FRQ 0, 1, 2, 3, 4.</li>
+<li><b>TYPE</b> selects the machine. Press and hold <span class="k">FUNC</span> while you turn <i>TYPE</i> to step one machine per click.</li>
+<li><b>AMD</b>, <b>AMF</b> set the amplitude modulation.</li>
+<li><b>EQF</b>, <b>EQG</b> set the EQ.</li>
+<li><b>FLTF</b>, <b>FLTW</b>, <b>FLTQ</b> set the filter.</li>
 </ul>
-<h3>SID 6581</h3><table class="grid">
+<p>These are the Machinedrum track effects.</p>
+<p>You can parameter lock TYPE. This lets each step of a PERC track play a different machine.</p>
+<p>Press and hold <span class="k">SYN</span> to show the parameter values.</p>
+<h2 id="mnm">5. MONOMACHINE MACHINES</h2>
+<p>The MOD builds these machines from your Monomachine SFX-6/60 OS file. They are polyphonic. Each note uses its own voice, and the number of voices depends on the available DSP time. For more information, see <a href="#dsp">"15. DSP TIME"</a>.</p>
+<p>Each page uses the Monomachine graphics, with animated controls. Knobs that select from a short list need four detents per value.</p>
+<ul>
+<li>Use the AMP envelope to shape the sound. As on the Monomachine, these voices do not fade out by themselves.</li>
+<li><b>TUNE</b> (<i>H</i>) sets the pitch. The range is −64 to +63, and 0 is in tune. The full range of the knob covers ±2 semitones. Press and hold <span class="k">FUNC</span> while you turn the knob to change the pitch one semitone at a time.</li>
+</ul>
+<h3 id="s5-1">5.1 SID 6581</h3>
+<table class="grid">
 <tr><td><b>PW</b></td><td><b>PWAD</b></td><td><b>PWRS</b></td><td><b>WAVE</b><br>Waveform</td></tr>
 <tr><td><b>MOD</b></td><td><b>MSRC</b></td><td><b>MFRQ</b></td><td><b>TUNE</b><br>Tune</td></tr></table>
-<h3>DPRO WAVE</h3><table class="grid">
+<h3 id="s5-2">5.2 DPRO WAVE</h3>
+<table class="grid">
 <tr><td><b>WAVE</b><br>Waveform</td><td><b>WP</b></td><td><b>WPM</b></td><td><b>WPRS</b></td></tr>
-<tr><td><b>SYNC</b><br>Sync</td><td><b>SFRQ</b></td><td><b>---</b></td><td><b>TUNE</b><br>Tune</td></tr></table>
-<h3>DPRO DDRW</h3><table class="grid">
-<tr><td><b>WAV1</b><br>Wave 1</td><td><b>MIX</b><br>Mix</td><td><b>WAV2</b><br>Wave 2</td><td><b>TIME</b><br>Glide between waves (0 instant, 127 about 2 s)</td></tr>
+<tr><td><b>SYNC</b><br>Sync</td><td><b>SFRQ</b></td><td><b>-</b></td><td><b>TUNE</b><br>Tune</td></tr></table>
+<h3 id="s5-3">5.3 DPRO DDRW</h3>
+<table class="grid">
+<tr><td><b>WAV1</b><br>Wave 1</td><td><b>MIX</b><br>Mix</td><td><b>WAV2</b><br>Wave 2</td><td><b>TIME</b></td></tr>
 <tr><td><b>BR1</b><br>Bit Reduction 1</td><td><b>WID</b></td><td><b>BR2</b><br>Bit Reduction 2</td><td><b>TUNE</b><br>Tune</td></tr></table>
-<h3>DPRO DENS</h3><table class="grid">
+<p><b>TIME</b> sets the glide time between the waves. At 0 the change is instant. At 127 the glide takes approximately 2 seconds.</p>
+<h3 id="s5-4">5.4 DPRO DENS</h3>
+<table class="grid">
 <tr><td><b>PCH2</b><br>Pitch 2</td><td><b>PCH3</b><br>Pitch 3</td><td><b>PCH4</b><br>Pitch 4</td><td><b>WAVE</b><br>Waveform</td></tr>
-<tr><td><b>---</b></td><td><b>CHRL</b><br>Chorus Level</td><td><b>CHRW</b><br>Chorus Width</td><td><b>TUNE</b><br>Tune</td></tr></table>
-<h3>VO-6</h3><table class="grid">
+<tr><td><b>-</b></td><td><b>CHRL</b><br>Chorus Level</td><td><b>CHRW</b><br>Chorus Width</td><td><b>TUNE</b><br>Tune</td></tr></table>
+<h3 id="s5-5">5.5 VO-6</h3>
+<table class="grid">
 <tr><td><b>VOC1</b></td><td><b>VOC2</b></td><td><b>V-SW</b></td><td><b>VOIC</b></td></tr>
 <tr><td><b>CONS</b></td><td><b>CLEN</b></td><td><b>CVOL</b></td><td><b>TUNE</b><br>Tune</td></tr></table>
-<h3>FM+ STAT</h3><table class="grid">
+<h3 id="s5-6">5.6 FM+ STAT</h3>
+<table class="grid">
 <tr><td><b>1FRQ</b><br>Op 1 Ratio</td><td><b>1FIN</b><br>Op 1 Fine</td><td><b>1ENV</b><br>Op 1 Envelope</td><td><b>1FB</b><br>Op 1 Feedback</td></tr>
-<tr><td><b>2FRQ</b><br>Op 2 Ratio</td><td><b>2VOL</b><br>Op 2 Level (above 64 feeds back)</td><td><b>TONE</b><br>Tone (lowpass)</td><td><b>TUNE</b><br>Tune</td></tr></table>
-<h3>FM+ PAR</h3><table class="grid">
+<tr><td><b>2FRQ</b><br>Op 2 Ratio</td><td><b>2VOL</b><br>Op 2 Level</td><td><b>TONE</b><br>Tone, lowpass</td><td><b>TUNE</b><br>Tune</td></tr></table>
+<p>When <b>2VOL</b> is above 64, operator 2 feeds back.</p>
+<h3 id="s5-7">5.7 FM+ PAR</h3>
+<p>FM+ PAR has three operators in parallel.</p>
+<table class="grid">
 <tr><td><b>1FRQ</b><br>Op 1 Ratio</td><td><b>1ENV</b><br>Op 1 Envelope</td><td><b>2FRQ</b><br>Op 2 Ratio</td><td><b>2ENV</b><br>Op 2 Envelope</td></tr>
-<tr><td><b>3FRQ</b><br>Op 3 Ratio</td><td><b>3ENV</b><br>Op 3 Envelope</td><td><b>TONE</b><br>Tone (lowpass)</td><td><b>TUNE</b><br>Tune</td></tr></table>
-<p class="dim">FM+ PAR: three operators in parallel; an envelope above 64 also feeds its operator back.</p>
-<h3>FM+ DYN</h3><table class="grid">
+<tr><td><b>3FRQ</b><br>Op 3 Ratio</td><td><b>3ENV</b><br>Op 3 Envelope</td><td><b>TONE</b><br>Tone, lowpass</td><td><b>TUNE</b><br>Tune</td></tr></table>
+<p>When an envelope parameter is above 64, it also feeds its operator back.</p>
+<h3 id="s5-8">5.8 FM+ DYN</h3>
+<table class="grid">
 <tr><td><b>1FRQ</b><br>Op 1 Ratio</td><td><b>1FEN</b><br>Op 1 Freq Envelope</td><td><b>1VOL</b><br>Op 1 Level</td><td><b>1VEN</b><br>Op 1 Level Envelope</td></tr>
 <tr><td><b>2FRQ</b><br>Op 2 Ratio</td><td><b>2ENV</b><br>Op 2 Envelope</td><td><b>2FB</b><br>Op 2 Feedback</td><td><b>TUNE</b><br>Tune</td></tr></table>
-
-<h2 id="samples">Sample machines</h2>
-<p>The Digitakt II's sample machines on its own engine: <b>ONESHOT, WERP, STRETCH, REPITCH, GRID, SLICE</b> and <b>FLEX</b>. They play polyphonically like any DN2 machine. Page 1 is the machine's, page 2 the waveform with the playhead.</p>
-<h3>ONESHOT</h3><table class="grid">
+<p><b>1FRQ</b> and <b>2FRQ</b> are continuous. Press and hold <span class="k">FUNC</span> while you turn them to jump between whole ratios: 0, 1 and 2 for 1FRQ, and 0 to 4 for 2FRQ (v0.66).</p>
+<h2 id="samples">6. SAMPLE MACHINES</h2>
+<p>The MOD includes the Digitakt II sample machines, running on the Digitakt II sample engine: ONESHOT, WERP, STRETCH, REPITCH, GRID, SLICE and FLEX. They play polyphonically, the same as the other Digitone II machines.</p>
+<ul>
+<li>SYN page 1 holds the machine parameters.</li>
+<li>SYN page 2 shows the waveform and the playhead.</li>
+</ul>
+<h3 id="s6-1">6.1 ONESHOT</h3>
+<table class="grid">
 <tr><td><b>TUNE</b><br>Tune</td><td><b>PLAY</b><br>Play Mode</td><td><b>-</b></td><td><b>SAMP</b><br>Sample Slot</td></tr>
 <tr><td><b>STRT</b><br>Start</td><td><b>LEN</b><br>Length</td><td><b>LOOP</b><br>Loop Position</td><td><b>LEV</b><br>Sample Level</td></tr></table>
-<h3>WERP</h3><table class="grid">
+<h3 id="s6-2">6.2 WERP</h3>
+<table class="grid">
 <tr><td><b>TUNE</b><br>Tune</td><td><b>PLAY</b><br>Play Mode</td><td><b>-</b></td><td><b>SAMP</b><br>Sample Slot</td></tr>
 <tr><td><b>SEG</b><br>Segment Size</td><td><b>MODE</b><br>Segment Mode</td><td><b>BARS</b><br>Bars</td><td><b>LEV</b><br>Sample Level</td></tr></table>
-<h3>STRETCH</h3><table class="grid">
+<h3 id="s6-3">6.3 STRETCH</h3>
+<table class="grid">
 <tr><td><b>TUNE</b><br>Tune</td><td><b>PLAY</b><br>Play Mode</td><td><b>-</b></td><td><b>SAMP</b><br>Sample Slot</td></tr>
 <tr><td><b>STRT</b><br>Start</td><td><b>LEN</b><br>Length</td><td><b>BARS</b><br>Bars</td><td><b>LEV</b><br>Sample Level</td></tr></table>
-<h3>REPITCH</h3><table class="grid">
+<h3 id="s6-4">6.4 REPITCH</h3>
+<table class="grid">
 <tr><td><b>-</b></td><td><b>PLAY</b><br>Play Mode</td><td><b>-</b></td><td><b>SAMP</b><br>Sample Slot</td></tr>
 <tr><td><b>STRT</b><br>Start</td><td><b>LEN</b><br>Length</td><td><b>BARS</b><br>Bars</td><td><b>LEV</b><br>Sample Level</td></tr></table>
-<h3>Controls</h3>
-<ul>
-<li><b>SAMP</b> runs through the project's samples in four banks (OFF, A001..A127, B001..B127, C001..C127, D001..D127; v0.65), then the FLEX buffers <b>B1..B8</b> (shown with the bank letter F). SAMP's box shows the bank letter. A track on Bn plays that buffer's current take. Turning SAMP opens the sample list (see <a href="#browser">Samples &amp; +Drive</a>).</li>
-<li><b>STRT, LEN, LOOP</b> are the DT2's fine controls, 0.00..120.00. Turn for fine steps, push and turn for whole steps. Turned while a note plays, the change takes effect at the next trig or loop pass.</li>
-<li><b>TUNE</b> plays its fine values (a detent is 0.01; <span class="k">FUNC</span> + turn is 12.00). It is drawn as WaveTone's ruler.</li>
-<li><b>PLAY</b>: FWD, FWD loop, REV, REV loop, two detents a mode. WERP's MODE, BARS and GRID take four detents a choice.</li>
-<li>A turned control shows its value under it for a second. Hold SYN to see every value.</li>
-<li>SAMP and SLCE can be p-locked and LFO-modulated: an LFO on SAMP steps through your loaded samples.</li>
-<li>MACHINE SEL from one sample machine to another keeps SAMP.</li>
-</ul>
-
-<h2 id="slice">SLICE &amp; GRID</h2>
-<h3>GRID</h3><table class="grid">
+<h3 id="s6-5">6.5 PARAMETER DETAILS</h3>
+<p><b>SAMP</b> selects the sample. The list starts at OFF and continues through four banks of project samples: A001–A127, B001–B127, C001–C127 and D001–D127 (v0.65). After the banks come the eight FLEX buffers, B1–B8, shown with the bank letter F. The SAMP box shows the current bank letter. A track set to a buffer plays the current take in that buffer. Turning SAMP opens the sample list. For more information, see <a href="#browser">"9. SAMPLES AND THE +DRIVE"</a>.</p>
+<p><b>STRT</b>, <b>LEN</b> and <b>LOOP</b> work as the fine controls on the Digitakt II, with a range of 0.00–120.00. Turn the knob for fine steps. Push and turn the knob for whole steps. If you change these parameters while a note plays, the change takes effect at the next trig or loop pass.</p>
+<p><b>TUNE</b> has fine resolution. One detent equals 0.01. Press and hold <span class="k">FUNC</span> while you turn the knob to change the value by 12.00. The screen draws TUNE as a ruler, the same as on WaveTone.</p>
+<p><b>PLAY</b> selects FWD, FWD LOOP, REV or REV LOOP. Each mode takes two detents. The WERP parameters MODE and BARS, and the GRID parameter GRID, take four detents per value.</p>
+<p>When you turn a knob, its value appears under it for one second. Press and hold <span class="k">SYN</span> to show all the values.</p>
+<p>You can parameter lock SAMP and SLCE, and you can modulate them with an LFO. An LFO on SAMP steps through your loaded samples.</p>
+<p>When you change from one sample machine to another in MACHINE SEL, SAMP keeps its value.</p>
+<h2 id="slice">7. SLICE AND GRID</h2>
+<h3 id="s7-1">7.1 GRID</h3>
+<table class="grid">
 <tr><td><b>TUNE</b><br>Tune</td><td><b>PLAY</b><br>Play Mode</td><td><b>-</b></td><td><b>SAMP</b><br>Sample Slot</td></tr>
 <tr><td><b>SLCE</b><br>Slice Select</td><td><b>LEN</b><br>Slice Length</td><td><b>GRID</b><br>Slice Grid</td><td><b>LEV</b><br>Sample Level</td></tr></table>
-<h3>SLICE</h3><table class="grid">
+<h3 id="s7-2">7.2 SLICE</h3>
+<table class="grid">
 <tr><td><b>TUNE</b><br>Tune</td><td><b>PLAY</b><br>Play Mode</td><td><b>-</b></td><td><b>SAMP</b><br>Sample Slot</td></tr>
 <tr><td><b>SLCE</b><br>Slice Select</td><td><b>LEN</b><br>Slice Length</td><td><b>-</b></td><td><b>LEV</b><br>Sample Level</td></tr></table>
+<p>SLICE plays up to 64 slices. The slices come from one of three sources: the cue points in the WAV file, a grid, or detected transients. A sample without slices plays in full.</p>
+<p>When <b>SLCE</b> is set to NOTE, the note number selects the slice, counted from C1 as on the Digitakt II. In KEYBOARD mode each key plays its own slice. Press <span class="k">KEYBOARD</span> + <span class="k">UP</span> or <span class="k">DOWN</span> to move to the next set of slices.</p>
+<h3 id="s7-3">7.3 THE SLICE MENU</h3>
+<p>Press <span class="k">YES</span> on the SYN page to open the slice menu. It has these options:</p>
 <ul>
-<li>SLICE plays up to 64 slices: the WAV's cue points, a grid, or detected hits. A sample with no slices plays whole.</li>
-<li><b>SLCE at NOTE</b>: the note picks the slice, counted from C1 as on the DT2. In KEYBOARD mode each key plays its own slice; KEYBOARD + UP/DOWN moves on by the next set of slices.</li>
-<li><b>YES</b> on the page opens the menu:
-<ul>
-<li><b>EDIT SLICE POINTS</b>: the slice editor (below).</li>
-<li><b>CREATE SLICE GRID</b>: SLICES 2..64 (<span class="k">FUNC</span> + E jumps 2, 4, 8, 16, 32, 64) or TR.DET (transient detection). LINKED / UNLINKED start and end points (knob A). Then on to the editor.</li>
-<li><b>CLEAR SLICE GRID</b>: removes the sample's slices.</li>
-<li>GRID's <b>ALLOCATE SLICE</b> (LINEAR / RANDOM): locks a slice on each note trig. NO leaves the menu keeping the locks.</li>
-</ul></li>
+<li><b>EDIT SLICE POINTS</b> opens the slice editor. For more information, see <a href="#s7-4">"7.4 THE SLICE EDITOR"</a>.</li>
+<li><b>CREATE SLICE GRID</b> creates slices. Select 2–64 SLICES, or select TR.DET to use transient detection. Press and hold <span class="k">FUNC</span> while you turn <i>E</i> to jump between 2, 4, 8, 16, 32 and 64. Use <i>A</i> to choose LINKED or UNLINKED start and end points. When you confirm, the slice editor opens.</li>
+<li><b>CLEAR SLICE GRID</b> removes the slices from the sample.</li>
+<li><b>ALLOCATE SLICE</b> (GRID only) locks a slice on each note trig, in LINEAR or RANDOM order. Press <span class="k">NO</span> to leave the menu and keep the locks.</li>
 </ul>
-<h3>The slice editor</h3>
+<h3 id="s7-4">7.4 THE SLICE EDITOR</h3>
 <ul>
-<li>E moves START, H moves END; <span class="k">FUNC</span> + E or H snaps to the nearest zero crossing. G moves the view; <span class="k">FUNC</span> + G moves the whole slice, keeping its length.</li>
+<li>Turn <i>E</i> to move START. Turn <i>H</i> to move END.</li>
+<li>Press and hold <span class="k">FUNC</span> while you turn <i>E</i> or <i>H</i> to snap to the nearest zero crossing.</li>
+<li>Turn <i>G</i> to move the view. Press and hold <span class="k">FUNC</span> while you turn <i>G</i> to move the whole slice and keep its length.</li>
 <li>ZOOM goes down to 128 frames.</li>
-<li><span class="k">FUNC</span> + <span class="k">RIGHT</span> splits the slice at its middle; <span class="k">FUNC</span> + <span class="k">LEFT</span> removes it (the audio stays).</li>
-<li><span class="k">FUNC</span> + <span class="k">YES</span> plays the slice while held. D sets the preview to once or looping.</li>
-<li>Edits play live: a slice's key plays the change 0.2 s after the knobs stop. Playing a slice (keys, trigs, sequencer) selects it.</li>
-<li><span class="k">YES</span> or <span class="k">NO</span> closes the editor.</li>
+<li>Press <span class="k">FUNC</span> + <span class="k">RIGHT</span> to split the slice in the middle. Press <span class="k">FUNC</span> + <span class="k">LEFT</span> to remove the slice. The audio stays in the sample.</li>
+<li>Press and hold <span class="k">FUNC</span> + <span class="k">YES</span> to play the slice. Use <i>D</i> to set the preview to play once or loop.</li>
+<li>Edits play live. The key for a slice plays the edited slice 0.2 seconds after you stop turning the knobs.</li>
+<li>Playing a slice selects it, whether you play it from the keys, a trig or the sequencer.</li>
+<li>Press <span class="k">YES</span> or <span class="k">NO</span> to close the editor.</li>
 </ul>
-
-<h2 id="flex">FLEX: live buffers</h2>
-<p>FLEX records a track, the input or the main mix into one of eight RAM buffers on sequencer trigs, and plays the take back like ONESHOT, the Octatrack way.</p>
-<h3>FLEX</h3><table class="grid">
-<tr><td><b>TUNE</b><br>Tune</td><td><b>PLAY</b><br>Play Mode</td><td><b>-</b></td><td><b>BUF</b><br>Buffer 01..08</td></tr>
+<h2 id="flex">8. FLEX AND THE RECORDER</h2>
+<h3 id="s8-1">8.1 FLEX</h3>
+<p>FLEX records into one of eight RAM buffers when the sequencer plays a recorder trig. It can record a track, the input or the main mix. FLEX plays the take back the same way as ONESHOT. The concept is the same as on the Octatrack.</p>
+<table class="grid">
+<tr><td><b>TUNE</b><br>Tune</td><td><b>PLAY</b><br>Play Mode</td><td><b>-</b></td><td><b>BUF</b><br>Buffer 01–08</td></tr>
 <tr><td><b>STRT</b><br>Start</td><td><b>LEN</b><br>Length</td><td><b>LOOP</b><br>Loop Position</td><td><b>LEV</b><br>Sample Level</td></tr></table>
+<p><b>BUF</b> selects the buffer that the track records into and plays. Each buffer takes four detents. A trig with BUF parameter locked plays the locked buffer.</p>
+<p>When you select FLEX in MACHINE SEL, the trig LEN of the track is set to INF, so a trig plays the whole take.</p>
+<p>Other sample machines can also play a buffer. Turn SAMP past 127 to reach B1–B8.</p>
+<div class="box"><b>Note.</b> The buffers are stored in RAM, so the takes are lost when you turn the Digitone II off. To keep a take, save it as a sample. For more information, see <a href="#s8-2">"8.2 FLEX REC"</a>.</div>
+<h3 id="s8-2">8.2 FLEX REC</h3>
+<p>Press <span class="k">FUNC</span> + <span class="k">VOICE</span> on a FLEX track to open FLEX REC. The menu has two pages. Press <span class="k">LEFT</span> or <span class="k">RIGHT</span> to change page. While the menu is open, the page LEDs show the current page.</p>
+<h4>REC TRIGS</h4>
+<p>This page shows the 16 steps of the current pattern page.</p>
 <ul>
-<li><b>BUF</b> picks the buffer the track records into and plays, four detents a buffer. A trig with BUF p-locked plays that buffer.</li>
-<li>Choosing FLEX in MACHINE SEL sets the track's trig LEN to INF, so a trig plays the whole take.</li>
-<li>Any sample machine can play a buffer too: SAMP past 127 to B1..B8.</li>
-<li>The buffers live in RAM: they're gone at power-off. Save a take to keep it (<span class="k">FUNC</span> + <span class="k">YES</span>, below).</li>
+<li>Press a <span class="k">[TRIG]</span> key to place a one-shot recorder trig. It records once and is then spent.</li>
+<li>Press <span class="k">FUNC</span> + <span class="k">[TRIG]</span> to place a recorder trig that records on every pass.</li>
 </ul>
-<h3>FLEX REC (<span class="k">FUNC</span> + <span class="k">VOICE</span> on a FLEX track)</h3>
-<p>Two pages, <span class="k">LEFT</span> / <span class="k">RIGHT</span>. While it's open the page LEDs show its page.</p>
-<ul>
-<li><b>REC TRIGS</b>: the pattern page's 16 steps. <span class="k">[TRIG]</span> places a <b>one-shot</b> (records once, then spent); <span class="k">FUNC</span> + <span class="k">[TRIG]</span> places a trig that records <b>every pass</b>. The [TRIG] LEDs show them: red every pass, yellow a one-shot (dim when spent).</li>
-<li><b>REC SETUP</b>, the knobs:</li>
-</ul>
+<p>The <span class="k">[TRIG]</span> keys light red for every-pass trigs and yellow for one-shot trigs. A spent one-shot trig lights dim yellow.</p>
+<h4>REC SETUP</h4>
 <table class="grid">
-<tr><td><b>A SRC</b><br>a track, IN or MAIN</td><td><b>B CHAN</b><br>L+R, L, R</td><td><b>C BUF</b><br>the track's buffer</td><td><b>D R.LEN</b><br>steps to record (MAX = the pattern); <span class="k">FUNC</span> + turn by bars</td></tr>
-<tr><td><b>E ARM</b><br>OFF stops the trigs firing</td><td><b>F Q.REC</b><br>a manual take waits for this boundary</td><td><b>G GAIN</b><br>−24..+38 dB</td><td><b>H MUTE</b><br>MUTE SRC, OFF / ON</td></tr></table>
+<tr><td><b>A SRC</b></td><td><b>B CHAN</b></td><td><b>C BUF</b></td><td><b>D R.LEN</b></td></tr>
+<tr><td><b>E ARM</b></td><td><b>F Q.REC</b></td><td><b>G GAIN</b></td><td><b>H MUTE</b></td></tr></table>
 <ul>
-<li><span class="k">YES</span> records by hand (at the next Q.REC boundary when set; <span class="k">NO</span> cancels the wait).</li>
-<li>A trig that arrives while a take is recording is refused (BUSY); it never cuts the take.</li>
-<li>A recorder trig's take starts with its step's notes, so a playback trig on the same step plays it in time (v0.76; it was a sixth of a step late).</li>
-<li>The left column shows the buffer's state (EMPTY, READY, REC, WAIT, BUSY), the take's length and a level meter (CLIP at full scale).</li>
-<li><b>MUTE SRC</b>: with SRC on a track and MUTE ON, that track is taken out of the mix (its level and FX sends) only while the FLEX track plays its take. FLEX still records it at full level. Stopping or muting the FLEX track, or MUTE OFF, gives it back. Not stock mute: the track's LED doesn't change.</li>
-<li><span class="k">FUNC</span> + <span class="k">NO</span>: CLEAR BUF n? (YES empties the buffer).</li>
-<li><span class="k">FUNC</span> + <span class="k">YES</span> saves the take as a sample (TRIM, FILE NAME, ASSIGN), exactly as recorded (never normalised).</li>
-<li>The settings (SRC, CHAN, R.LEN, GAIN, Q.REC, ARM, MUTE) are the FLEX track's own, saved with the kit.</li>
+<li><b>SRC</b> selects the source: a track, IN or MAIN.</li>
+<li><b>CHAN</b> selects the channel: L+R, L or R.</li>
+<li><b>BUF</b> selects the buffer of the track.</li>
+<li><b>R.LEN</b> sets the number of steps to record. MAX records the length of the pattern. Press and hold <span class="k">FUNC</span> while you turn the knob to change the value in bars.</li>
+<li><b>ARM</b> set to OFF stops the recorder trigs from recording.</li>
+<li><b>Q.REC</b> sets the boundary that a manual recording waits for.</li>
+<li><b>GAIN</b> sets the recording gain, from −24 dB to +38 dB.</li>
+<li><b>MUTE</b> sets MUTE SRC to OFF or ON.</li>
 </ul>
-<div class="box"><b>Level.</b> A take of a single track is made 6 dB over the old unity, so it peaks at its source's level with GAIN at 0 (v0.71; 24 dB in v0.68–v0.70, so a track's take from those versions needs GAIN −18). A take of MAIN or IN is recorded as it comes in and played 4 dB up, on FLEX and on any sample machine playing the buffer, so it can't clip (v0.71; 24 dB in v0.68–v0.70, 12 dB in v0.66–v0.67). Saved as a sample, a MAIN or IN take plays 4 dB quieter than it did live.</div>
-
-<h2 id="recorder">The recorder</h2>
-<p><span class="k">FUNC</span> + <span class="k">VOICE</span> on any track other than FLEX opens the RECORDER, laid out as the Digitakt II's.</p>
+<h4>RECORDING</h4>
+<ul>
+<li>Press <span class="k">YES</span> to record manually. If Q.REC is set, the recording starts at the next boundary. Press <span class="k">NO</span> to cancel the wait.</li>
+<li>A recorder trig that arrives during a recording is refused, and the screen shows BUSY. The trig does not interrupt the take.</li>
+<li>A take from a recorder trig starts together with the notes on its step, so a playback trig on the same step plays the take in time (v0.76). In earlier versions the take started one sixth of a step early, so it played back late.</li>
+</ul>
+<h4>STATUS</h4>
+<p>The left column shows:</p>
+<ul>
+<li>The buffer state: EMPTY, READY, REC, WAIT or BUSY.</li>
+<li>The length of the take.</li>
+<li>A level meter. The meter shows CLIP at full scale.</li>
+</ul>
+<h4>MUTE SRC</h4>
+<p>When SRC is set to a track and MUTE is ON, the FLEX track removes the source track from the mix while it plays its take. This affects the level and the FX sends of the source track. FLEX still records the source track at full level.</p>
+<p>The source track returns to the mix when you stop or mute the FLEX track, or set MUTE to OFF. MUTE SRC is not the same as a stock mute, and the track LED does not change.</p>
+<h4>CLEARING AND SAVING</h4>
+<ul>
+<li>Press <span class="k">FUNC</span> + <span class="k">NO</span> to clear the buffer. The screen shows CLEAR BUF n? Press <span class="k">YES</span> to confirm.</li>
+<li>Press <span class="k">FUNC</span> + <span class="k">YES</span> to save the take as a sample. The save goes through TRIM, FILE NAME and ASSIGN. The sample is saved exactly as recorded, without normalization.</li>
+</ul>
+<p>SRC, CHAN, R.LEN, GAIN, Q.REC, ARM and MUTE are settings of the FLEX track. They are saved with the kit.</p>
+<h4>RECORDING LEVELS</h4>
+<ul>
+<li>A take of a single track is recorded 6 dB above the old unity level. With GAIN at 0, the take peaks at the same level as its source (v0.71).</li>
+<li>A take of MAIN or IN is recorded at its incoming level and plays back 4 dB louder, so it cannot clip. This applies on FLEX and on any sample machine that plays the buffer (v0.71).</li>
+<li>A MAIN or IN take saved as a sample plays 4 dB quieter than it did from the buffer.</li>
+</ul>
+<div class="box"><b>Note.</b> In v0.68–v0.70, takes were recorded 24 dB louder. To match a track take from those versions, set GAIN to −18. MAIN and IN takes were 24 dB louder in v0.68–v0.70 and 12 dB louder in v0.66–v0.67.</div>
+<h3 id="recorder">8.3 THE RECORDER</h3>
+<p>Press <span class="k">FUNC</span> + <span class="k">VOICE</span> on any track except a FLEX track to open the RECORDER. Its layout is the same as on the Digitakt II.</p>
 <table class="grid">
-<tr><td><b>A SRC</b><br>IN, MAIN, TRK1..16</td><td><b>B CHAN</b><br>L+R, L, R</td><td><b>C MON</b><br>hear IN while armed or recording</td><td><b>D THRES</b><br>0 learns the noise floor; 1..120 the DT2's threshold</td></tr>
-<tr><td><b>INTO</b><br>the slot it records into (the first empty one)</td><td><b>F R.LEN</b><br>steps (MAX: until stopped)</td><td><b>G R.STRT</b><br>start on PLAY</td><td><b>H ARM</b><br>right arms, left stops</td></tr></table>
+<tr><td><b>A SRC</b></td><td><b>B CHAN</b></td><td><b>C MON</b></td><td><b>D THRES</b></td></tr>
+<tr><td><b>E INTO</b></td><td><b>F R.LEN</b></td><td><b>G R.STRT</b></td><td><b>H ARM</b></td></tr></table>
 <ul>
-<li><span class="k">YES</span> records now. A recording never goes over a sample: it takes the first empty slot.</li>
-<li>Then, as on the DT2: <b>TRIM</b> (with preview; F zooms 2, 4, 8 times, G moves along), <b>FILE NAME</b> (the Digitone's own naming screen, up to 35 characters), <b>ASSIGN</b> (press a [TRIG] to put the sample on that track, NO skips).</li>
-<li>Takes are normalised to full scale, as the DT2 does. Each saved take is also copied into <b>+DRIVE &gt; RECORDED</b> under its name (if the library is full: +DRV FULL, the take stays in the project).</li>
-<li>R.LEN counts steps at the pattern's scale.</li>
+<li><b>SRC</b> selects the source: IN, MAIN or TRK1–16.</li>
+<li><b>CHAN</b> selects the channel: L+R, L or R.</li>
+<li><b>MON</b> lets you hear IN while the recorder is armed or recording.</li>
+<li><b>THRES</b> sets the threshold. At 0 the recorder learns the noise floor. Values 1–120 work as on the Digitakt II.</li>
+<li><b>INTO</b> shows the slot the recording goes into. This is always the first empty slot.</li>
+<li><b>R.LEN</b> sets the length in steps, at the scale of the pattern. MAX records until you stop.</li>
+<li><b>R.STRT</b> starts the recording when you press <span class="k">PLAY</span>.</li>
+<li><b>ARM</b> arms the recorder when you turn it right, and stops it when you turn it left.</li>
 </ul>
-
-<h2 id="browser">Samples &amp; the +Drive</h2>
-<p>There are two stores, as on the Digitakt II: <b>PROJECT RAM</b> (the samples the project holds, 400 MB, what the tracks play) and <b>+DRIVE</b> (the library, about 20 GB, in folders).</p>
-<h3>The sample list</h3>
+<h4>RECORDING A SAMPLE</h4>
+<ol>
+<li>Press <span class="k">YES</span> to start recording. A recording never replaces an existing sample. It goes into the first empty slot.</li>
+<li><b>TRIM</b> the recording. You can preview it. Use <i>F</i> to zoom 2, 4 or 8 times and <i>G</i> to move along the sample.</li>
+<li>Enter a <b>FILE NAME</b> of up to 35 characters on the Digitone II naming screen.</li>
+<li><b>ASSIGN</b> the sample. Press a <span class="k">[TRIG]</span> key to put the sample on that track, or press <span class="k">NO</span> to skip.</li>
+</ol>
+<p>The recorder normalizes recordings to full scale, as the Digitakt II does. The MOD also copies each saved recording to <b>+DRIVE &gt; RECORDED</b> under its file name. If the library is full, the screen shows +DRV FULL and the recording stays in the project only.</p>
+<h2 id="browser">9. SAMPLES AND THE +DRIVE</h2>
+<p>Samples are stored in two places, the same as on the Digitakt II:</p>
 <ul>
-<li>Turning SAMP opens it: OFF, the slots bank by bank (A..D, 127 each), then the FLEX buffers B1..B8. UP/DOWN move, held they scroll; <span class="k">FUNC</span> + UP/DOWN jumps a whole bank.</li>
-<li><span class="k">FUNC</span> + <span class="k">YES</span> opens the browser.</li>
+<li><b>PROJECT RAM</b> holds the samples that the project uses. The tracks play from here. It holds 400 MB.</li>
+<li><b>+DRIVE</b> is the sample library. It holds approximately 20 GB, sorted in folders.</li>
 </ul>
-<h3>The browser</h3>
+<h3 id="s9-1">9.1 THE SAMPLE LIST</h3>
+<p>Turn SAMP to open the sample list. The list shows OFF, then the slots in banks A–D with 127 slots each, then the FLEX buffers B1–B8.</p>
 <ul>
-<li><b>PROJECT RAM</b>: <span class="k">YES</span> ticks samples. <span class="k">RIGHT</span> acts: LOAD TRK, UNLOAD, RENAME, SELECT ALL, SEL UNUSED (ticks every sample no sound and no p-lock uses).</li>
-<li><b>+DRIVE</b>: folders (INCOMING, RECORDED and yours; folders inside folders, six levels). <span class="k">YES</span> ticks; <span class="k">FUNC</span> + <span class="k">YES</span> on a folder ticks everything in it. <span class="k">RIGHT</span> opens SAMPLE ACTION: <b>LOAD TO PROJECT</b> (into the first empty slots of the bank your track's SAMP is on, then the banks after it), <b>LOAD TO TRK</b> (and puts the track's SAMP on it), RENAME, DELETE, MOVE SELECTED / MOVE HERE, NEW FOLDER, SELECT ALL / CLEAR ALL. A sample already in the project isn't loaded twice.</li>
-<li><b>Preview</b>: hold <span class="k">FUNC</span> + <span class="k">YES</span> on a sample (its first ten seconds).</li>
-<li>Keys: <span class="k">NO</span> goes up a level and closes at the top; <span class="k">NO</span> held goes to the top; a page key closes. Held UP/DOWN repeat, <span class="k">FUNC</span> + UP/DOWN a page; the knob pushed and turned moves a page a detent.</li>
-<li>Long names show head…tail; the selected row scrolls.</li>
-<li>Names (RENAME, NEW FOLDER, FILE NAME) open the Digitone's own NAME screen, with its edit grid, random name and copy/paste.</li>
+<li>Press <span class="k">UP</span> or <span class="k">DOWN</span> to move. Press and hold to scroll.</li>
+<li>Press <span class="k">FUNC</span> + <span class="k">UP</span> or <span class="k">DOWN</span> to jump one bank.</li>
+<li>Press <span class="k">FUNC</span> + <span class="k">YES</span> to open the browser.</li>
 </ul>
-<h3>Banks (v0.65)</h3>
+<h3 id="s9-2">9.2 THE BROWSER</h3>
+<h4>PROJECT RAM</h4>
+<p>Press <span class="k">YES</span> to select samples. Press <span class="k">RIGHT</span> to open the actions:</p>
 <ul>
-<li>Four banks of project RAM, A..D, 127 slots each (508). Banks are slots, not more memory: the 400 MB pool is shared by all four.</li>
-<li>p-locks, sounds and kits keep the bank (it's stored in SAMP's own value); an LFO on SAMP moves through slots but never into another bank; a MIDI CC on SAMP stays in the bank SAMP is on.</li>
-<li>Every project made before v0.65 is bank A and plays as before. Each project keeps its own banks.</li>
-<li>The recorder records into bank A, and the import page sends into bank A; fill banks B..D from the +Drive on the unit.</li>
-<li>If more than about 31 MB of recordings are kept, banks B..D stay off until the recording at the end of that area is deleted.</li>
+<li><b>LOAD TRK</b></li>
+<li><b>UNLOAD</b></li>
+<li><b>RENAME</b></li>
+<li><b>SELECT ALL</b></li>
+<li><b>SEL UNUSED</b> selects every sample that no sound and no parameter lock uses.</li>
 </ul>
-<h3>Per-project pools</h3>
+<h4>+DRIVE</h4>
+<p>The +Drive holds the folders INCOMING and RECORDED, and your own folders. Folders can be nested six levels deep.</p>
+<p>Press <span class="k">YES</span> to select a sample. Press <span class="k">FUNC</span> + <span class="k">YES</span> on a folder to select all of its contents. Press <span class="k">RIGHT</span> to open SAMPLE ACTION:</p>
 <ul>
-<li>Each of the 128 projects keeps its own list of samples. NEW starts empty. Switching projects loads that project's samples; a track stays silent until its own sample is in, never playing another's.</li>
-<li>At power-on the samples the kit's tracks use load first, so the pattern can play while the rest load (the waveform shows LOADING n%).</li>
+<li><b>LOAD TO PROJECT</b> loads the samples into the first empty slots of the bank that SAMP of the active track uses. When that bank is full, loading continues in the next bank.</li>
+<li><b>LOAD TO TRK</b> loads the sample and sets SAMP of the active track to it.</li>
+<li><b>RENAME</b></li>
+<li><b>DELETE</b></li>
+<li><b>MOVE SELECTED / MOVE HERE</b></li>
+<li><b>NEW FOLDER</b></li>
+<li><b>SELECT ALL / CLEAR ALL</b></li>
 </ul>
-<h3>Getting samples in</h3>
+<p>The browser does not load a sample that is already in the project.</p>
+<h4>NAVIGATION</h4>
 <ul>
-<li><a href="index.html">DN2 Sample Import</a> (in the browser, over USB) sends WAVs to the +Drive library, into folders (nested paths too), and can list and delete what's there. Nothing in a project changes until you LOAD TO PROJECT.</li>
-<li>The library holds 16,384 samples and 128 folders (every level of a path counts as one folder).</li>
+<li>Press and hold <span class="k">FUNC</span> + <span class="k">YES</span> on a sample to preview the first ten seconds.</li>
+<li>Press <span class="k">NO</span> to go up one level. At the top level, <span class="k">NO</span> closes the browser.</li>
+<li>Press and hold <span class="k">NO</span> to go to the top level.</li>
+<li>Press a page key to close the browser.</li>
+<li>Press and hold <span class="k">UP</span> or <span class="k">DOWN</span> to repeat. Press <span class="k">FUNC</span> + <span class="k">UP</span> or <span class="k">DOWN</span> to move one page.</li>
+<li>Push and turn the knob to move one page per detent.</li>
 </ul>
-
-<h2 id="seq">Sequencer</h2>
-<h3>Direct Jump</h3>
-<p>Hold <span class="k">PTN</span> and press <span class="k">YES</span> (on) or <span class="k">NO</span> (off); the title bar says which. With it on, a pattern cued with PTN + [TRIG] while playing switches at the next step and carries on from the same position (each track's, wrapped by its new length). Chains, songs and program changes keep stock's change at the end. The setting is kept through power-off.</p>
-<h3>Parameter slides</h3>
-<p>A trig with SLIDE glides every continuous parameter its p-locks change, from where the track was to the locked value, instead of jumping (Analog Four / Overtone style).</p>
+<p>Long names show the beginning and the end of the name. The selected row scrolls to show the full name.</p>
+<p>RENAME, NEW FOLDER and FILE NAME open the Digitone II NAME screen, with its edit grid, random names and copy and paste.</p>
+<h3 id="s9-3">9.3 SAMPLE BANKS</h3>
+<p>Project RAM has four banks, A–D, with 127 slots each, for a total of 508 slots (v0.65). The banks add slots, not memory. All four banks share the 400 MB pool.</p>
 <ul>
-<li><b>TRIG page 2</b>: <b>SLD</b> on encoder E (ON / OFF), <b>SLEN</b> on encoder F (NXT, 1/8, 1/4, 1/2, 3/4, 1, 1.5, 2, 3, 4, 6, 8, 12, 16, 32, 64 steps, four detents a choice). Hold a trig (in GRID RECORDING, as for any p-lock) and turn. Push E or F with the trig held to clear it.</li>
-<li><b>NXT</b> (v0.66; also what a slide trig gets with no SLEN set): the slide lasts until the track's next trig, as on the Analog Four. A note trig or a lock (trigless) trig both count, wrapping round the track's length; with no other trig, the whole length. Chained trigless trigs each slide to the next. Micro timing and trig conditions are not counted. (Until v0.65 a slide with no SLEN lasted 1 step.)</li>
-<li>Steps follow the track's scale and the tempo. LFOs ride on top. A trig with SLIDE but no p-lock slides nothing.</li>
-<li>What slides: filter, envelopes, levels, pan, FX sends, LFO speed/depth, the FM machines' and WaveTone/Swarmer's continuous controls, the sample machines' TUNE, LEV, STRT, LEN, LOOP, PERC's track effects and the MD machine controls that change mid-note. Choices (waves, modes, SAMP, TYPE) never slide.</li>
-<li>Slides are saved with the pattern and travel with copy, paste and undo. On stock firmware they're simply dropped.</li>
+<li>Parameter locks, sounds and kits keep the bank, because SAMP stores it in its value.</li>
+<li>An LFO on SAMP moves through the slots of one bank and does not move into another bank.</li>
+<li>A MIDI CC on SAMP stays in the current bank.</li>
+<li>Projects made before v0.65 use bank A and play as before.</li>
+<li>Each project has its own banks.</li>
+<li>The recorder and <a href="index.html">DN2 Sample Import</a> load into bank A. To fill banks B–D, load samples from the +Drive on the instrument.</li>
 </ul>
-<h3>Keyboard HOLD</h3>
-<p>Hold <span class="k">PTN</span> and press <span class="k">KEYBOARD</span>: KB HOLD ON (again: OFF). It works like a sustain pedal held down on every track.</p>
+<div class="box"><b>Note.</b> If you keep more than approximately 31 MB of recordings, banks B–D are unavailable until you delete the recording at the end of that memory area.</div>
+<h3 id="s9-4">9.4 PER-PROJECT SAMPLE POOLS</h3>
+<p>Each of the 128 projects has its own list of samples. A new project starts with no samples. When you change project, the instrument loads the samples of that project. A track stays silent until its own sample has loaded. It never plays a sample from another project.</p>
+<p>At power-on, the instrument loads the samples used by the current kit first, so the pattern can play while the rest load. The waveform shows LOADING n% during loading.</p>
+<h3 id="s9-5">9.5 TRANSFERRING SAMPLES</h3>
+<p><a href="index.html">DN2 Sample Import</a> runs in a web browser and connects over USB. Use it to:</p>
 <ul>
-<li>Notes keep sounding after you let go of the key or a MIDI note-off arrives. Notes you were already holding when HOLD came on are latched.</li>
-<li>New notes are added to the held ones. Works with the [TRIG] keys, MIDI in, chords, microtuning and the arpeggiator (the arp keeps running on the latched keys).</li>
-<li>HOLD off releases everything. It starts off after a power cycle. PTN + KEYBOARD no longer toggles KEYBOARD mode.</li>
+<li>Send WAV files to the +Drive library, into folders or nested folder paths.</li>
+<li>List and delete the samples in the library.</li>
 </ul>
-
-<h3>The arpeggiator on MIDI tracks (v0.67)</h3>
+<p>The samples do not enter a project until you use LOAD TO PROJECT.</p>
+<p>The library holds up to 16,384 samples and 128 folders. Each level of a folder path counts as one folder.</p>
+<h2 id="seq">10. SEQUENCER FUNCTIONS</h2>
+<h3 id="s10-1">10.1 DIRECT JUMP</h3>
+<p>Press and hold <span class="k">PTN</span>, then press <span class="k">YES</span> to turn Direct Jump on or <span class="k">NO</span> to turn it off. The title bar shows the setting.</p>
+<p>With Direct Jump on, a pattern you cue with <span class="k">PTN</span> + <span class="k">[TRIG]</span> during playback starts at the next step. It continues from the same position. Each track keeps its own position, wrapped to its new length.</p>
+<p>Chains, songs and program changes still change pattern at the end of the pattern, as on the stock firmware. The Direct Jump setting is kept when you turn the instrument off.</p>
+<h3 id="s10-2">10.2 PARAMETER SLIDES</h3>
+<p>A trig with SLIDE makes each continuous parameter that the trig locks glide to its locked value instead of jumping. The glide starts from the current value of the track. Slides work the same way as on the Analog Four and the Overtone.</p>
+<p>To set a slide:</p>
+<ol>
+<li>Enter GRID RECORDING mode.</li>
+<li>Press and hold a <span class="k">[TRIG]</span> key.</li>
+<li>Go to TRIG page 2.</li>
+<li>Turn <i>E</i> to set <b>SLD</b> to ON or OFF.</li>
+<li>Turn <i>F</i> to set <b>SLEN</b>. The values are NXT, 1/8, 1/4, 1/2, 3/4, 1, 1.5, 2, 3, 4, 6, 8, 12, 16, 32 and 64 steps. Each value takes four detents.</li>
+</ol>
+<p>To clear SLD or SLEN, push <i>E</i> or <i>F</i> while you hold the trig.</p>
+<p><b>NXT</b> makes the slide last until the next trig on the track, as on the Analog Four (v0.66). A trig with SLIDE and no SLEN value also uses NXT.</p>
 <ul>
-<li>The ARPEGGIATOR menu opens on a MIDI track as it does on a synth track.</li>
-<li>With the arp on, the track's notes (sequencer trigs and keys) go through the arp, and each arp step is sent over MIDI on the track's channel. Its length is the arp's N.LEN (INF is sent as the longest finite length). SPD, RNG, the offsets and velocity work as on a synth track.</li>
-<li>Arp off: the MIDI track sends as stock. Synth tracks are unchanged.</li>
-<li>Upstream's work (Angel Linares's dn2_firmware_explore), tested on his unit. HOLD with the arp on a MIDI track hasn't been tried yet.</li>
+<li>Both note trigs and trigless lock trigs count as the next trig. The search wraps around the track length.</li>
+<li>If the track has no other trig, the slide lasts the whole track length.</li>
+<li>A chain of trigless trigs slides from one to the next.</li>
+<li>Micro timing and trig conditions do not count.</li>
+<li>Until v0.65, a slide without SLEN lasted one step.</li>
 </ul>
-<h2 id="perform">PERFORM (v0.69)</h2>
-<p>Eight performance macros, A–H, after the Analog Four MKII's PERFORMANCE mode. Each macro turns up to five parameters at once, on any tracks, each with its own depth. A macro <b>offsets</b> the parameter: the sound's own setting (and its LFOs and p-locks) stays as it is, and the macro is added on top. Macros are saved with the project.</p>
+<p>Slide lengths follow the track scale and the tempo. LFOs add on top of the slide. A trig with SLIDE but no parameter locks does not slide.</p>
+<p>These parameters slide:</p>
 <ul>
-<li><b>Open and close</b>: hold <span class="k">MOD</span> and press <span class="k">FX</span>. <span class="k">NO</span> or any other page key closes it too. The [TRIG] keys and the keyboard play as usual while it is open.</li>
-<li><b>PERFORM</b>: knobs A–H turn the eight macros; the screen shows each one's name and value. LEFT/RIGHT step through the macros, UP/DOWN jump between the rows. <span class="k">FUNC</span> + push a knob resets that macro to 0.</li>
-<li><b>PERF MUTE</b>: <span class="k">FUNC</span> + <span class="k">YES</span> takes every macro's offset out at once (MUTED in the title) and puts it back the same way, so you can hear the sound with and without them.</li>
-<li><b>MODULATION SETUP</b>: push a knob (or <span class="k">YES</span>) to set up its macro. Five target columns: knobs A–E set each column's depth, F its track, G its parameter (any parameter the track's machine can modulate), H the macro's value. LEFT/RIGHT (or pushing A–E) selects a column. <span class="k">FUNC</span> + <span class="k">NO</span> clears the whole macro (its five targets and its value). Push H for <b>BIPOLAR</b> (the value runs −64..+63 around the middle instead of 0..127). <span class="k">YES</span> renames the macro (up to 8 characters). <span class="k">NO</span> goes back.</li>
-<li>A macro's targets move smoothly: each one glides to its new offset over a few milliseconds, in the parameter's fine steps (v0.76).</li>
-<li>Turning a macro isn't recorded into patterns yet.</li>
-<li>ERASE PROJECT doesn't clear the macros (nor the microtuning); clear them by hand.</li>
+<li>Filter, envelopes, levels, pan, FX sends, LFO speed and depth.</li>
+<li>The continuous controls of the FM machines, WaveTone and Swarmer.</li>
+<li>TUNE, LEV, STRT, LEN and LOOP on the sample machines.</li>
+<li>The PERC track effects, and the Machinedrum machine controls that change during a note.</li>
 </ul>
-<h2 id="inkey">In key (v0.70)</h2>
-<p>Two of w-winter's mods from upstream (dn2_firmware_explore), applied as they are. Both follow the track's KB SETUP scale and root.</p>
+<p>Parameters that select a value, such as waves, modes, SAMP and TYPE, do not slide.</p>
+<p>Slides are saved with the pattern. Copy, paste and undo include them. The stock firmware ignores slides.</p>
+<h3 id="s10-3">10.3 KEYBOARD HOLD</h3>
+<p>Press and hold <span class="k">PTN</span>, then press <span class="k">KEYBOARD</span>. The screen shows KB HOLD ON. Repeat to turn HOLD off.</p>
+<p>HOLD works as a sustain pedal held down on every track. Notes keep sounding when you release the key or when a MIDI note-off arrives. Notes that you already hold when you turn HOLD on are latched. New notes are added to the held notes.</p>
+<p>HOLD works with the <span class="k">[TRIG]</span> keys, MIDI input, chords, microtuning and the arpeggiator. The arpeggiator keeps running on the latched keys.</p>
 <ul>
-<li><b>ARP OFS IN SCALE</b> (SETTINGS &gt; PERSONALIZE, off by default): each arp step's offset counts degrees of the scale instead of semitones. In C major, E + 2 plays G (stock: F#), + 7 is the octave. Offset 0 plays the held note as it is; a held note off the scale moves to the nearest scale note first. SCALE CHROMATIC and MODE CHORD MEMORY stay stock.</li>
-<li>In the ARPEGGIATOR menu, <span class="k">UP</span> on an active step marks it to move in semitones (a plus in the step graph); <span class="k">DOWN</span> removes the mark, <span class="k">DOWN</span> again mutes the step as stock.</li>
-<li><b>Degree transpose</b>: <span class="k">KEYBOARD</span> + <span class="k">FUNC</span> + <span class="k">+</span>/<span class="k">−</span> (or <span class="k">KEYBOARD</span> + <span class="k">TRK</span> + <span class="k">+</span>/<span class="k">−</span>) moves the active track one degree a press, −7..+7. It blinks while held and takes effect on release; the track box shows it with a tick ("+2'"). Kept per track in each pattern, MIDI tracks too. A track with no scale moves by semitones. <span class="k">KEYBOARD</span> + <span class="k">TRK</span> + <span class="k">FUNC</span> + <span class="k">+</span>/<span class="k">−</span> is stock's octave.</li>
-<li>A pattern with degrees saved again on stock firmware loses them.</li>
+<li>Turn HOLD off to release all notes.</li>
+<li>HOLD is off after a power cycle.</li>
 </ul>
-<h2 id="tuning">Microtuning</h2>
-<p>One tuning per project: 12 offsets (tenths of a cent), one per semitone above its ROOT, repeating every octave. Each track is tuned or not.</p>
+<div class="box"><b>Note.</b> With the MOD, <span class="k">PTN</span> + <span class="k">KEYBOARD</span> no longer toggles KEYBOARD mode.</div>
+<h3 id="s10-4">10.4 ARPEGGIATOR ON MIDI TRACKS</h3>
+<p>The ARPEGGIATOR menu is available on MIDI tracks, the same as on synth tracks (v0.67).</p>
+<p>With the arpeggiator on, the notes of the track go through the arpeggiator. This includes sequencer trigs and keys. Each arpeggiator step is sent over MIDI on the track channel. The note length is the arpeggiator N.LEN. The MOD sends INF as the longest finite length. SPD, RNG, the offsets and velocity work as on a synth track.</p>
+<p>With the arpeggiator off, the MIDI track works as on the stock firmware. Synth tracks are unchanged.</p>
+<p>This function is based on dn2_firmware_explore by Angel Linares and was tested on his unit. HOLD together with the arpeggiator on a MIDI track has not been tested.</p>
+<h2 id="perform">11. PERFORM</h2>
+<p>PERFORM gives you eight performance macros, A–H, based on PERFORMANCE mode on the Analog Four MKII (v0.69). Each macro controls up to five parameters on any tracks, each with its own depth.</p>
+<p>A macro adds an offset to its parameters. The setting in the sound, its LFOs and its parameter locks stay unchanged, and the macro adds to them. Macros are saved with the project.</p>
+<h3 id="s11-1">11.1 OPENING PERFORM</h3>
+<p>Press and hold <span class="k">MOD</span>, then press <span class="k">FX</span> to open or close PERFORM. You can also press <span class="k">NO</span> or any other page key to close it. The <span class="k">[TRIG]</span> keys and the keyboard play as usual while PERFORM is open.</p>
+<h3 id="s11-2">11.2 THE PERFORM PAGE</h3>
 <ul>
-<li><b>Factory</b>: 12-TET, Just Major, Just Minor, Pythagorean, Meantone 1/4, Werckmeister III, Kirnberger III, Vallotti, Arabic Rast, Poole Rod12, Poole12 Min. Plus <b>USER 1..8</b>.</li>
-<li><b>KB SETUP</b> (<span class="k">FUNC</span> + <span class="k">KEYBOARD</span>), knob H <b>TUNE</b>: OFF or a tuning for the active track. Push H for <b>TUNING</b>: A TUNE, B ROOT, C TRK (this track on/off), D ALL (every track). YES on a USER tuning opens <b>EDIT</b>: A NOTE (or LEFT/RIGHT), B CENT, C .1CT, D FROM; <span class="k">FUNC</span> + <span class="k">YES</span> copies FROM into the slot (copy 12-TET to reset). NO goes back.</li>
-<li>Everything on a tuned track is retuned: keyboard, trigs, chords, arp, slides. MIDI tracks and MIDI out stay 12-TET. Stock's SCALE, ROOT and MODE still work as stock.</li>
-<li>Saved with the project (two seconds after the last change).</li>
+<li>Turn <i>A</i>–<i>H</i> to control the eight macros. The screen shows the name and value of each macro.</li>
+<li>Press <span class="k">LEFT</span> or <span class="k">RIGHT</span> to step through the macros. Press <span class="k">UP</span> or <span class="k">DOWN</span> to move between the rows.</li>
+<li>Press and hold <span class="k">FUNC</span> and push a knob to reset that macro to 0.</li>
 </ul>
-
-<h2 id="guardrail">DSP limit (v0.69)</h2>
+<p><b>PERF MUTE:</b> Press <span class="k">FUNC</span> + <span class="k">YES</span> to remove the offsets of all macros at once. The title shows MUTED. Press <span class="k">FUNC</span> + <span class="k">YES</span> again to restore the offsets. Use this to compare the sound with and without the macros.</p>
+<h3 id="s11-3">11.3 MODULATION SETUP</h3>
+<p>Push a knob, or press <span class="k">YES</span>, to set up its macro. The page has five target columns.</p>
 <ul>
-<li>MACHINE SEL won't let a kit ask for more DSP time than there is. Each mod machine has a weight (what its voices cost); a machine that would take the kit's total past the limit is refused, the track keeps its machine and a box says <b>DSP LIMIT · TOO MANY HEAVY MACHINES IN KIT</b>.</li>
-<li>Roughly, a kit fits three VO-6 tracks, two DENS, seven PERC tracks or eleven sample tracks, or any mix that adds up the same. The stock machines weigh nothing, and a lighter machine is always allowed, so a kit can always be made lighter.</li>
-<li>It counts every track as sounding. Kits saved before v0.69 load as they are; the frame guard (below) still looks after them.</li>
+<li><i>A</i>–<i>E</i> set the depth of each column.</li>
+<li><i>F</i> sets the track of the selected column.</li>
+<li><i>G</i> sets the parameter of the selected column. You can choose any parameter that the machine on the track can modulate.</li>
+<li><i>H</i> sets the macro value.</li>
 </ul>
-<h2 id="dsp">DSP time</h2>
+<p>Press <span class="k">LEFT</span> or <span class="k">RIGHT</span>, or push <i>A</i>–<i>E</i>, to select a column.</p>
 <ul>
-<li>The Machinedrum and Monomachine machines are heavy. Voices are shared by every track; when many sound at once the DSP can run out of time. A guard measures each frame: a voice that won't fit rests until its next note instead of breaking up the sound. Sample voices get their time first.</li>
-<li><b>Load meter</b>: hold <span class="k">FUNC</span> on a PERC or Monomachine page; the tempo's place shows the DSP load (the last half second's peak). <b>CPU</b> shows there while a voice is being left out for time.</li>
-<li>Finished voices rest and cost nothing until their next note.</li>
+<li>Press <span class="k">FUNC</span> + <span class="k">NO</span> to clear the whole macro, including its five targets and its value.</li>
+<li>Push <i>H</i> to set the macro to BIPOLAR. In BIPOLAR the value runs from −64 to +63 around the center, instead of 0–127.</li>
+<li>Press <span class="k">YES</span> to rename the macro, with up to eight characters.</li>
+<li>Press <span class="k">NO</span> to go back.</li>
 </ul>
-
-<h2 id="stock">Going back to stock</h2>
+<p>The macro targets move smoothly. Each target glides to its new offset over a few milliseconds, in the fine steps of the parameter (v0.76).</p>
+<div class="box"><b>Note.</b> Macro movements are not recorded into patterns. ERASE PROJECT does not clear the macros or the microtuning. Clear them manually.</div>
+<h2 id="inkey">12. IN KEY</h2>
+<p>These two functions come from w-winter's mods in dn2_firmware_explore and are included unchanged (v0.70). Both follow the scale and root set in KB SETUP for the track.</p>
+<h3 id="s12-1">12.1 ARP OFS IN SCALE</h3>
+<p>Go to SETTINGS &gt; PERSONALIZE to turn this setting on. It is off by default.</p>
+<p>With ARP OFS IN SCALE on, each arpeggiator step offset counts scale degrees instead of semitones.</p>
 <ul>
-<li>The mod's samples and data live in their own regions of the +Drive. Stock's FORMAT +DRIVE does not remove them.</li>
-<li><b>ERASE MOD DATA</b>: at the top of the sample browser, on +DRIVE press <span class="k">RIGHT</span>. It asks twice, shows its progress, and can be paused and resumed. It erases only the mod's regions (pool, pool lists, settings, library).</li>
-<li>Overbridge: use 2.26.10 or later (the first for OS 1.11).</li>
+<li>In C major, E with an offset of +2 plays G. The stock firmware plays F#.</li>
+<li>An offset of +7 plays the octave.</li>
+<li>An offset of 0 plays the held note unchanged.</li>
+<li>A held note outside the scale first moves to the nearest note in the scale.</li>
 </ul>
-
-<h2 id="versions">Versions</h2><p class="dim">Each build contains everything before it; flash only the newest. Each release's tests and known issues are posted in the Discord's #announcements.</p>
-<div class="box" id="v0.77"><b>v0.77 · LIGHTER</b><ul><li>Less work on the ColdFire every audio frame: the slide smoother, MUTE SRC's voice pass and the sampler's per-voice pass skip themselves when nothing uses them, and the sample voices are found in one scan a frame. In the emulator: 41,288 instructions a frame, from v0.76's 42,347 (stock 1.11: 39,924).</li><li>The sound is unchanged: the DSP side is v0.76's.</li></ul></div>
-<div class="box" id="v0.76-t3"><b>v0.76-t3 · STEREO (TEST build)</b><ul><li>Replaces v0.76-t2 (off the patcher's list). <b>Stereo on every voice</b>: on t2 a stereo sample went mono when the sampler used voices 9-16, and with an FM chord taking the low voices the sampler could go silent until a power cycle; on a high voice the stereo code overwrote another voice's sound. Fixed: it uses the table the DSP's own pan stage reads.</li><li>Otherwise as v0.76-t2: stereo samples imported with <b>keep stereo</b> play in true stereo; up to four stereo voices at once, a fifth plays its mono mix. Built on v0.76: it does not have v0.77's changes.</li><li>Comb- and Comb+ play a stereo sample's left side on both sides; the recorder and FLEX still record mono.</li></ul></div>
-<div class="box" id="v0.76-t2"><b>v0.76-t2 · STEREO (TEST build)</b><ul><li>Replaces v0.76-t1. <b>Stereo samples stay stereo</b>: in t1 they played in stereo at first, then in mono after a while, because a stereo note never gave its slot back. A slot is now freed when its note's sample ends.</li><li>Otherwise the same as v0.76-t1: stereo samples imported with <b>keep stereo</b> (<b>ST</b> in the browser) play in true stereo; up to four stereo voices at once, a fifth plays its mono mix.</li><li>Comb- and Comb+ play a stereo sample's left side on both sides; the recorder and FLEX still record mono.</li><li>Listed under TEST in the patcher. v0.76 stays the latest release: go back to it for everyday use if anything sounds off. Back up the +Drive and projects first.</li></ul></div>
-<div class="box" id="v0.76-t1"><b>v0.76-t1 · STEREO (TEST build)</b><ul><li>v0.76 FLOW with <b>true stereo samples</b>: import a stereo file in the web tool with <b>keep stereo</b> ticked (it shows <b>ST</b> in the browser) and the sample machines play it in stereo. L and R each run through the voice's filter, overdrive, envelopes and amp with the same settings, out to their own sides.</li><li>Up to four stereo voices at once; a fifth plays its mono mix. PREVIEW plays a stereo sample in stereo; SLICE finds its slices.</li><li>Comb- and Comb+ play a stereo sample's left side on both sides; the recorder and FLEX still record mono.</li><li>Listed under TEST in the patcher. v0.76 stays the latest release: go back to it for everyday use if anything sounds off. Back up the +Drive and projects first.</li></ul></div>
-<div class="box" id="v0.76"><b>v0.76 · FLOW</b><ul><li>FLEX takes start on their step: a take recorded on a step reached while the pattern plays no longer starts a sixth of a step early and plays back late (it lines up to within about 2 ms). Set any microtime −4/24 workaround back to 0.</li><li>PERFORM macros glide: a macro's offset moves smoothly to its new value instead of stepping, so turning one no longer zips. The filter cutoff is on every track's destination list as FREQ.</li><li>A 1.11 build; the 1.12 test build is pulled.</li></ul></div>
-<div class="box" id="v0.75"><b>v0.75 · PILEVEL</b><ul><li>The P-I machines lighter on the DSP, same sound bit for bit: PI-SD and PI-RS −47 %, PI-CC, PI-RC and PI-HH −36 %, PI-BD −25 %, PI-MT −23 % (PI-ML and PI-MA unchanged). More P-I voices fit before the DSP guard drops one.</li><li>A FLEX take of a track follows the track's LEVEL (it was recorded before it). LEVEL 100 records as before (unity with GAIN 0); lower levels record quieter, LEVEL 127 louder, as you hear the track. Takes of MAIN and IN are unchanged.</li><li>Known: FLEX takes start about 1/6 of a step late; until the fix, microtime −4/24 on the FLEX playback trig.</li><li>A 1.11 build; the 1.12 test build is pulled.</li></ul></div>
-<div class="box" id="v0.74"><b>v0.74 · LIVEREC</b><ul><li>Live recording (REC + PLAY) with several trig keys at once (6–7) no longer drags the sequencer: each recorded key cleared its step's slide locks in three passes over every lock record; now it is one. The result is the same: a step you record over loses its slide, the others keep theirs.</li><li>A 1.11 build. Outbox 8 users: the 1.12 build is still v0.73-t1 (TEST).</li></ul></div>
-<div class="box" id="v0.73-t1"><b>v0.73-t1 · OS112 (TEST build) · PULLED</b><ul><li><b>Pulled from the patcher (2026-11-25): it crashes at boot on a unit (EXCEPTION at start-up).</b> If you flashed it, go back to v0.74 on 1.11 or to stock 1.12.</li><li>The whole mod (v0.72, nothing removed) on Elektron's <b>OS 1.12</b>, for <b>Outbox 8</b> users: the main outputs through Outbox 8, and [FUNC] + [UP]/[DOWN] in its channel menus. An instrument on 1.12 stays on 1.12.</li><li>The patcher asks for both Digitone II files (1.11 and 1.12): the mod is built on 1.11, moved onto 1.12, and checked against the cleared file. Listed under TEST.</li><li>A test build: back up the +Drive and projects first.</li></ul></div>
-<div class="box" id="v0.72"><b>v0.72 · LIGHTER</b><ul><li>The Machinedrum and Monomachine engines use the DSP's own float multiply where the original chips' exact 24-bit arithmetic made no audible difference: EFM-CY 26 % lighter, EFM-CB 12 %, the other EFM machines 7–9 %, TRX-S2 16 %, TRX-CB/MA/CY/CH/OH 3–7 %, VO-6 14 %, P-I RC/CC/HH a little. TRX-CP stays exact.</li><li>Every machine is still checked against the original's output: most to 60 dB sample for sample; the feedback and resonant ones (EFM CB/HH/CY, the TRX hats and cymbals, P-I RC/CC/HH) by level and spectrum.</li><li>The DSP limit still allows three VO-6 tracks (four fit on average but dropped a voice now and then in testing).</li></ul></div>
-<div class="box" id="v0.71"><b>v0.71 · LEVELS</b><ul><li>FLEX takes: a track's +6 dB, MAIN/IN +4 dB (v0.68..v0.70 were 18-20 dB too hot). MAIN/IN takes from those versions follow by themselves; a track's take from them needs GAIN −18 or a new take.</li></ul></div>
-<div class="box" id="v0.70"><b>v0.70 · INKEY</b><ul><li>ARP OFS IN SCALE: arp offsets in degrees of the track's scale (w-winter).</li><li>Degree transpose: KEYBOARD + FUNC + [+]/[−] moves a track by degrees (w-winter).</li><li>PERFORM: macros move every voice playing their track (v0.69 could hit the wrong track).</li></ul></div>
-<div class="box" id="v0.69"><b>v0.69 · PERFORM</b><ul><li>PERFORM: eight Analog Four-style performance macros ([MOD] + [FX]), each moving up to five parameters on any tracks, saved per project; PERF MUTE.</li><li>DSP limit: MACHINE SEL refuses a machine that would take the kit past what the DSP can run.</li></ul></div>
-<div class="box" id="v0.68"><b>v0.68 · ICONS</b><ul><li>MACHINE SEL shows each mod machine's icon and name in its left pane.</li><li>FLEX takes 12 dB louder (a track's and MAIN/IN's).</li></ul></div>
-<div class="box" id="v0.67"><b>v0.67 · MIDIARP</b><ul><li>The arpeggiator on MIDI tracks: arp steps sent over MIDI with N.LEN (upstream's midiarp, Angel Linares).</li></ul></div>
-<div class="box" id="v0.66"><b>v0.66 · NXT</b><ul><li>Slides last until the next trig (SLEN NXT, the default).</li><li>FM+ DYN: FUNC + turn jumps 1FRQ and 2FRQ to whole ratios.</li><li>FLEX takes of MAIN and IN recorded as they are, 12 dB up on playback.</li></ul></div>
-<div class="box" id="v0.65"><b>v0.65 · BANKS</b><ul><li>Project RAM in four banks A..D (508 slots), the bank letter on SAMP and in the list, FUNC + UP/DOWN jumps a bank.</li><li>FLEX takes of a track at the source's level with GAIN 0.</li><li>About 87 KB more room in the firmware.</li></ul></div>
-<div class="box" id="v0.64"><b>v0.64 · HOLD</b><ul><li>Keyboard HOLD: PTN + KEYBOARD sustains every track (held notes latch, MIDI in, the arp).</li><li>The start-up animation at half the frame rate.</li></ul></div>
-<div class="box" id="v0.63"><b>v0.63 · FLEXLEVEL</b><ul><li>FLEX takes of a track louder (12 dB too loud: set GAIN −12); saving a FLEX buffer never normalises.</li></ul></div>
-<div class="box" id="v0.62"><b>v0.62 · SLICE</b><ul><li>The slice editor: live edits, playing a slice selects it, zoom to 128 frames, FUNC + START/END snap to zero crossings. CREATE SLICE GRID: FUNC + E jumps 2..64.</li></ul></div>
-<div class="box" id="v0.61"><b>v0.61 · MICROTUNING</b><ul><li>A tuning per project, chosen per track: KB SETUP's H.</li></ul></div>
-<div class="box" id="v0.60"><b>v0.60 · FIXES</b><ul><li>FM+ pages' knobs and frequency bars; GRID's ALLOCATE SLICE keeps RANDOM's locks.</li></ul></div>
-<div class="box" id="v0.59"><b>v0.59 · FMPLUS</b><ul><li>The Monomachine's FM+ STAT, PAR and DYN; MON on the recorder.</li></ul></div>
-<div class="box" id="v0.57"><b>v0.57 · FLEXMUTE</b><ul><li>MUTE SRC only while the FLEX track plays; the F bank letter for buffers. (v0.58 was pulled.)</li></ul></div>
-<div class="box" id="v0.56"><b>v0.56 · DDRW</b><ul><li>DDRW's TIME glides between waves; BR1/BR2 heard across the knob.</li></ul></div>
-<div class="box" id="v0.55"><b>v0.55 · FLEXPOOL</b><ul><li>The eight FLEX buffers in every sample machine's SAMP.</li></ul></div>
-<div class="box" id="v0.54"><b>v0.54 · NAME</b><ul><li>The Digitone's own NAME screen for file, sample and folder names.</li></ul></div>
-<div class="box" id="v0.53"><b>v0.53 · PAGES</b><ul><li>FLEX REC page LEDs; BUF locks play; PLAY two detents a mode; R.LEN by bars.</li></ul></div>
-<div class="box" id="v0.52"><b>v0.52 · MUTE</b><ul><li>FLEX MUTE SRC; the recorder's R.LEN at the pattern's scale.</li></ul></div>
-<div class="box" id="v0.51"><b>v0.51 · LIGHTER</b><ul><li>Lighter Monomachine and Machinedrum machines; FLEX REC settings per track; CLEAR BUF; sample TUNE's fine values.</li></ul></div>
-<div class="box" id="v0.50"><b>v0.50 · LEVEL</b><ul><li>FLEX GAIN and the level meter; BUF fixed.</li></ul></div>
+<p>SCALE CHROMATIC and MODE CHORD MEMORY work as on the stock firmware.</p>
+<p>In the ARPEGGIATOR menu, press <span class="k">UP</span> on an active step to make that step move in semitones. The step graph shows a plus sign. Press <span class="k">DOWN</span> to remove the mark. Press <span class="k">DOWN</span> again to mute the step, as on the stock firmware.</p>
+<h3 id="s12-2">12.2 DEGREE TRANSPOSE</h3>
+<p>Press <span class="k">KEYBOARD</span> + <span class="k">FUNC</span> + <span class="k">+</span> or <span class="k">−</span>, or <span class="k">KEYBOARD</span> + <span class="k">TRK</span> + <span class="k">+</span> or <span class="k">−</span>, to move the active track one scale degree per press. The range is −7 to +7.</p>
+<p>The value blinks while you hold the keys and takes effect when you release them. The track box shows the value with a tick, for example +2'.</p>
+<ul>
+<li>Each pattern stores the transpose for each track, including MIDI tracks.</li>
+<li>A track without a scale moves in semitones.</li>
+<li><span class="k">KEYBOARD</span> + <span class="k">TRK</span> + <span class="k">FUNC</span> + <span class="k">+</span> or <span class="k">−</span> changes the octave, as on the stock firmware.</li>
+</ul>
+<div class="box"><b>Note.</b> If you save a pattern with degree transpose on the stock firmware, it loses the transpose values.</div>
+<h2 id="tuning">13. MICROTUNING</h2>
+<p>Each project has one tuning. A tuning holds 12 offsets, one for each semitone above the ROOT, in tenths of a cent. The offsets repeat in every octave. You choose for each track whether it uses the tuning.</p>
+<p>The factory tunings are: 12-TET, Just Major, Just Minor, Pythagorean, Meantone 1/4, Werckmeister III, Kirnberger III, Vallotti, Arabic Rast, Poole Rod12 and Poole12 Min. There are also eight user tunings, USER 1–8.</p>
+<h3 id="s13-1">13.1 SELECTING A TUNING</h3>
+<ol>
+<li>Press <span class="k">FUNC</span> + <span class="k">KEYBOARD</span> to open KB SETUP.</li>
+<li>Turn <i>H</i> to set TUNE to OFF or to a tuning for the active track.</li>
+</ol>
+<h3 id="s13-2">13.2 THE TUNING MENU</h3>
+<p>Push <i>H</i> in KB SETUP to open TUNING.</p>
+<ul>
+<li><i>A</i> <b>TUNE</b> selects the tuning.</li>
+<li><i>B</i> <b>ROOT</b> sets the root note.</li>
+<li><i>C</i> <b>TRK</b> turns the tuning on or off for the active track.</li>
+<li><i>D</i> <b>ALL</b> turns the tuning on or off for every track.</li>
+</ul>
+<h3 id="s13-3">13.3 EDITING A USER TUNING</h3>
+<p>Press <span class="k">YES</span> on a USER tuning to open EDIT.</p>
+<ul>
+<li><i>A</i> <b>NOTE</b> selects the note. You can also press <span class="k">LEFT</span> or <span class="k">RIGHT</span>.</li>
+<li><i>B</i> <b>CENT</b> sets the offset in cents.</li>
+<li><i>C</i> <b>.1CT</b> sets the offset in tenths of a cent.</li>
+<li><i>D</i> <b>FROM</b> selects a source tuning. Press <span class="k">FUNC</span> + <span class="k">YES</span> to copy the source tuning into the slot. To reset a slot, copy 12-TET into it.</li>
+</ul>
+<p>Press <span class="k">NO</span> to go back.</p>
+<p>The tuning applies to everything on a tuned track: the keyboard, trigs, chords, the arpeggiator and slides. MIDI tracks and MIDI out stay in 12-TET. SCALE, ROOT and MODE work as on the stock firmware.</p>
+<p>The instrument saves the tuning with the project two seconds after the last change.</p>
+<h2 id="guardrail">14. DSP LIMIT</h2>
+<p>MACHINE SEL does not let a kit use more DSP time than is available (v0.69). Each MOD machine has a weight that represents the cost of its voices. If a machine would take the total weight of the kit past the limit, MACHINE SEL refuses it. The track keeps its current machine and the screen shows DSP LIMIT · TOO MANY HEAVY MACHINES IN KIT.</p>
+<p>As a guide, a kit can hold one of the following, or any mix of equal weight:</p>
+<ul>
+<li>Three VO-6 tracks</li>
+<li>Two DENS tracks</li>
+<li>Seven PERC tracks</li>
+<li>Eleven sample tracks</li>
+</ul>
+<p>The stock machines have no weight. You can always select a lighter machine, so you can always make a kit lighter.</p>
+<p>The limit assumes every track is sounding. Kits saved before v0.69 load unchanged. The frame guard still protects them. For more information, see <a href="#dsp">"15. DSP TIME"</a>.</p>
+<h2 id="dsp">15. DSP TIME</h2>
+<p>The Machinedrum and Monomachine machines need a lot of DSP time. All tracks share the voices, and the DSP can run out of time when many voices sound at once.</p>
+<p>A guard measures every audio frame. If a voice does not fit, it rests until its next note so that the sound does not break up. Sample voices get DSP time first. Finished voices rest and use no DSP time until their next note.</p>
+<h3 id="s15-1">15.1 THE LOAD METER</h3>
+<p>Press and hold <span class="k">FUNC</span> on a PERC or Monomachine page. The tempo display shows the DSP load, as the peak of the last half second. The display shows CPU while the guard is leaving a voice out.</p>
+<h2 id="stock">16. RETURNING TO THE STOCK FIRMWARE</h2>
+<p>The MOD stores its samples and data in separate areas of the +Drive. FORMAT +DRIVE on the stock firmware does not remove them.</p>
+<p>To remove the MOD data:</p>
+<ol>
+<li>Open the sample browser.</li>
+<li>Select +DRIVE at the top and press <span class="k">RIGHT</span> to start ERASE MOD DATA.</li>
+<li>Confirm twice when the screen asks.</li>
+</ol>
+<p>The screen shows the progress. You can pause and resume the erase. It removes only the MOD areas: the pool, the pool lists, the settings and the library.</p>
+<div class="box"><b>Note.</b> Use Overbridge 2.26.10 or later. It is the first version that supports OS 1.11.</div>
+<h2 id="versions">APPENDIX A: VERSION HISTORY</h2>
+<p>Each build contains all earlier builds. Install only the newest one. The test results and known issues for each release are posted in the #announcements channel on Discord.</p>
+<div class="box" id="v0.77"><b>v0.77 · LIGHTER</b><ul><li>The ColdFire processor does less work in every audio frame. The slide smoother, the MUTE SRC voice pass and the sampler per-voice pass skip themselves when no function uses them. The sample voices are found in one scan per frame.</li><li>In the emulator, a frame takes 41,288 instructions, down from 42,347 in v0.76. Stock OS 1.11 takes 39,924.</li><li>The sound is unchanged. The DSP code is the same as in v0.76.</li></ul></div>
+<div class="box" id="v0.76-t3"><b>v0.76-t3 · STEREO (TEST BUILD)</b><ul><li>Replaces v0.76-t2. Stereo now works on every voice. In t2, a stereo sample changed to mono when the sampler used voices 9–16, and with an FM chord on the low voices the sampler could go silent until a power cycle. On a high voice, the stereo code overwrote the sound of another voice. The stereo code now uses the same voice table as the DSP pan stage.</li><li>All other functions are the same as in v0.76-t2. t3 is built on v0.76 and does not include the changes in v0.77.</li><li>Comb− and Comb+ play the left channel of a stereo sample on both sides. The recorder and FLEX still record in mono.</li></ul></div>
+<p class="dim">v0.76-t3 is listed under TEST in the patcher. v0.77 is the current release. If anything sounds wrong, return to v0.77 for everyday use. Back up the +Drive and projects first.</p>
+<div class="box" id="v0.76-t2"><b>v0.76-t2 · STEREO (TEST BUILD) · WITHDRAWN</b><ul><li>Withdrawn from the patcher and replaced by v0.76-t3.</li><li>Replaces v0.76-t1. Stereo samples now stay stereo. In t1, stereo samples changed to mono after a while, because a stereo note did not release its slot. A slot is now released when the sample of its note ends.</li><li>All other functions are the same as in v0.76-t1.</li></ul></div>
+<div class="box" id="v0.76-t1"><b>v0.76-t1 · STEREO (TEST BUILD) · WITHDRAWN</b><ul><li>Withdrawn from the patcher and replaced by v0.76-t3.</li><li>v0.76 FLOW with true stereo samples. Import a stereo file in the web tool with "keep stereo" selected. The browser marks it ST, and the sample machines play it in stereo.</li><li>The left and right channels each go through the filter, overdrive, envelopes and amp of the voice with the same settings, and out to their own sides.</li><li>Up to four stereo voices play at once. A fifth voice plays the mono mix.</li><li>PREVIEW plays stereo samples in stereo. SLICE finds slices in stereo samples.</li><li>Comb− and Comb+ play the left channel of a stereo sample on both sides. The recorder and FLEX still record in mono.</li></ul></div>
+<div class="box" id="v0.76"><b>v0.76 · FLOW</b><ul><li>FLEX takes now start on their step. A take recorded on a step during playback no longer starts one sixth of a step early and plays back late. The timing is accurate to approximately 2 ms. Set any −4/24 microtiming workaround back to 0.</li><li>PERFORM macros glide. A macro offset moves smoothly to its new value, so turning a macro no longer causes zipper noise.</li><li>Filter cutoff is available as FREQ in the destination list of every track.</li><li>A 1.11 build. The 1.12 test build is withdrawn.</li></ul></div>
+<div class="box" id="v0.75"><b>v0.75 · PILEVEL</b><ul><li>The P-I machines use less DSP time, with bit-identical sound: PI-SD and PI-RS −47 %, PI-CC, PI-RC and PI-HH −36 %, PI-BD −25 %, PI-MT −23 %. PI-ML and PI-MA are unchanged. More P-I voices fit before the DSP guard drops one.</li><li>A FLEX take of a track now follows the track LEVEL. Earlier versions recorded before the level stage. At LEVEL 100 the take records as before, at unity with GAIN 0. Lower levels record quieter and LEVEL 127 records louder, as you hear the track. MAIN and IN takes are unchanged.</li><li>Known issue: FLEX takes start approximately 1/6 of a step late. Until the fix, set microtiming to −4/24 on the FLEX playback trig.</li><li>A 1.11 build. The 1.12 test build is withdrawn.</li></ul></div>
+<div class="box" id="v0.74"><b>v0.74 · LIVEREC</b><ul><li>Live recording (<span class="k">REC</span> + <span class="k">PLAY</span>) with six or seven <span class="k">[TRIG]</span> keys at once no longer slows the sequencer. Each recorded key cleared the slide locks of its step in three passes over every lock record. It now uses one pass. The result is the same: a step you record over loses its slide, and the other steps keep theirs.</li><li>A 1.11 build. For Outbox 8 users, the 1.12 build is still v0.73-t1 (TEST).</li></ul></div>
+<div class="box" id="v0.73-t1"><b>v0.73-t1 · OS112 (TEST BUILD) · WITHDRAWN</b><ul><li>Withdrawn from the patcher on 2026-11-25, because it crashes at boot on at least one unit (EXCEPTION at start-up). If you installed it, return to v0.74 on OS 1.11 or to stock OS 1.12.</li><li>The full MOD (v0.72, with nothing removed) on Elektron OS 1.12, for Outbox 8 users. It supports the main outputs through Outbox 8 and <span class="k">FUNC</span> + <span class="k">UP</span> / <span class="k">DOWN</span> in the Outbox channel menus. An instrument on OS 1.12 stays on 1.12.</li><li>The patcher requires both Digitone II files, OS 1.11 and OS 1.12. The MOD is built on 1.11, moved to 1.12 and checked against the cleared file. Listed under TEST. Back up the +Drive and projects first.</li></ul></div>
+<div class="box" id="v0.72"><b>v0.72 · LIGHTER</b><ul><li>The Machinedrum and Monomachine engines use the DSP's native float multiply wherever the exact 24-bit arithmetic of the original chips made no audible difference. EFM-CY is 26 % lighter, EFM-CB 12 %, the other EFM machines 7–9 %, TRX-S2 16 %, TRX-CB/MA/CY/CH/OH 3–7 %, VO-6 14 %, and P-I RC/CC/HH slightly lighter. TRX-CP stays exact.</li><li>Every machine is still checked against the output of the original. Most match to 60 dB, sample for sample. The feedback and resonant machines (EFM CB/HH/CY, the TRX hi-hats and cymbals, P-I RC/CC/HH) are checked by level and spectrum.</li><li>The DSP limit still allows three VO-6 tracks. Four fit on average, but dropped a voice occasionally in testing.</li></ul></div>
+<div class="box" id="v0.71"><b>v0.71 · LEVELS</b><ul><li>FLEX takes: track takes +6 dB, MAIN and IN takes +4 dB. Versions v0.68–v0.70 recorded 18–20 dB too loud. MAIN and IN takes from those versions adjust automatically. A track take from those versions needs GAIN −18 or a new take.</li></ul></div>
+<div class="box" id="v0.70"><b>v0.70 · INKEY</b><ul><li>ARP OFS IN SCALE: arpeggiator offsets in scale degrees (w-winter).</li><li>Degree transpose: <span class="k">KEYBOARD</span> + <span class="k">FUNC</span> + <span class="k">+</span> / <span class="k">−</span> moves a track by scale degrees (w-winter).</li><li>PERFORM: macros now affect every voice playing on their track. v0.69 could affect the wrong track.</li></ul></div>
+<div class="box" id="v0.69"><b>v0.69 · PERFORM</b><ul><li>PERFORM: eight performance macros in the style of the Analog Four (<span class="k">MOD</span> + <span class="k">FX</span>). Each macro controls up to five parameters on any tracks and is saved per project. Includes PERF MUTE.</li><li>DSP limit: MACHINE SEL refuses a machine that would take the kit past what the DSP can run.</li></ul></div>
+<div class="box" id="v0.68"><b>v0.68 · ICONS</b><ul><li>MACHINE SEL shows the icon and name of each MOD machine in the left pane.</li><li>FLEX takes are 12 dB louder, for both track and MAIN/IN takes.</li></ul></div>
+<div class="box" id="v0.67"><b>v0.67 · MIDIARP</b><ul><li>The arpeggiator on MIDI tracks: arpeggiator steps sent over MIDI with N.LEN (midiarp by Angel Linares).</li></ul></div>
+<div class="box" id="v0.66"><b>v0.66 · NXT</b><ul><li>Slides last until the next trig (SLEN NXT, the default).</li><li>FM+ DYN: <span class="k">FUNC</span> + turn jumps 1FRQ and 2FRQ to whole ratios.</li><li>FLEX takes of MAIN and IN are recorded at their incoming level and play 12 dB louder.</li></ul></div>
+<div class="box" id="v0.65"><b>v0.65 · BANKS</b><ul><li>Project RAM in four banks, A–D (508 slots). The bank letter shows on SAMP and in the list. <span class="k">FUNC</span> + <span class="k">UP</span> / <span class="k">DOWN</span> jumps one bank.</li><li>FLEX track takes play at the source level with GAIN 0.</li><li>Approximately 87 KB more space in the firmware.</li></ul></div>
+<div class="box" id="v0.64"><b>v0.64 · HOLD</b><ul><li>Keyboard HOLD: <span class="k">PTN</span> + <span class="k">KEYBOARD</span> sustains every track, including latched notes, MIDI input and the arpeggiator.</li><li>The start-up animation runs at half the frame rate.</li></ul></div>
+<div class="box" id="v0.63"><b>v0.63 · FLEXLEVEL</b><ul><li>FLEX track takes are louder. They are 12 dB too loud, so set GAIN to −12. Saving a FLEX buffer never normalizes.</li></ul></div>
+<div class="box" id="v0.62"><b>v0.62 · SLICE</b><ul><li>Slice editor: live edits, playing a slice selects it, zoom to 128 frames, and <span class="k">FUNC</span> + START/END snaps to zero crossings.</li><li>CREATE SLICE GRID: <span class="k">FUNC</span> + <i>E</i> jumps between 2 and 64 slices.</li></ul></div>
+<div class="box" id="v0.61"><b>v0.61 · MICROTUNING</b><ul><li>One tuning per project, selected per track with <i>H</i> in KB SETUP.</li></ul></div>
+<div class="box" id="v0.60"><b>v0.60 · FIXES</b><ul><li>Fixed the FM+ page knobs and frequency bars. ALLOCATE SLICE on GRID keeps the RANDOM locks.</li></ul></div>
+<div class="box" id="v0.59"><b>v0.59 · FMPLUS</b><ul><li>The Monomachine FM+ STAT, PAR and DYN machines. MON on the recorder.</li></ul></div>
+<div class="box" id="v0.57"><b>v0.57 · FLEXMUTE</b><ul><li>MUTE SRC acts only while the FLEX track plays. Buffers show the bank letter F. v0.58 was withdrawn.</li></ul></div>
+<div class="box" id="v0.56"><b>v0.56 · DDRW</b><ul><li>TIME on DDRW glides between waves. BR1 and BR2 are audible across the whole knob range.</li></ul></div>
+<div class="box" id="v0.55"><b>v0.55 · FLEXPOOL</b><ul><li>The eight FLEX buffers are available in SAMP on every sample machine.</li></ul></div>
+<div class="box" id="v0.54"><b>v0.54 · NAME</b><ul><li>The Digitone II NAME screen for file, sample and folder names.</li></ul></div>
+<div class="box" id="v0.53"><b>v0.53 · PAGES</b><ul><li>FLEX REC page LEDs. BUF locks play. PLAY takes two detents per mode. R.LEN can be set in bars.</li></ul></div>
+<div class="box" id="v0.52"><b>v0.52 · MUTE</b><ul><li>FLEX MUTE SRC. The recorder R.LEN uses the pattern scale.</li></ul></div>
+<div class="box" id="v0.51"><b>v0.51 · LIGHTER</b><ul><li>Lighter Monomachine and Machinedrum machines. FLEX REC settings per track. CLEAR BUF. Fine values for sample TUNE.</li></ul></div>
+<div class="box" id="v0.50"><b>v0.50 · LEVEL</b><ul><li>FLEX GAIN and the level meter. Fixed BUF.</li></ul></div>
 <div class="box" id="v0.49"><b>v0.49 · FLEX</b><ul><li>FLEX, the live-buffer machine, and FLEX REC.</li></ul></div>
-<div class="box" id="v0.48"><b>v0.48 · FINE</b><ul><li>STRT/LEN/LOOP as the DT2's fine controls; THRES fixed; KEYBOARD kept through grid recording.</li></ul></div>
-<div class="box" id="v0.47"><b>v0.47 · TUNED</b><ul><li>The Monomachine's TUNE as −64..+63.</li></ul></div>
-<div class="box" id="v0.46"><b>v0.46 · KEEPER</b><ul><li>Recordings copied into +DRIVE &gt; RECORDED; long names.</li></ul></div>
-<div class="box" id="v0.45"><b>v0.45 · ROOMIER</b><ul><li>16,384 samples in the library; SELECT UNUSED; PING removed.</li></ul></div>
-<div class="box" id="v0.43"><b>v0.43 · ROOM</b><ul><li>128 library folders; lighter Monomachine voices.</li></ul></div>
-<div class="box" id="v0.40"><b>v0.40 · NEST</b><ul><li>Folders inside folders; recordings normalised; slides through copy and paste.</li></ul></div>
-<div class="box" id="v0.39"><b>v0.39 · SLIDE</b><ul><li>Parameter slides; ERASE MOD DATA; s!Rwa²'s start-up animation.</li></ul></div>
-<div class="box" id="v0.38"><b>v0.38 · JUMP</b><ul><li>Direct Jump; per-project sample pools.</li></ul></div>
-<div class="box" id="older"><b>Older</b><ul><li>v0.31 the +Drive library · v0.26 the slice editor · v0.25 the browser and the DT2's recorder · v0.24 the P-I machines · v0.17 PERC as the Machinedrum · v0.13 the Digitakt II's sample machines.</li></ul></div>
+<div class="box" id="v0.48"><b>v0.48 · FINE</b><ul><li>STRT, LEN and LOOP work as the Digitakt II fine controls. Fixed THRES. KEYBOARD mode stays on through grid recording.</li></ul></div>
+<div class="box" id="v0.47"><b>v0.47 · TUNED</b><ul><li>The Monomachine TUNE range is −64 to +63.</li></ul></div>
+<div class="box" id="v0.46"><b>v0.46 · KEEPER</b><ul><li>Recordings are copied to +DRIVE &gt; RECORDED. Long names.</li></ul></div>
+<div class="box" id="v0.45"><b>v0.45 · ROOMIER</b><ul><li>16,384 samples in the library. SELECT UNUSED. PING removed.</li></ul></div>
+<div class="box" id="v0.43"><b>v0.43 · ROOM</b><ul><li>128 library folders. Lighter Monomachine voices.</li></ul></div>
+<div class="box" id="v0.40"><b>v0.40 · NEST</b><ul><li>Nested folders. Recordings are normalized. Slides are included in copy and paste.</li></ul></div>
+<div class="box" id="v0.39"><b>v0.39 · SLIDE</b><ul><li>Parameter slides. ERASE MOD DATA. Start-up animation by s!Rwa².</li></ul></div>
+<div class="box" id="v0.38"><b>v0.38 · JUMP</b><ul><li>Direct Jump. Per-project sample pools.</li></ul></div>
+<div class="box" id="older"><b>Earlier versions</b><ul><li>v0.31: the +Drive library</li><li>v0.26: the slice editor</li><li>v0.25: the browser and the Digitakt II recorder</li><li>v0.24: the P-I machines</li><li>v0.17: PERC as the Machinedrum</li><li>v0.13: the Digitakt II sample machines</li></ul></div>
 </main></body></html>
