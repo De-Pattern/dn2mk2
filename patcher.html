@@ -124,8 +124,11 @@ input[type=file] { display: none; }
 .cards { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; align-items: start; }
 /* the left column: the MOD's card, then community forks beneath it (owner: no third column) */
 .lcol { display: grid; gap: 22px; align-content: start; min-width: 0; }
-#forks[hidden] { display: none; }
+#forks[hidden], #fstep[hidden] { display: none; }
 #forks .fork-src { font-size: 12px; color: var(--dim); }
+#forks .pend { border: 1px dashed var(--line2); border-radius: 10px; padding: 10px 12px; margin: 10px 0 0; }
+#forks .pend h4 { margin: 0 0 6px; font-size: 14px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+#forks .pend p { margin: 6px 0 0; }
 .card { background: rgba(12,13,15,.94); border: 2px solid var(--edge); border-radius: 14px; padding: 22px 16px 16px; min-width: 0; }
 .card-h { display: grid; grid-template-columns: auto 1fr auto; gap: 6px 22px; align-items: start; padding: 0 6px 18px; margin-bottom: 16px; border-bottom: 1px solid var(--line2); position: relative; }
 .card-h .ico { padding-top: 4px; }
@@ -424,7 +427,7 @@ html.icur #icur.show { display: block; }
         <svg class="ico" width="48" height="48"><use href="#i-layers"/></svg>
         <div>
           <h2 id="forksTitle">COMMUNITY FORKS</h2>
-          <p>Other builders' lines of the DN2 mk2 mod. Each version listed here passed the same ship gate as the mod, run here on that exact file, and builds from the same stock files as the mod's step 2.</p>
+          <p>Other builders' lines of the DN2 mk2 mod. Each build you can pick here passed the same ship gate as the mod, run here on that exact file, and builds from the same stock files as the mod's step 2.</p>
         </div>
       </div>
       <div class="warnbox">
@@ -435,7 +438,8 @@ html.icur #icur.show { display: block; }
           <li>Projects saved on a fork may not open the same on the mod or stock. Save a copy before switching.</li>
         </ul>
       </div>
-      <div class="step">
+      <div id="fpend"></div>
+      <div class="step" id="fstep" hidden>
         <h3 class="step-h"><svg width="22" height="22"><use href="#i-layers"/></svg>Version</h3>
         <div class="step-b">
           <div class="row"><select id="fver" aria-label="Fork version"></select><span id="fverNote" class="pill warn">loading…</span></div>
@@ -635,9 +639,26 @@ fetch("patcher/builds.json", { cache: "no-cache" }).then(r => r.json()).then(lis
   try { status.mod = { rel, tst }; paintStatus(); } catch (e) { /* the strip is only a summary */ }
 }).catch(() => { $("#verNote").textContent = "could not load the list"; $("#verNote").className = "pill bad"; status.fail = true; paintStatus(); });
 // community forks: a card beneath the MOD's (owner, 2026-11-29), built through the MOD's own steps
-function forkCard(frk) {
-  if (!frk.length) return;
+// forks still in the gate (patcher/forks.json): a status row each, nothing to build yet
+let forkPending = [], forkReady = null;
+fetch("patcher/forks.json", { cache: "no-cache" }).then(r => r.json()).then(p => { forkPending = Array.isArray(p) ? p : []; forkPaint(); }).catch(() => {});
+function esc(t) { return String(t).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]); }
+function forkPaint() {
+  const ready = forkReady || [];
+  const pend = forkPending.filter(p => !ready.some(b => b.version === p.version && b.fork && b.fork.by === p.by));
+  if (!ready.length && !pend.length) return;
   $("#forks").hidden = false;
+  $("#fpend").innerHTML = pend.map(p => {
+    const src = p.source.startsWith("http") ? p.source : "https://" + p.source;
+    return `<div class="pend"><h4>${esc(p.by)}: v${esc(p.version)} ${esc(p.name)} <span class="pill warn">${esc(p.status)}</span></h4>`
+      + `<p class="note">${esc(p.adds)}</p><p class="note">${esc(p.detail)} Starts from the mod's ${esc(p.base)}. Status as of ${esc(p.updated)}.</p>`
+      + `<p class="fork-src">Source: <a href="${esc(src)}" target="_blank" rel="noopener">${esc(p.source)}</a></p></div>`;
+  }).join("");
+}
+function forkCard(frk) {
+  forkReady = frk; forkPaint();
+  if (!frk.length) return;
+  $("#fstep").hidden = false;
   $("#fver").innerHTML = frk.map(b => `<option value="${b.version}">${b.fork.by}: v${b.version} ${b.name}</option>`).join("");
   const show = () => {
     const b = frk.find(x => x.version === $("#fver").value) || frk[0];
