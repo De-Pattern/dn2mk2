@@ -1,5 +1,20 @@
 [
  {
+  "version": "0.76-t3",
+  "name": "STEREO",
+  "sha256": "5b7fc1a7de081655100808cd55bafa263eced162528b6031a7182252dee881f7",
+  "zip": "dnfw-v0.76-t3.zip",
+  "inputs": [
+   "dn2",
+   "dt2",
+   "md",
+   "mnm"
+  ],
+  "zip_sha256": "4aea857ef4210cd7020359426179a8268922c8fcf22bc3af006ed611d72dae87",
+  "file": "DN2mod_v0.76-t3_STEREO_OS1.11.syx",
+  "test": true
+ },
+ {
   "version": "0.77",
   "name": "LIGHTER",
   "sha256": "c480c7b8edbf453a11921543b93342315d6f23f4c75bd550e9ac094c264dd887",
