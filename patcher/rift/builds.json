@@ -1,5 +1,18 @@
 [
  {
+  "version": "0.40",
+  "name": "LIGHT",
+  "sha256": "a57abd39d56423bd5eecdbac905ae0227d4c82fe8a864d50e86fae19b78f1a42",
+  "zip": "dnfw-v0.40.zip",
+  "inputs": [
+   "dn2",
+   "dt2",
+   "md"
+  ],
+  "zip_sha256": "ff3690c4490712f136e69392c806f667f8aacfa18be4ea663cef56880db21d42",
+  "file": "RIFT_v0.40_LIGHT_OS1.11.syx"
+ },
+ {
   "version": "0.39",
   "name": "HOLD",
   "sha256": "7c167f1885c3018c5e62c2a18667857056c945853f97b6d81999be5941e77e28",
