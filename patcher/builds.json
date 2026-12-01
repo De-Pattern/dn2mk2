@@ -1,5 +1,19 @@
 [
  {
+  "version": "0.79",
+  "name": "MOVES",
+  "sha256": "10559a825030ec324c0fb9a57a2e57c17f46c66b5480d7c5860cf1f4d94510f2",
+  "zip": "dnfw-v0.79.zip",
+  "inputs": [
+   "dn2",
+   "dt2",
+   "md",
+   "mnm"
+  ],
+  "zip_sha256": "5e26e20cfbad06c677d0464692a69d81f12b2be0ab3198a363bbd98e58c55f5c",
+  "file": "DN2mod_v0.79_MOVES_OS1.11.syx"
+ },
+ {
   "version": "0.76-t4",
   "name": "STEREO",
   "sha256": "8b56717f3689453ef74a018bb066888aa32b84e6eaaf1a742225695d2f6ea229",
