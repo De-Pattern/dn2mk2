@@ -1,5 +1,20 @@
 [
  {
+  "version": "0.76-t4",
+  "name": "STEREO",
+  "sha256": "8b56717f3689453ef74a018bb066888aa32b84e6eaaf1a742225695d2f6ea229",
+  "zip": "dnfw-v0.76-t4.zip",
+  "inputs": [
+   "dn2",
+   "dt2",
+   "md",
+   "mnm"
+  ],
+  "zip_sha256": "4de9b11ab5fb2da3facefbeb20a09368fe0d79c38632c544358de5f0111ee71c",
+  "file": "DN2mod_v0.76-t4_STEREO_OS1.11.syx",
+  "test": true
+ },
+ {
   "version": "0.646",
   "name": "FORK-KITTITO",
   "sha256": "7b9f0297cc40bec531df6cf256ef45fbc4355024ffb64e285283ad52485ee0d2",
@@ -31,21 +46,6 @@
   ],
   "zip_sha256": "06a593771ea5205aa5e9b2c424a5080048d1bc71677b01aac27a4f6d69418077",
   "file": "DN2mod_v0.78_ONEVOICE_OS1.11.syx"
- },
- {
-  "version": "0.76-t3",
-  "name": "STEREO",
-  "sha256": "5b7fc1a7de081655100808cd55bafa263eced162528b6031a7182252dee881f7",
-  "zip": "dnfw-v0.76-t3.zip",
-  "inputs": [
-   "dn2",
-   "dt2",
-   "md",
-   "mnm"
-  ],
-  "zip_sha256": "4aea857ef4210cd7020359426179a8268922c8fcf22bc3af006ed611d72dae87",
-  "file": "DN2mod_v0.76-t3_STEREO_OS1.11.syx",
-  "test": true
  },
  {
   "version": "0.77",
