@@ -164,7 +164,7 @@ label.proj-only { max-width: 100%; }
       <div class="pane" id="drop">
         <div class="pane-head"><b>This computer</b><span class="spacer"></span>
           <button id="browseBtn">Add files…</button> <button id="folderBtn" title="Your system's folder dialog shows folders only; every audio file inside the one you pick is added, subfolders included">Add a folder…</button>
-          <input id="fileIn" type="file" accept="audio/*,.wav,.wave,.aif,.aiff,.aifc,.flac,.mp3,.ogg,.oga,.opus,.m4a,.aac,.caf" multiple hidden>
+          <input id="fileIn" type="file" accept="audio/*,.zip,.wav,.wave,.aif,.aiff,.aifc,.flac,.mp3,.ogg,.oga,.opus,.m4a,.aac,.caf" multiple hidden>
           <input id="dirIn" type="file" webkitdirectory multiple hidden>
         </div>
         <div class="pane-body">
@@ -186,6 +186,7 @@ label.proj-only { max-width: 100%; }
           <button id="newFolderBtn" class="lib-only" disabled>New folder</button>
           <select id="moveSel" class="lib-only" disabled aria-label="Move the selected samples and folders" title="Move the ticked samples and folders into a folder (v0.79 or later on the instrument)"><option value="">Move to…</option></select>
           <button id="delSelBtn" class="lib-only" disabled>Delete selected</button>
+          <button id="exportBtn" class="proj-only" disabled title="Save the project's samples (slots, long names, folders, slices) to a .zip on this computer; drop that .zip on the left to put them back (v0.83 or later on the instrument)">Save project's samples…</button>
           <button id="reloadBtn" title="Read the instrument again" disabled>↻</button>
         </div>
         <div id="libNav" class="navline lib-only" style="display:none"><button id="upBtn" class="x" title="Back to all folders">‹ All folders</button><span class="note">/</span><b class="here"></b><span class="note" id="navCount"></span></div>
@@ -264,7 +265,8 @@ const DN2 = (() => {
     CMD: { HELLO: 1, WRITE: 2, STATUS: 3, BEGIN: 8, END: 9, DIR: 10, DIAG: 24, SCAN: 25, ENTRY: 27 },
     /* v0.31 (sample link 5): the +Drive's library, little-endian (csrc/sampler/lib.c) */
     LIB: { INFO: 16, FOLDER: 17, BEGIN: 18, WRITE: 19, END: 20, LIST: 21, DELETE: 22, FOLDERS: 23, DROP: 26,
-           FOLDER_IN: 30, TREE: 31, MOVE: 32, MOVE_FOLDER: 33 }, LIB_CAP: 2048,
+           FOLDER_IN: 30, TREE: 31, MOVE: 32, MOVE_FOLDER: 33, TAILS: 34, FTAILS: 35 }, LIB_CAP: 2048,
+    PEEK: 36,                                         /* v0.83 (link 10): the pool image read back */
     /* v0.40 (sample link 7): folders inside folders, six levels at most (lib.c LIB_DEPTH,
      * dnfw.sampler.libtree); a dropped folder's path kept whole until it is sent */
     LIB_DEPTH: 6, PATH_MAX: 200,
@@ -591,7 +593,54 @@ const DN2 = (() => {
   }
   /* v0.40: a TREE reply (31) -> {depth, parents: each folder's parent, -1 the top} */
   function libTree(p) { return { depth: p[0], parents: [...p.subarray(1, 65)].map(b => b === 0xFF ? -1 : b) }; }
-  return { C, BLOCK, readAiff, libSample, le32, libBegin, adler, libList, folderLevels, libTree, metaBytes, metaAt, putMetaPtr, attachMeta, short, pack7, unpack7, request, parse, be32, rd32, readWav, onsets, slicesFrom, slicing, itemBytes, itemData, putEntry, poolBytes, addPlan, payloadBytes, stem };
+  /* v0.83: a project's samples saved and put back: a store-only ZIP of WAVs and manifest.json */
+  const CRC = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
+  function crc32(b) { let c = 0xFFFFFFFF; for (let i = 0; i < b.length; i++) c = CRC[(c ^ b[i]) & 255] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; }
+  function zipStore(files) {                       /* [{name, data: Uint8Array}] -> Uint8Array */
+    const enc = new TextEncoder(), parts = [], cen = []; let off = 0;
+    for (const f of files) {
+      const nm = enc.encode(f.name), crc = crc32(f.data), h = new Uint8Array(30 + nm.length), dv = new DataView(h.buffer);
+      dv.setUint32(0, 0x04034b50, true); dv.setUint16(4, 20, true); dv.setUint16(8, 0, true);
+      dv.setUint32(14, crc, true); dv.setUint32(18, f.data.length, true); dv.setUint32(22, f.data.length, true); dv.setUint16(26, nm.length, true);
+      h.set(nm, 30); parts.push(h, f.data);
+      const c = new Uint8Array(46 + nm.length), cv = new DataView(c.buffer);
+      cv.setUint32(0, 0x02014b50, true); cv.setUint16(4, 20, true); cv.setUint16(6, 20, true);
+      cv.setUint32(16, crc, true); cv.setUint32(20, f.data.length, true); cv.setUint32(24, f.data.length, true); cv.setUint16(28, nm.length, true);
+      cv.setUint32(42, off, true); c.set(nm, 46); cen.push(c);
+      off += h.length + f.data.length;
+    }
+    const cl = cen.reduce((a, c) => a + c.length, 0), e = new Uint8Array(22), ev = new DataView(e.buffer);
+    ev.setUint32(0, 0x06054b50, true); ev.setUint16(8, files.length, true); ev.setUint16(10, files.length, true);
+    ev.setUint32(12, cl, true); ev.setUint32(16, off, true);
+    const all = [...parts, ...cen, e], out = new Uint8Array(all.reduce((a, b) => a + b.length, 0)); let o = 0;
+    for (const b of all) { out.set(b, o); o += b.length; }
+    return out;
+  }
+  function zipRead(buf) {                          /* a store-only ZIP (ours) -> Map name -> Uint8Array */
+    const b = new Uint8Array(buf), dv = new DataView(b.buffer, b.byteOffset, b.length), out = new Map(), dec = new TextDecoder();
+    let e = b.length - 22; while (e >= 0 && dv.getUint32(e, true) !== 0x06054b50) e--;
+    if (e < 0) throw new Error("not a ZIP file");
+    let o = dv.getUint32(e + 16, true); const n = dv.getUint16(e + 10, true);
+    for (let i = 0; i < n; i++) {
+      if (dv.getUint32(o, true) !== 0x02014b50) throw new Error("a damaged ZIP file");
+      const method = dv.getUint16(o + 10, true), size = dv.getUint32(o + 20, true), nl = dv.getUint16(o + 28, true),
+            xl = dv.getUint16(o + 30, true), cl = dv.getUint16(o + 32, true), lo = dv.getUint32(o + 42, true);
+      const name = dec.decode(b.subarray(o + 46, o + 46 + nl));
+      if (method !== 0) throw new Error(`${name}: compressed (re-save it from this page, or zip it with "store")`);
+      const ds = lo + 30 + dv.getUint16(lo + 26, true) + dv.getUint16(lo + 28, true);
+      out.set(name, b.subarray(ds, ds + size));
+      o += 46 + nl + xl + cl;
+    }
+    return out;
+  }
+  function wavBytes(pcm, ch, rate) {               /* int16 little-endian frames -> a WAV file */
+    const out = new Uint8Array(44 + pcm.length), dv = new DataView(out.buffer), t = (o, s) => { for (let i = 0; i < 4; i++) out[o + i] = s.charCodeAt(i); };
+    t(0, "RIFF"); dv.setUint32(4, 36 + pcm.length, true); t(8, "WAVE"); t(12, "fmt "); dv.setUint32(16, 16, true);
+    dv.setUint16(20, 1, true); dv.setUint16(22, ch, true); dv.setUint32(24, rate, true); dv.setUint32(28, rate * 2 * ch, true);
+    dv.setUint16(32, 2 * ch, true); dv.setUint16(34, 16, true); t(36, "data"); dv.setUint32(40, pcm.length, true);
+    out.set(pcm, 44); return out;
+  }
+  return { crc32, zipStore, zipRead, wavBytes, C, BLOCK, readAiff, libSample, le32, libBegin, adler, libList, folderLevels, libTree, metaBytes, metaAt, putMetaPtr, attachMeta, short, pack7, unpack7, request, parse, be32, rd32, readWav, onsets, slicesFrom, slicing, itemBytes, itemData, putEntry, poolBytes, addPlan, payloadBytes, stem };
 })();
 if (typeof module !== "undefined") module.exports = DN2;
 </script>
@@ -761,6 +810,26 @@ if (typeof module !== "undefined") module.exports = DN2;
       count = r.count;
       r.rows.forEach(e => { if (e.frames) rows.push(e); });
     }
+    /* v0.82 (link 9): LIST and FOLDERS send a name's first 24 letters; TAILS and FTAILS the rest */
+    if (dev.proto >= 9) {
+      const str = (p, o, n) => { let s = ""; for (let c = 0; c < n; c++) { const b = p[o + c]; if (!b) break; s += String.fromCharCode(b); } return s; };
+      const byK = new Map(rows.map(e => [e.k, e]));
+      const asked = new Set();
+      for (const e of rows) {
+        if (e.name.length < 24 || asked.has(e.k)) continue;
+        const p = (await call(C.LIB.TAILS, [e.k & 255, e.k >> 8])).payload;
+        for (let j = 0; j < 4; j++) {
+          const o = 4 + 14 * j, k = p[o] | p[o + 1] << 8, r = byK.get(k);
+          asked.add(k);
+          if (r && r.name.length >= 24) r.name = r.name.slice(0, 24) + str(p, o + 2, 12);
+        }
+      }
+      for (let f0 = 0; f0 < nf; f0 += 4) {
+        if (!folders.slice(f0, f0 + 4).some(x => x.length >= 24)) continue;
+        const p = (await call(C.LIB.FTAILS, [f0])).payload;
+        for (let j = 0; j < 4; j++) if (folders[f0 + j] && folders[f0 + j].length >= 24) folders[f0 + j] = folders[f0 + j].slice(0, 24) + str(p, 7 * j, 7);
+      }
+    }
     /* INFO: state, capacity, count, the +Drive's sectors, the library's first data sector: its room */
     const sectors = iw(12) >>> 0, first = iw(16) >>> 0;
     const room = sectors > first ? (sectors - first) * 512 : null;
@@ -799,10 +868,104 @@ if (typeof module !== "undefined") module.exports = DN2;
     out.sort((a, b) => (a.folder + "/" + a.name).localeCompare(b.folder + "/" + b.name, undefined, { numeric: true }));
     return addFiles(out);
   }
+  /* v0.83 (link 10): the project's samples saved to this computer. PEEK reads the +Drive's pool
+   * image back: the directory page, the names and folders, each slot's frames and slices */
+  async function peekRange(off, len, onProgress) {
+    const out = new Uint8Array(len);
+    for (let o = 0; o < len; o += 112) {
+      const p = (await call(C.LIB.PEEK, DN2.be32(off + o))).payload;
+      if (p.length < 116 || (DN2.rd32(p, 0) >>> 0) !== ((off + o) >>> 0)) throw new Error("the instrument did not read the pool back");
+      out.set(p.subarray(4, 4 + Math.min(112, len - o)), o);
+      if (onProgress && (o / 112) % 64 === 0) onProgress(o, len);
+    }
+    return out;
+  }
+  async function exportProject() {
+    const st = $("sendState"), btn = $("exportBtn");
+    if (!dev || dev.proto < 10) { log("Saving a project's samples needs v0.83 or later on the instrument."); return; }
+    btn.disabled = true;
+    try {
+      st.textContent = "reading"; st.className = "pill";
+      const dir = await peekRange(0, C.DATA_OFFSET), dv = new DataView(dir.buffer);
+      if (dv.getUint32(0, true) !== C.POOL_MAGIC) throw new Error("no sample pool on the instrument");
+      const metas = [], folders = [];
+      if (dv.getUint32(C.META_PTR, true) === C.META_PTR_MAGIC) {
+        const at = dv.getUint32(C.META_PTR + 4, true), n = dv.getUint32(C.META_PTR + 8, true);
+        if (n && n <= 64 * 1024 && at + n <= C.POOL_BYTES) {
+          const m = await peekRange(at, n), mv = new DataView(m.buffer);
+          if (mv.getUint32(0, true) === C.META_MAGIC) {
+            const str = (o, l) => { let x = ""; for (let i = 0; i < l; i++) { const b = m[o + i]; if (!b) break; x += String.fromCharCode(b); } return x; };
+            for (let f = 0; f < Math.min(C.META_FOLDERS, mv.getUint32(8, true)); f++) folders.push(str(12 + C.META_FOLDER_BYTES * f, C.META_FOLDER_BYTES - 1));
+            for (let k = 0; k < C.POOL_SLOTS; k++) {
+              const r = 12 + C.META_FOLDERS * C.META_FOLDER_BYTES + C.META_SLOT_BYTES * k;
+              metas[k] = { long: str(r + 4, C.LONG_MAX), folder: m[r] !== 0xFF ? folders[m[r]] || "" : "" };
+            }
+          }
+        }
+      }
+      const files = [], slots = [];
+      const used = [];
+      for (let k = 0; k < C.POOL_SLOTS; k++) {
+        const addr = dv.getUint32(8 + 16 * k, true), fr = dv.getUint32(12 + 16 * k, true);
+        if (fr && addr >= C.POOL_DDR + C.DATA_OFFSET) used.push(k);
+      }
+      let n = 0;
+      for (const k of used) {
+        const e = 8 + 16 * k, off = dv.getUint32(e, true) - C.POOL_DDR, fr = dv.getUint32(e + 4, true);
+        const ratio = dv.getFloat32(e + 8, true), fmt = dv.getUint32(e + 12, true), stereo = (fmt & 255) === C.FMT_I16S, ns = (fmt >>> 8) & 255;
+        let name = ""; for (let c = 0; c < C.NAME_BYTES; c++) { const b = dir[C.NAMES_OFFSET + C.NAME_BYTES * k + c]; if (!b) break; name += String.fromCharCode(b); }
+        const bytes = fr * (stereo ? 4 : 2);
+        st.textContent = `reading ${++n}/${used.length}`;
+        const body = await peekRange(off, bytes + (ns ? (4 - bytes % 4) % 4 + 12 * ns : 0));
+        const bv = new DataView(body.buffer), slices = [];
+        if (ns) { const t = bytes + (4 - bytes % 4) % 4; for (let j = 0; j < ns && j < C.MAX_SLICES; j++) slices.push([bv.getUint32(t + 12 * j, true), bv.getUint32(t + 12 * j + 4, true), bv.getUint32(t + 12 * j + 8, true)]); }
+        const m = metas[k] || {}, long = m.long || name;
+        const rate = Math.round((ratio > 0 && ratio < 8 ? ratio : 1) * C.DSP_RATE);
+        const file = `${String(k + 1).padStart(3, "0")} ${long.replace(/[\\/:*?"<>|]/g, "_") || "SAMPLE"}.wav`;
+        files.push({ name: file, data: DN2.wavBytes(body.subarray(0, bytes), stereo ? 2 : 1, rate) });
+        slots.push({ slot: k + 1, file, name, long, folder: m.folder || "", rate, stereo, frames: fr, slices, recording: off >= C.REC_OFFSET && off < C.REC_END });
+      }
+      const manifest = { dn2_project_samples: 1, from: `sample link ${dev.proto}`, date: new Date().toISOString(), slots };
+      files.unshift({ name: "manifest.json", data: new TextEncoder().encode(JSON.stringify(manifest, null, 1)) });
+      const zip = DN2.zipStore(files), a = document.createElement("a");
+      a.href = URL.createObjectURL(new Blob([zip], { type: "application/zip" }));
+      a.download = `dn2-project-samples-${new Date().toISOString().slice(0, 10)}.zip`;
+      document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+      log(`Saved ${slots.length} sample(s) of the project (${fmtMB(zip.length)}). Drop the .zip on the left to put them back.`);
+      st.textContent = "saved"; st.className = "pill ok";
+    } catch (e) { st.textContent = "failed"; st.className = "pill bad"; log(String(e.message || e)); }
+    btn.disabled = false; refresh();
+  }
+  /* v0.83: a saved project's .zip dropped on the left: each sample back into its own slot */
+  async function addProjectZip(f) {
+    const z = DN2.zipRead(await f.arrayBuffer()), mf = z.get("manifest.json");
+    if (!mf) throw new Error(`${f.name}: not a project's samples saved from this page (no manifest.json)`);
+    const man = JSON.parse(new TextDecoder().decode(mf));
+    if (!man || man.dn2_project_samples !== 1 || !Array.isArray(man.slots)) throw new Error(`${f.name}: an unknown manifest`);
+    items = items.filter(it => !it.fromZip);
+    for (const sl of man.slots) {
+      const data = z.get(sl.file);
+      if (!data || !(sl.slot >= 1 && sl.slot <= C.USER_SLOTS)) { log(`${sl.file}: skipped`); continue; }
+      const w = DN2.readWav(data.buffer.slice(data.byteOffset, data.byteOffset + data.length));
+      const long = String(sl.long || sl.name || "").slice(0, C.LONG_MAX);
+      items.push({ file: sl.file, long, name: sl.name || DN2.short(long), folder: String(sl.folder || "").slice(0, C.PATH_MAX), w,
+                   slices: (sl.slices || []).filter(x => Array.isArray(x) && x.length === 3).slice(0, C.MAX_SLICES),
+                   slot: sl.slot - 1, sel: false, fromZip: true });
+    }
+    if (sl_stereo(man) && !$("stereoIn").checked) log("The saved project has stereo samples: tick 'keep stereo' to send them as stereo.");
+    mode = "pick"; $("modeSel").value = "pick";
+    log(`${f.name}: ${man.slots.length} sample(s), each in its saved slot (Replace all · choose each slot). Send to put them back.`);
+  }
+  const sl_stereo = man => man.slots.some(x => x.stereo);
   let loading = null;             /* {done, total, skipped} while a batch of files is read */
   const closedDirs = new Set();   /* the computer's folders closed in the list (their paths) */
   async function addFiles(files) {
     files = [...files];
+    for (const z of files.filter(f => /\.zip$/i.test(f.name))) {      /* v0.83: a saved project */
+      try { await addProjectZip(z); } catch (e) { log(String(e.message || e)); }
+    }
+    files = files.filter(f => !/\.zip$/i.test(f.name));
+    if (!files.length) { refresh(); return; }
     const audio = files.filter(f => AUDIO.test(f.name));
     const other = files.filter(f => !AUDIO.test(f.name) && !/^\./.test(f.name));
     other.forEach(f => log(`${f.name}: not an audio file, skipped`));
@@ -1040,6 +1203,7 @@ if (typeof module !== "undefined") module.exports = DN2;
     if (!lib) $("crumb").textContent = dev ? "PROJECT SLOTS" : "";
     const ready = !!dev && !busy;
     $("reloadBtn").disabled = !ready;
+    $("exportBtn").disabled = !ready || !dev || dev.proto < 10;
     $("newFolderBtn").disabled = !ready || !lr;
     $("delSelBtn").disabled = !ready || !lr || !libSel.size;
     $("diagBtn").disabled = busy || !dev; $("eraseBtn").disabled = busy || !dev; $("diagCopy").disabled = !$("diagOut").textContent;
@@ -1479,6 +1643,7 @@ if (typeof module !== "undefined") module.exports = DN2;
   $("eraseBtn").onclick = runErase;
   $("diagBtn").onclick = runDiag;
   $("diagCopy").onclick = () => { try { navigator.clipboard.writeText($("diagOut").textContent); $("diagState").textContent = "copied"; } catch (e) {} };
+  $("exportBtn").onclick = () => exportProject();
   $("browseBtn").onclick = () => $("fileIn").click();
   $("fileIn").onchange = e => { addFiles([...e.target.files]); e.target.value = ""; };
   const drop = $("drop"), right = $("rightPane");
