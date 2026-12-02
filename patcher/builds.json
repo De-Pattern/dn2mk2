@@ -1,5 +1,19 @@
 [
  {
+  "version": "0.80",
+  "name": "PREVIEW",
+  "sha256": "1242468296d4f6ab556928761218a2b78c60009d125cdbaf6c97d395ebde6d91",
+  "zip": "dnfw-v0.80.zip",
+  "inputs": [
+   "dn2",
+   "dt2",
+   "md",
+   "mnm"
+  ],
+  "zip_sha256": "22a55600e08ce157d8c8c1df49ce6a753f9d7f194aab93a2f2997d0ccec48db9",
+  "file": "DN2mod_v0.80_PREVIEW_OS1.11.syx"
+ },
+ {
   "version": "0.79",
   "name": "MOVES",
   "sha256": "10559a825030ec324c0fb9a57a2e57c17f46c66b5480d7c5860cf1f4d94510f2",
