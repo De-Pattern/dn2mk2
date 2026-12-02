@@ -101,6 +101,7 @@ a:hover { color: var(--mint); text-decoration-color: var(--mint); }
 .pill { display: inline-flex; align-items: center; gap: 6px; padding: 4px 11px; border-radius: 999px; border: 1px solid var(--line2); font: 500 12px/1.3 var(--mono); color: var(--dim); max-width: 100%; overflow-wrap: anywhere; }
 .pill.ok { color: var(--ok); border-color: var(--ok); } .pill.bad { color: var(--bad); border-color: var(--bad); } .pill.warn { color: var(--warn); border-color: var(--warn); }
 .pill.ok::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; flex: none; }
+.pill.long { display: block; border-radius: 10px; padding: 8px 12px; line-height: 1.5; }   /* a note that wraps: a box, not a pill */
 .pill.ver { color: var(--mint); border-color: var(--mint); letter-spacing: .14em; font-weight: 600; text-transform: uppercase; }
 .badge { font: 600 11px/1 var(--mono); letter-spacing: .16em; text-transform: uppercase; border: 1.5px solid var(--edge); border-radius: 999px; padding: 7px 14px; white-space: nowrap; }
 .badge.exp { border-color: var(--warn); color: var(--warn); }
@@ -680,7 +681,7 @@ function note(b) {
   if (!b) { n.textContent = "none"; return; }
   n.textContent = (b.fork ? `Community fork by ${b.fork.by} (${b.fork.note}). Source: ${b.fork.source}. ` : "")
     + (b.test ? "TEST build: unreleased, may change. " : "") + "sha256 " + b.sha256.slice(0, 12) + "…";
-  n.className = "pill" + (b.test || b.fork ? " warn" : "");
+  n.className = "pill" + (b.test || b.fork ? " warn long" : "");
 }
 $("#ver").onchange = () => { const b = cur(); failed = false; note(b); out = null; $("#save").disabled = true; $("#result").textContent = ""; ready(); };
 
