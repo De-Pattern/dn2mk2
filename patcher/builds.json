@@ -1,5 +1,19 @@
 [
  {
+  "version": "0.83",
+  "name": "EXPORT",
+  "sha256": "f965a78f72f6822611c3bc1232f0ea768affe5d5569132ca5106fd5b46cf325b",
+  "zip": "dnfw-v0.83.zip",
+  "inputs": [
+   "dn2",
+   "dt2",
+   "md",
+   "mnm"
+  ],
+  "zip_sha256": "e78bcb06d1758ac88df660dbaa7de716808329f48123b0fae5b75894887224ad",
+  "file": "DN2mod_v0.83_EXPORT_OS1.11.syx"
+ },
+ {
   "version": "0.81",
   "name": "BOOTCHECK",
   "sha256": "6daf3069d7ee671974bff706e5d3adb00ce1aeabd2678120cfa9c597942b152f",
