@@ -1,5 +1,18 @@
 [
  {
+  "version": "0.43",
+  "name": "JUNCTION",
+  "sha256": "169126ce7228ca7a8eeccf523e1bd9471955fdade3c5d211a552969026b8c595",
+  "zip": "dnfw-v0.43.zip",
+  "inputs": [
+   "dn2",
+   "dt2",
+   "md"
+  ],
+  "zip_sha256": "21e0ae11d451b1399c0e3072ebefafbd5d4b4f020db77c89c8a4512a7d236878",
+  "file": "RIFT_v0.43_JUNCTION_OS1.11.syx"
+ },
+ {
   "version": "0.42",
   "name": "READOUT",
   "sha256": "1482f0a7531061d9c941febb6a0dba216e89c8ebb339ca718f7c91cdf57d8cbf",
