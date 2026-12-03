@@ -1,5 +1,18 @@
 [
  {
+  "version": "0.42",
+  "name": "READOUT",
+  "sha256": "1482f0a7531061d9c941febb6a0dba216e89c8ebb339ca718f7c91cdf57d8cbf",
+  "zip": "dnfw-v0.42.zip",
+  "inputs": [
+   "dn2",
+   "dt2",
+   "md"
+  ],
+  "zip_sha256": "bb21210163e82d5d7e6601b4c8a0217ac8be3c665f1b5d426b675884043250b2",
+  "file": "RIFT_v0.42_READOUT_OS1.11.syx"
+ },
+ {
   "version": "0.41",
   "name": "STRATA",
   "sha256": "76c2ee388234d188fe2d067c3bb7cc04c71c718e3faeec47fb90dd5b11e9809d",
