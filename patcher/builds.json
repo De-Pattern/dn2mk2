@@ -1,5 +1,20 @@
 [
  {
+  "version": "0.76-t5",
+  "name": "STEREO",
+  "sha256": "fe2eb25b35a370646a6b4975d6cf0aba8109fa774852284c74715760dcca3af2",
+  "zip": "dnfw-v0.76-t5.zip",
+  "inputs": [
+   "dn2",
+   "dt2",
+   "md",
+   "mnm"
+  ],
+  "zip_sha256": "776bfea6dfaf16f1d7d98238215e7e178e97af6718f1e3c821f11692aadb7376",
+  "file": "DN2mod_v0.76-t5_STEREO_OS1.11.syx",
+  "test": true
+ },
+ {
   "version": "0.83",
   "name": "EXPORT",
   "sha256": "f965a78f72f6822611c3bc1232f0ea768affe5d5569132ca5106fd5b46cf325b",
@@ -54,21 +69,6 @@
   ],
   "zip_sha256": "5e26e20cfbad06c677d0464692a69d81f12b2be0ab3198a363bbd98e58c55f5c",
   "file": "DN2mod_v0.79_MOVES_OS1.11.syx"
- },
- {
-  "version": "0.76-t4",
-  "name": "STEREO",
-  "sha256": "8b56717f3689453ef74a018bb066888aa32b84e6eaaf1a742225695d2f6ea229",
-  "zip": "dnfw-v0.76-t4.zip",
-  "inputs": [
-   "dn2",
-   "dt2",
-   "md",
-   "mnm"
-  ],
-  "zip_sha256": "4de9b11ab5fb2da3facefbeb20a09368fe0d79c38632c544358de5f0111ee71c",
-  "file": "DN2mod_v0.76-t4_STEREO_OS1.11.syx",
-  "test": true
  },
  {
   "version": "0.646",
