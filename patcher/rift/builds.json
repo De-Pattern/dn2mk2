@@ -1,5 +1,18 @@
 [
  {
+  "version": "0.45",
+  "name": "FILTERS",
+  "sha256": "5352435a773827d00f505ccc66030e2e9cb27bdd314423f8ced0cb286036276f",
+  "zip": "dnfw-v0.45.zip",
+  "inputs": [
+   "dn2",
+   "dt2",
+   "md"
+  ],
+  "zip_sha256": "9931541aad65b2d5d366f17ca3d8c9591be00f4a9b7feb2b075fcf01576abce6",
+  "file": "RIFT_v0.45_FILTERS_OS1.11.syx"
+ },
+ {
   "version": "0.44",
   "name": "ROUTING",
   "sha256": "2945734048884d151622bb4cf406df501d6881d4fc3a9d33d3b8c9730c17a762",
