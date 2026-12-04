@@ -1,5 +1,19 @@
 [
  {
+  "version": "0.84",
+  "name": "LOADALL",
+  "sha256": "78ec89f470b78df4b393fcd1f6d407ecac15bc39bf463b2ee352c52bf533ae8c",
+  "zip": "dnfw-v0.84.zip",
+  "inputs": [
+   "dn2",
+   "dt2",
+   "md",
+   "mnm"
+  ],
+  "zip_sha256": "79ef100e69637e95d5fb11639f37172cd5c46ee3b8c9572a23049e2ed361e5c0",
+  "file": "DN2mod_v0.84_LOADALL_OS1.11.syx"
+ },
+ {
   "version": "0.76-t5",
   "name": "STEREO",
   "sha256": "fe2eb25b35a370646a6b4975d6cf0aba8109fa774852284c74715760dcca3af2",
