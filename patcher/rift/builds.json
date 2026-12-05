@@ -1,5 +1,18 @@
 [
  {
+  "version": "0.48",
+  "name": "METAL",
+  "sha256": "ab784d4e7234959656deec1f1276536428995e5f52531057d7b8f24d1ef4de6f",
+  "zip": "dnfw-v0.48.zip",
+  "inputs": [
+   "dn2",
+   "dt2",
+   "md"
+  ],
+  "zip_sha256": "2a28a454b44608549f6117374adae685aecb2d071b6931e451b0ac58a700e1b0",
+  "file": "RIFT_v0.48_METAL_OS1.11.syx"
+ },
+ {
   "version": "0.47",
   "name": "PLUNK",
   "sha256": "5e7f7133c7d5173faa3faa2f79e249abfc3f632008fc2fcf575dac430a58e56e",
