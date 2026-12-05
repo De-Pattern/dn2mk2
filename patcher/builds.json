@@ -1,5 +1,19 @@
 [
  {
+  "version": "0.86",
+  "name": "LEAN",
+  "sha256": "280b03a9ce09aacc4a0dd6ba77398ab366a7d865ac498e070a179c6b864f60e8",
+  "zip": "dnfw-v0.86.zip",
+  "inputs": [
+   "dn2",
+   "dt2",
+   "md",
+   "mnm"
+  ],
+  "zip_sha256": "c26d2b6a11652215861b17f77549341585a8071547e9888c41db470e43cfe86e",
+  "file": "DN2mod_v0.86_LEAN_OS1.11.syx"
+ },
+ {
   "version": "0.85",
   "name": "TRUEPITCH",
   "sha256": "2a6626fc4c5aedfd7cd10ce84ac1ccefc55b9314dc99c8d370122a5816136b64",
