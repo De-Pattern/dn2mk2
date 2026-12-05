@@ -1,5 +1,18 @@
 [
  {
+  "version": "0.47",
+  "name": "PLUNK",
+  "sha256": "5e7f7133c7d5173faa3faa2f79e249abfc3f632008fc2fcf575dac430a58e56e",
+  "zip": "dnfw-v0.47.zip",
+  "inputs": [
+   "dn2",
+   "dt2",
+   "md"
+  ],
+  "zip_sha256": "83941f0320f8527a878bdc73c49b09b5d0131437659f3d14ea065a0a6c33381b",
+  "file": "RIFT_v0.47_PLUNK_OS1.11.syx"
+ },
+ {
   "version": "0.45",
   "name": "FILTERS",
   "sha256": "5352435a773827d00f505ccc66030e2e9cb27bdd314423f8ced0cb286036276f",
