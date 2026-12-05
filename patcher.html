@@ -111,6 +111,9 @@ button { cursor: pointer; }
 button:hover:not(:disabled) { border-color: var(--edge); }
 button.primary { background: #f4f3ef; border-color: #f4f3ef; color: #0a0b0c; font-weight: 700; padding: 9px 20px; }
 button.primary:hover:not(:disabled) { background: #fff; }
+/* the built file's Save buttons (mod and RIFT), filled in RIFT's maroon once there is a file to save */
+#save:not(:disabled), #rsave:not(:disabled) { background: #8a2f45; border-color: #a33f58; color: #fff; font-weight: 700; }
+#save:hover:not(:disabled), #rsave:hover:not(:disabled) { background: #a33f58; border-color: #c25a73; }
 button:disabled { opacity: .4; cursor: default; }
 .row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
 .note { color: var(--dim); font-size: 13px; margin: 10px 0 0; overflow-wrap: anywhere; }
