@@ -1,5 +1,19 @@
 [
  {
+  "version": "0.85",
+  "name": "TRUEPITCH",
+  "sha256": "2a6626fc4c5aedfd7cd10ce84ac1ccefc55b9314dc99c8d370122a5816136b64",
+  "zip": "dnfw-v0.85.zip",
+  "inputs": [
+   "dn2",
+   "dt2",
+   "md",
+   "mnm"
+  ],
+  "zip_sha256": "d35a785a1e4c064280a932a5b5ff8771212614e8daba59fef8de24ba270b4114",
+  "file": "DN2mod_v0.85_TRUEPITCH_OS1.11.syx"
+ },
+ {
   "version": "0.84",
   "name": "LOADALL",
   "sha256": "78ec89f470b78df4b393fcd1f6d407ecac15bc39bf463b2ee352c52bf533ae8c",
