@@ -1,5 +1,19 @@
 [
  {
+  "version": "0.87",
+  "name": "FLEXFIX",
+  "sha256": "122c428148063790711a777b501fa3f549b28ca1bc1bd9b7cfa4b54e59f91cd4",
+  "zip": "dnfw-v0.87.zip",
+  "inputs": [
+   "dn2",
+   "dt2",
+   "md",
+   "mnm"
+  ],
+  "zip_sha256": "60bb4f1b93962a36dffe7daf3287fbece509ac274f248b9cfd66437aa7fb16d7",
+  "file": "DN2mod_v0.87_FLEXFIX_OS1.11.syx"
+ },
+ {
   "version": "0.86",
   "name": "LEAN",
   "sha256": "280b03a9ce09aacc4a0dd6ba77398ab366a7d865ac498e070a179c6b864f60e8",
