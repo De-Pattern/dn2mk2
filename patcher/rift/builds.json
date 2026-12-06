@@ -1,5 +1,18 @@
 [
  {
+  "version": "0.49",
+  "name": "LEAN",
+  "sha256": "bc1686cd383d69a6161ff469b451874786f97b365f383a6db695fd6615df8fe3",
+  "zip": "dnfw-v0.49.zip",
+  "inputs": [
+   "dn2",
+   "dt2",
+   "md"
+  ],
+  "zip_sha256": "9a4892f7a7f158a07eee35e2e593e199f7edaa73e14b4cebf233a08f8760e145",
+  "file": "RIFT_v0.49_LEAN_OS1.11.syx"
+ },
+ {
   "version": "0.48",
   "name": "METAL",
   "sha256": "ab784d4e7234959656deec1f1276536428995e5f52531057d7b8f24d1ef4de6f",
