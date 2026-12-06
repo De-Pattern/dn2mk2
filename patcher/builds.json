@@ -1,5 +1,20 @@
 [
  {
+  "version": "0.84-t7",
+  "name": "STEREO",
+  "sha256": "5dd0b6c90cd67df3c4431f076a6adb68dea4db64bc7b0afa07bb2c97e4ff482b",
+  "zip": "dnfw-v0.84-t7.zip",
+  "inputs": [
+   "dn2",
+   "dt2",
+   "md",
+   "mnm"
+  ],
+  "zip_sha256": "c025bc5d751297c0b2bdda974ccb894a979a1030fc7959973a0509d4f6e1e2e9",
+  "file": "DN2mod_v0.84-t7_STEREO_OS1.11.syx",
+  "test": true
+ },
+ {
   "version": "0.87",
   "name": "FLEXFIX",
   "sha256": "122c428148063790711a777b501fa3f549b28ca1bc1bd9b7cfa4b54e59f91cd4",
