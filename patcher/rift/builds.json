@@ -1,5 +1,18 @@
 [
  {
+  "version": "0.50",
+  "name": "DEADLINE",
+  "sha256": "b6cbc0c7ec7b619480fad6db78ef636eaffd9864c30674a65340f7aa0d072978",
+  "zip": "dnfw-v0.50.zip",
+  "inputs": [
+   "dn2",
+   "dt2",
+   "md"
+  ],
+  "zip_sha256": "7bbbd32e3c2f2fa491811f82baa6088d3764483f58b415a17cceb3e8bd4e0729",
+  "file": "RIFT_v0.50_DEADLINE_OS1.11.syx"
+ },
+ {
   "version": "0.49",
   "name": "LEAN",
   "sha256": "bc1686cd383d69a6161ff469b451874786f97b365f383a6db695fd6615df8fe3",
