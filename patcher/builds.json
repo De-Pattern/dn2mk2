@@ -1,5 +1,19 @@
 [
  {
+  "version": "0.88",
+  "name": "RECFIX",
+  "sha256": "33bab081d8c3476dcabf01efbfa65e02ca1bb914aed6960dd95ac81a610c877a",
+  "zip": "dnfw-v0.88.zip",
+  "inputs": [
+   "dn2",
+   "dt2",
+   "md",
+   "mnm"
+  ],
+  "zip_sha256": "927bb926fda60cf7e2547e9a7ff75fde52c48f171692c061b561d4a660f47b28",
+  "file": "DN2mod_v0.88_RECFIX_OS1.11.syx"
+ },
+ {
   "version": "0.84-t7",
   "name": "STEREO",
   "sha256": "5dd0b6c90cd67df3c4431f076a6adb68dea4db64bc7b0afa07bb2c97e4ff482b",
