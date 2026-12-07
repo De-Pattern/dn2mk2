@@ -1,5 +1,18 @@
 [
  {
+  "version": "0.51",
+  "name": "CLIP",
+  "sha256": "08fe2a6d3d166342547c88f776be82125be0b124100b1aecd1752aac80271a95",
+  "zip": "dnfw-v0.51.zip",
+  "inputs": [
+   "dn2",
+   "dt2",
+   "md"
+  ],
+  "zip_sha256": "b174aef8e69e456a7407751a1a396654fe55ae91dcc00ce18be88378a09e3aad",
+  "file": "RIFT_v0.51_CLIP_OS1.11.syx"
+ },
+ {
   "version": "0.50",
   "name": "DEADLINE",
   "sha256": "b6cbc0c7ec7b619480fad6db78ef636eaffd9864c30674a65340f7aa0d072978",
