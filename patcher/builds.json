@@ -1,5 +1,20 @@
 [
  {
+  "version": "0.84-t8",
+  "name": "STEREOUSB",
+  "sha256": "2c6d439b1a3303b1340b3d267f5dadb4ee448364d87a8ba4191b77d79e271654",
+  "zip": "dnfw-v0.84-t8.zip",
+  "inputs": [
+   "dn2",
+   "dt2",
+   "md",
+   "mnm"
+  ],
+  "zip_sha256": "7ee5f9248d3581e41c2a61ead0242ca8a35ff48fef8e34250c5bf0d6bf22d28e",
+  "file": "DN2mod_v0.84-t8_STEREOUSB_OS1.11.syx",
+  "test": true
+ },
+ {
   "version": "0.88",
   "name": "RECFIX",
   "sha256": "33bab081d8c3476dcabf01efbfa65e02ca1bb914aed6960dd95ac81a610c877a",
