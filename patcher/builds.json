@@ -1,5 +1,19 @@
 [
  {
+  "version": "0.91",
+  "name": "PLATE",
+  "sha256": "0b29d001233699e022e1fe7dd6bf789ac1938158aa37446be0f3769e170d8437",
+  "zip": "dnfw-v0.91.zip",
+  "inputs": [
+   "dn2",
+   "dt2",
+   "md",
+   "mnm"
+  ],
+  "zip_sha256": "1f3b280e99b3db4b9257bfcc6523408b377c1a17b597dd53954107a07d941bbc",
+  "file": "DN2mod_v0.91_PLATE_OS1.11.syx"
+ },
+ {
   "version": "0.90",
   "name": "SLICES",
   "sha256": "716dbaa7d9de214606c0d2692480a8057c7b3d5c6c87a07b54f511e88a8c1370",
