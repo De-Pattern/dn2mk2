@@ -1,5 +1,19 @@
 [
  {
+  "version": "0.90",
+  "name": "SLICES",
+  "sha256": "716dbaa7d9de214606c0d2692480a8057c7b3d5c6c87a07b54f511e88a8c1370",
+  "zip": "dnfw-v0.90.zip",
+  "inputs": [
+   "dn2",
+   "dt2",
+   "md",
+   "mnm"
+  ],
+  "zip_sha256": "d02fe51e463053412125521abdb647342e2605dd2c1b045221170ce187592a45",
+  "file": "DN2mod_v0.90_SLICES_OS1.11.syx"
+ },
+ {
   "version": "0.84-t8",
   "name": "STEREOUSB",
   "sha256": "2c6d439b1a3303b1340b3d267f5dadb4ee448364d87a8ba4191b77d79e271654",
