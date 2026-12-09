@@ -1,5 +1,19 @@
 [
  {
+  "version": "0.92",
+  "name": "POOL",
+  "sha256": "c7934bcb5d8eec2a96edc30ea4d68693af6eacae9205e3d7135733649794e189",
+  "zip": "dnfw-v0.92.zip",
+  "inputs": [
+   "dn2",
+   "dt2",
+   "md",
+   "mnm"
+  ],
+  "zip_sha256": "4ed00c82fe0e2848c64cb92dbd273b7dded342aa29f02abfe23878b241df0824",
+  "file": "DN2mod_v0.92_POOL_OS1.11.syx"
+ },
+ {
   "version": "0.91",
   "name": "PLATE",
   "sha256": "0b29d001233699e022e1fe7dd6bf789ac1938158aa37446be0f3769e170d8437",
