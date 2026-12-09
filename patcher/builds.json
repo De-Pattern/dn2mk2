@@ -1,5 +1,19 @@
 [
  {
+  "version": "0.94",
+  "name": "FADEIN",
+  "sha256": "32fa19c59cc47cbb196592433530980be3b524d264b5fb243407a4d5aa10a968",
+  "zip": "dnfw-v0.94.zip",
+  "inputs": [
+   "dn2",
+   "dt2",
+   "md",
+   "mnm"
+  ],
+  "zip_sha256": "2db757ae0e4311785c586e48d2d2e3dea2d27857fe94ef0afc900abc582d8e0a",
+  "file": "DN2mod_v0.94_FADEIN_OS1.11.syx"
+ },
+ {
   "version": "0.648-t14",
   "name": "FORK-KITTITO",
   "sha256": "a3dab0f77390401f5e72cd57ebdbce53f01d46dda290fd9669f1a6b926c01f65",
