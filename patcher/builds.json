@@ -1,5 +1,27 @@
 [
  {
+  "version": "0.648-t14",
+  "name": "FORK-KITTITO",
+  "sha256": "a3dab0f77390401f5e72cd57ebdbce53f01d46dda290fd9669f1a6b926c01f65",
+  "zip": "dnfw-v0.648-t14.zip",
+  "inputs": [
+   "dn2",
+   "dt2",
+   "md",
+   "mnm"
+  ],
+  "zip_sha256": "bde795d438e98509264c992d71e15c82cda4bbce1f4dfea211575f9a733f15dc",
+  "file": "DN2mod_v0.648-t14_FORK-KITTITO_OS1.11.syx",
+  "fork": {
+   "by": "kittito",
+   "source": "github.com/marky1389/mnm-fx-and-routing-fork",
+   "note": "Monomachine FX filters, track routing, Machinedrum and Monomachine machines; based on DN2 mk2 v0.63; emulator-tested, flash at your own risk and back up first",
+   "gate": "self",
+   "source_commit": "2b9d9e5522dbcc836439ee59a4c0b68454e3a2dc",
+   "test": true
+  }
+ },
+ {
   "version": "0.93",
   "name": "ROOM",
   "sha256": "26ba82906a48dced2b0d99cfdced1f8d7b5f2a1390b7f24155804186b2d43b34",
