@@ -1,5 +1,18 @@
 [
  {
+  "version": "0.53",
+  "name": "SMOOTH",
+  "sha256": "bdbcd6602fa2ac78dad32a0751a7f6d12c25b015f88397365d43c78e3bd19cc5",
+  "zip": "dnfw-v0.53.zip",
+  "inputs": [
+   "dn2",
+   "dt2",
+   "md"
+  ],
+  "zip_sha256": "bdea133e39e7ff59f110962bcfe6dc596f342cc033c8cd7396db033e7732cb6f",
+  "file": "RIFT_v0.53_SMOOTH_OS1.11.syx"
+ },
+ {
   "version": "0.52",
   "name": "SLICES",
   "sha256": "aef7cc5c91c3220e346cffa067e172bcf3c9ce02bb89eb534e0b0ab6d46cb3ca",
