@@ -1,5 +1,19 @@
 [
  {
+  "version": "0.93",
+  "name": "ROOM",
+  "sha256": "26ba82906a48dced2b0d99cfdced1f8d7b5f2a1390b7f24155804186b2d43b34",
+  "zip": "dnfw-v0.93.zip",
+  "inputs": [
+   "dn2",
+   "dt2",
+   "md",
+   "mnm"
+  ],
+  "zip_sha256": "0c11a20788cda76ce5a34671f3aba73b268daf82abbbba843adfe196e4a0e176",
+  "file": "DN2mod_v0.93_ROOM_OS1.11.syx"
+ },
+ {
   "version": "0.92",
   "name": "POOL",
   "sha256": "c7934bcb5d8eec2a96edc30ea4d68693af6eacae9205e3d7135733649794e189",
