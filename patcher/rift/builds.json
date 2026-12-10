@@ -1,5 +1,18 @@
 [
  {
+  "version": "0.56",
+  "name": "TAPE",
+  "sha256": "6741dac5f7b11536a20b0b3cc07132305349d66b706cf7215fcd611fb19925d5",
+  "zip": "dnfw-v0.56.zip",
+  "inputs": [
+   "dn2",
+   "dt2",
+   "md"
+  ],
+  "zip_sha256": "f6dacb526ea4aeee07d3bdf36fbdddd960705c7187d341694ba5f585a9628ab2",
+  "file": "RIFT_v0.56_TAPE_OS1.11.syx"
+ },
+ {
   "version": "0.54",
   "name": "STRIKE",
   "sha256": "98bef2d00287e53f9a3f7ae80f418871c0d7a9e09ef0861a812b6a1152e7249d",
