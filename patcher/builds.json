@@ -1,5 +1,19 @@
 [
  {
+  "version": "0.95",
+  "name": "SPEED",
+  "sha256": "b0586f57f9c3bc51ae829b2a7e08816de682e422c92e54852664eb7a8a12b1ea",
+  "zip": "dnfw-v0.95.zip",
+  "inputs": [
+   "dn2",
+   "dt2",
+   "md",
+   "mnm"
+  ],
+  "zip_sha256": "197f90690dcc1938b26662e0e66071f0c63c0bf4292719c46fc63fcb8fb5178a",
+  "file": "DN2mod_v0.95_SPEED_OS1.11.syx"
+ },
+ {
   "version": "0.94",
   "name": "FADEIN",
   "sha256": "32fa19c59cc47cbb196592433530980be3b524d264b5fb243407a4d5aa10a968",
