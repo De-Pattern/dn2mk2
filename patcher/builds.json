@@ -1,5 +1,19 @@
 [
  {
+  "version": "0.96",
+  "name": "RECCLEAR",
+  "sha256": "d33c2b106fb23c5a296ec052e0968ae0e1abffe589fbcdfe9534a6fc0f8c25ff",
+  "zip": "dnfw-v0.96.zip",
+  "inputs": [
+   "dn2",
+   "dt2",
+   "md",
+   "mnm"
+  ],
+  "zip_sha256": "45ed2f2b16e1589bdfbcf838b9b4a0a55441f06939929ca73f59c0f6892a4901",
+  "file": "DN2mod_v0.96_RECCLEAR_OS1.11.syx"
+ },
+ {
   "version": "0.95-t1",
   "name": "CUSHION",
   "sha256": "914f0252e2a1489de358cdbd7f92003587b0a515cb9b7d33cd5c136f957e7702",
