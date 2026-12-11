@@ -1,5 +1,20 @@
 [
  {
+  "version": "0.96-t1",
+  "name": "USBCOPY",
+  "sha256": "5c9c2316cc138e44de1ee296bbd5f0d23ed62c000453061b06dbd164e018709f",
+  "zip": "dnfw-v0.96-t1.zip",
+  "inputs": [
+   "dn2",
+   "dt2",
+   "md",
+   "mnm"
+  ],
+  "zip_sha256": "0a185b3c94370e2825fe9a6f6b82124165aa2bc0829eddf63314e7b65da8bc47",
+  "file": "DN2mod_v0.96-t1_USBCOPY_OS1.11.syx",
+  "test": true
+ },
+ {
   "version": "0.96",
   "name": "RECCLEAR",
   "sha256": "d33c2b106fb23c5a296ec052e0968ae0e1abffe589fbcdfe9534a6fc0f8c25ff",
