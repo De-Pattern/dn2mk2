@@ -1,5 +1,20 @@
 [
  {
+  "version": "0.95-t1",
+  "name": "CUSHION",
+  "sha256": "914f0252e2a1489de358cdbd7f92003587b0a515cb9b7d33cd5c136f957e7702",
+  "zip": "dnfw-v0.95-t1.zip",
+  "inputs": [
+   "dn2",
+   "dt2",
+   "md",
+   "mnm"
+  ],
+  "zip_sha256": "8e5b572445b7231099d0fbb31390fb3ea877026f4b797c2e16c0d69b444b009c",
+  "file": "DN2mod_v0.95-t1_CUSHION_OS1.11.syx",
+  "test": true
+ },
+ {
   "version": "0.95",
   "name": "SPEED",
   "sha256": "b0586f57f9c3bc51ae829b2a7e08816de682e422c92e54852664eb7a8a12b1ea",
