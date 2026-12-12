@@ -1,5 +1,19 @@
 [
  {
+  "version": "0.98",
+  "name": "CURSOR",
+  "sha256": "aca63f5183f2553e059a8c4218566d777e4f3ebbd1d8d6dd2b0e9c298dff6594",
+  "zip": "dnfw-v0.98.zip",
+  "inputs": [
+   "dn2",
+   "dt2",
+   "md",
+   "mnm"
+  ],
+  "zip_sha256": "acede3dec1f39390e4d758c62d7382a83ed689fe8a6fcc9bd52b6115f8d951d2",
+  "file": "DN2mod_v0.98_CURSOR_OS1.11.syx"
+ },
+ {
   "version": "0.97",
   "name": "GUARDW",
   "sha256": "0548ba57df2b44f33558d09e3ef1389d29cb1e1ad11d19ab3589248cf744edb9",
