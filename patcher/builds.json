@@ -1,5 +1,19 @@
 [
  {
+  "version": "0.97",
+  "name": "GUARDW",
+  "sha256": "0548ba57df2b44f33558d09e3ef1389d29cb1e1ad11d19ab3589248cf744edb9",
+  "zip": "dnfw-v0.97.zip",
+  "inputs": [
+   "dn2",
+   "dt2",
+   "md",
+   "mnm"
+  ],
+  "zip_sha256": "e19ac1ce1a5e28db25f16f21174b1939dc9a3823f6d57ea4eae4437c1d75a3d1",
+  "file": "DN2mod_v0.97_GUARDW_OS1.11.syx"
+ },
+ {
   "version": "0.96-t1",
   "name": "USBCOPY",
   "sha256": "5c9c2316cc138e44de1ee296bbd5f0d23ed62c000453061b06dbd164e018709f",
