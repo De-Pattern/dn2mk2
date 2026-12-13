@@ -1,5 +1,19 @@
 [
  {
+  "version": "0.57",
+  "name": "STEADY",
+  "sha256": "85dc52c3ee18eec35234776e2b7e66a2bd7a31d516aeef5b9eac74d9bd73b989",
+  "zip": "dnfw-v0.57.zip",
+  "inputs": [
+   "dn2",
+   "dt2",
+   "md",
+   "mnm"
+  ],
+  "zip_sha256": "77deed7cc63552f6f3ebeac8407618fd8f0d7fdc312058a026ca1237c5784eac",
+  "file": "RIFT_v0.57_STEADY_OS1.11.syx"
+ },
+ {
   "version": "0.56",
   "name": "TAPE",
   "sha256": "6741dac5f7b11536a20b0b3cc07132305349d66b706cf7215fcd611fb19925d5",
