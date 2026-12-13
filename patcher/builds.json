@@ -1,5 +1,19 @@
 [
  {
+  "version": "1.00",
+  "name": "HARDENING",
+  "sha256": "e4f543da30c3fd19281a255b3d23e1ce1117db95475655225134038789721f0d",
+  "zip": "dnfw-v1.00.zip",
+  "inputs": [
+   "dn2",
+   "dt2",
+   "md",
+   "mnm"
+  ],
+  "zip_sha256": "ad9453da41de3c9bc95aa47224f5b5014a7352781acf5b2ec496bae818f092fd",
+  "file": "DN2mod_v1.00_HARDENING_OS1.11.syx"
+ },
+ {
   "version": "0.99",
   "name": "CHORDS",
   "sha256": "e816672c04a88b568a11f0839284baf79e65b11ceeb67cc34b524aa3696fec8d",
