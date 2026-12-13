@@ -1,5 +1,19 @@
 [
  {
+  "version": "0.99",
+  "name": "CHORDS",
+  "sha256": "e816672c04a88b568a11f0839284baf79e65b11ceeb67cc34b524aa3696fec8d",
+  "zip": "dnfw-v0.99.zip",
+  "inputs": [
+   "dn2",
+   "dt2",
+   "md",
+   "mnm"
+  ],
+  "zip_sha256": "da727763e36da811e805dda585e8642cf83207c24f9fd409f81f6d72cf212add",
+  "file": "DN2mod_v0.99_CHORDS_OS1.11.syx"
+ },
+ {
   "version": "0.98",
   "name": "CURSOR",
   "sha256": "aca63f5183f2553e059a8c4218566d777e4f3ebbd1d8d6dd2b0e9c298dff6594",
