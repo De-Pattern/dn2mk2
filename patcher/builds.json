@@ -1,5 +1,19 @@
 [
  {
+  "version": "1.01",
+  "name": "RELATCH",
+  "sha256": "cefb2fc1640e5c9661a65775c250ecf2fc8112fabfa47d9213fd574b7b9a7902",
+  "zip": "dnfw-v1.01.zip",
+  "inputs": [
+   "dn2",
+   "dt2",
+   "md",
+   "mnm"
+  ],
+  "zip_sha256": "5aa6efe2a15529c42c7660a29cc8213401b5489ed7f99da861715759ac5a33d9",
+  "file": "DN2mod_v1.01_RELATCH_OS1.11.syx"
+ },
+ {
   "version": "1.00",
   "name": "HARDENING",
   "sha256": "e4f543da30c3fd19281a255b3d23e1ce1117db95475655225134038789721f0d",
