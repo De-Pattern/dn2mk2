@@ -186,6 +186,7 @@ label.proj-only { max-width: 100%; }
           <button id="newFolderBtn" class="lib-only" disabled>New folder</button>
           <select id="moveSel" class="lib-only" disabled aria-label="Move the selected samples and folders" title="Move the ticked samples and folders into a folder (v0.79 or later on the instrument)"><option value="">Move to…</option></select>
           <button id="delSelBtn" class="lib-only" disabled>Delete selected</button>
+          <button id="libExportBtn" class="lib-only" disabled title="Copy the ticked samples and folders from the +Drive to a folder on this computer, as WAV files in their folders (RIFT v0.59 or later on the instrument)">Export selected…</button>
           <button id="exportBtn" class="proj-only" disabled title="Save the project's samples (slots, long names, folders, slices) to a .zip on this computer; drop that .zip on the left to put them back (v0.83 or later on the instrument)">Save project's samples…</button>
           <button id="reloadBtn" title="Read the instrument again" disabled>↻</button>
         </div>
@@ -199,7 +200,7 @@ label.proj-only { max-width: 100%; }
       </div>
     </div>
     <datalist id="folderList"></datalist>
-    <p class="note">Select samples on the left and press Send, or drag them onto the right; audio files dropped straight onto the +Drive go into the folder that is open. Names: the instrument's list shows the whole name (up to 35 characters); the seven letters under it are its short name. A dropped folder's samples get its name as their folder, and its folders stay folders inside it (v0.40 or later on the instrument; six levels at most, deeper files go into the sixth; before v0.40, each path is one folder). Ticked folders are deleted with their samples (v0.35 or later on the instrument; before that, empty folders go on the instrument: +DRIVE, RIGHT). Moving: drag samples or folders onto a folder or onto the path above the list, or tick them and use Move to… (v0.79 or later on the instrument; before that, MOVE SELECTED on the instrument). Renaming: on the instrument.</p>
+    <p class="note">Select samples on the left and press Send, or drag them onto the right; audio files dropped straight onto the +Drive go into the folder that is open. Names: the instrument's list shows the whole name (up to 35 characters); the seven letters under it are its short name. A dropped folder's samples get its name as their folder, and its folders stay folders inside it (v0.40 or later on the instrument; six levels at most, deeper files go into the sixth; before v0.40, each path is one folder). Ticked folders are deleted with their samples (v0.35 or later on the instrument; before that, empty folders go on the instrument: +DRIVE, RIGHT). Moving: drag samples or folders onto a folder or onto the path above the list, or tick them and use Move to… (v0.79 or later on the instrument; before that, MOVE SELECTED on the instrument). Renaming: on the instrument. Exporting (RIFT v0.59 or later on the instrument): tick samples or whole folders on the right and press Export selected…, choose a folder on this computer, and each sample is saved there as a WAV inside its folders (in a browser with no folder picker, as one .zip).</p>
   </section>
 
   <section>
@@ -265,7 +266,8 @@ const DN2 = (() => {
     CMD: { HELLO: 1, WRITE: 2, STATUS: 3, BEGIN: 8, END: 9, DIR: 10, DIAG: 24, SCAN: 25, ENTRY: 27 },
     /* v0.31 (sample link 5): the +Drive's library, little-endian (csrc/sampler/lib.c) */
     LIB: { INFO: 16, FOLDER: 17, BEGIN: 18, WRITE: 19, END: 20, LIST: 21, DELETE: 22, FOLDERS: 23, DROP: 26,
-           FOLDER_IN: 30, TREE: 31, MOVE: 32, MOVE_FOLDER: 33, TAILS: 34, FTAILS: 35 }, LIB_CAP: 2048,
+           FOLDER_IN: 30, TREE: 31, MOVE: 32, MOVE_FOLDER: 33, TAILS: 34, FTAILS: 35,
+           READ: 38, ENTRY: 39 }, LIB_CAP: 2048,     /* RIFT v0.59 (link 12): the library's export: an entry, its frames read back */
     PEEK: 36,                                         /* v0.83 (link 10): the pool image read back */
     /* v0.40 (sample link 7): folders inside folders, six levels at most (lib.c LIB_DEPTH,
      * dnfw.sampler.libtree); a dropped folder's path kept whole until it is sent */
@@ -936,6 +938,70 @@ if (typeof module !== "undefined") module.exports = DN2;
     } catch (e) { st.textContent = "failed"; st.className = "pill bad"; log(String(e.message || e)); }
     btn.disabled = false; refresh();
   }
+  /* RIFT v0.59 (link 12): the +Drive library's export, as Elektron Transfer does it: the ticked samples and
+   * folders (with everything inside them) copied to a folder the user picks, each as a WAV in its folder's
+   * path. Read only on the instrument (ENTRY 39, READ 38: 128 bytes a reply, each sample checked against its
+   * entry's adler). Without a folder picker (not Chrome/Edge), one .zip */
+  async function libExport() {
+    const lr = dev && dev.lib, st = $("sendState"), btn = $("libExportBtn");
+    if (busy || !lr || dev.proto < 12) { log("Exporting from the +Drive needs RIFT v0.59 or later on the instrument."); return; }
+    const rows = selEntries();
+    if (!rows.length) return;
+    let root = null;
+    if (window.showDirectoryPicker) {
+      try { root = await window.showDirectoryPicker({ id: "dn2export", mode: "readwrite", startIn: "music" }); }
+      catch (x) { if (x && x.name === "AbortError") return; root = null; }
+    }
+    busy = true; btn.disabled = true; refresh();
+    const zipFiles = [], total = rows.reduce((a, e) => a + 2 * e.frames, 0);
+    let done = 0, n = 0, failed = 0;
+    const safe = x => (x || "").replace(/[\\/:*?"<>|]/g, "_").trim() || "SAMPLE";
+    try {
+      for (const e of rows) {
+        n++;
+        const ent = (await call(C.LIB.ENTRY, [e.k & 255, e.k >> 8], 5000)).payload;
+        const dv = new DataView(ent.buffer, ent.byteOffset, ent.length);
+        const frames = dv.getUint32(4, true), ratio = dv.getFloat32(8, true), fmt = ent[12], sum = dv.getUint32(16, true) >>> 0;
+        const bytes = frames * (fmt ? 2 : 4), body = new Uint8Array(bytes);
+        for (let o = 0; o < bytes;) {
+          const p = (await call(C.LIB.READ, [e.k & 255, e.k >> 8, ...DN2.le32(o)], 5000)).payload;
+          if (!p.length) throw new Error(`${e.name}: the instrument stopped answering at byte ${o}`);
+          body.set(p.subarray(0, Math.min(p.length, bytes - o)), o);
+          o += p.length; done += p.length;
+          if ((o & 0x3FFF) < 128) st.textContent = `exporting ${n}/${rows.length} · ${Math.round(100 * done / Math.max(total, 1))}%`;
+        }
+        if (DN2.adler(body) !== sum) { failed++; log(`${e.name}: its check did not match, not saved (export it again)`); continue; }
+        const rate = Math.round((ratio > 0 && ratio < 8 ? ratio : 1) * C.DSP_RATE);
+        let wav;
+        if (fmt) wav = DN2.wavBytes(body, fmt === C.FMT_I16S ? 2 : 1, rate);
+        else {                                    /* 32-bit float frames, as the pool's oldest format: 16-bit WAV */
+          const f = new Float32Array(body.buffer, 0, frames), pcm = new Uint8Array(2 * frames), pv = new DataView(pcm.buffer);
+          for (let i = 0; i < frames; i++) pv.setInt16(2 * i, Math.max(-32768, Math.min(32767, Math.round(f[i] * 32767))), true);
+          wav = DN2.wavBytes(pcm, 1, rate);
+        }
+        const parts = libChain(e.folder).map(libFolder).map(safe);
+        const name = safe(e.name) + ".wav";
+        if (root) {
+          let d = root;
+          for (const q of parts) d = await d.getDirectoryHandle(q, { create: true });
+          let fname = name, i = 2;
+          for (;;) { try { await d.getFileHandle(fname); fname = `${safe(e.name)} (${i++}).wav`; } catch (_) { break; } }
+          const w = await (await d.getFileHandle(fname, { create: true })).createWritable();
+          await w.write(wav); await w.close();
+        } else zipFiles.push({ name: [...parts, name].join("/"), data: wav });
+        log(`${[...parts, e.name].join("/")}: exported`);
+      }
+      if (!root && zipFiles.length) {
+        const zip = DN2.zipStore(zipFiles), a = document.createElement("a");
+        a.href = URL.createObjectURL(new Blob([zip], { type: "application/zip" }));
+        a.download = `rift-drive-export-${new Date().toISOString().slice(0, 10)}.zip`;
+        document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+      }
+      st.textContent = failed ? `exported ${rows.length - failed}, ${failed} failed` : `exported ${rows.length}`;
+      st.className = failed ? "pill warn" : "pill ok";
+    } catch (x) { st.textContent = "export failed"; st.className = "pill bad"; log(String(x.message || x)); }
+    busy = false; refresh();
+  }
   /* v0.83: a saved project's .zip dropped on the left: each sample back into its own slot */
   async function addProjectZip(f) {
     const z = DN2.zipRead(await f.arrayBuffer()), mf = z.get("manifest.json");
@@ -1206,6 +1272,7 @@ if (typeof module !== "undefined") module.exports = DN2;
     $("exportBtn").disabled = !ready || !dev || dev.proto < 10;
     $("newFolderBtn").disabled = !ready || !lr;
     $("delSelBtn").disabled = !ready || !lr || !libSel.size;
+    $("libExportBtn").disabled = !ready || !lr || !libSel.size || dev.proto < 12;
     $("diagBtn").disabled = busy || !dev; $("eraseBtn").disabled = busy || !dev; $("diagCopy").disabled = !$("diagOut").textContent;
     $("rightEmpty").style.display = !dev ? "" : lib && !lr ? "" : "none";
     $("rightEmpty").textContent = !dev ? "Connect to see the instrument." : "The +Drive library needs v0.31 or later on the instrument.";
@@ -1684,6 +1751,7 @@ if (typeof module !== "undefined") module.exports = DN2;
   $("newFolderBtn").onclick = newFolder;
   $("upBtn").onclick = () => openFolder(libAt == null || libParent(libAt) < 0 ? null : libParent(libAt));   /* v0.40: up a level */
   $("moveSel").onchange = e => { const v = e.target.value; e.target.value = ""; if (v !== "") libMove(selEntries().map(x => x.k), selFolders(), +v); };
+  $("libExportBtn").onclick = () => libExport();
   $("delSelBtn").onclick = () => libDelete(selEntries().map(e => e.k), [...libSel].filter(k => typeof k === "string" && k[0] === "f").map(k => +k.slice(1)));
   $("reloadBtn").onclick = async () => { if (busy || !dev) return; busy = true; refresh(); try { await readDir(); await readLib(); } catch (x) { log(String(x.message || x)); } busy = false; refresh(); };
   $("sendBtn").onclick = send;

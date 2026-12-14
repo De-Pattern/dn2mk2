@@ -1,5 +1,19 @@
 [
  {
+  "version": "0.59",
+  "name": "STEAL",
+  "sha256": "62ee0f136b0a16707420ad4061b68393b59fe1149fa8411074a24a91de00504e",
+  "zip": "dnfw-v0.59.zip",
+  "inputs": [
+   "dn2",
+   "dt2",
+   "md",
+   "mnm"
+  ],
+  "zip_sha256": "aba2b89c620cf042dbb6fea7bc006a16fa36552f8b5226ef56b86b0a93fcc5b7",
+  "file": "RIFT_v0.59_STEAL_OS1.11.syx"
+ },
+ {
   "version": "0.58",
   "name": "CLEAR",
   "sha256": "ba5569e3e39840bb0daa68d6a5b9da18a3d6be9ca0f5e463ae161b75e472a7e0",
