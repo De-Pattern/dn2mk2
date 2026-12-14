@@ -1,5 +1,19 @@
 [
  {
+  "version": "1.02",
+  "name": "OWED",
+  "sha256": "87d794ac544a84a13004af295ee799eace73f58a353355a871394c94039c2bb3",
+  "zip": "dnfw-v1.02.zip",
+  "inputs": [
+   "dn2",
+   "dt2",
+   "md",
+   "mnm"
+  ],
+  "zip_sha256": "610c68764f1737e7b3fa2abb8be346bb4f443a0a387477fd8c7765f309e61938",
+  "file": "DN2mod_v1.02_OWED_OS1.11.syx"
+ },
+ {
   "version": "1.01",
   "name": "RELATCH",
   "sha256": "cefb2fc1640e5c9661a65775c250ecf2fc8112fabfa47d9213fd574b7b9a7902",
