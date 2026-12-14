@@ -1,5 +1,19 @@
 [
  {
+  "version": "0.58",
+  "name": "CLEAR",
+  "sha256": "ba5569e3e39840bb0daa68d6a5b9da18a3d6be9ca0f5e463ae161b75e472a7e0",
+  "zip": "dnfw-v0.58.zip",
+  "inputs": [
+   "dn2",
+   "dt2",
+   "md",
+   "mnm"
+  ],
+  "zip_sha256": "5663c58e5fc3ee75187eeeb2340c78c76f676aeff5ba777d5377c47f6b34f2b0",
+  "file": "RIFT_v0.58_CLEAR_OS1.11.syx"
+ },
+ {
   "version": "0.57",
   "name": "STEADY",
   "sha256": "85dc52c3ee18eec35234776e2b7e66a2bd7a31d516aeef5b9eac74d9bd73b989",
