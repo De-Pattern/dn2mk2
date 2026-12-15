@@ -1,5 +1,19 @@
 [
  {
+  "version": "1.03",
+  "name": "OWEDLIFE",
+  "sha256": "e261c372d15794a84f2724a761e2c1c79ca2192ee2d0deb1c42c3c81bb957c7e",
+  "zip": "dnfw-v1.03.zip",
+  "inputs": [
+   "dn2",
+   "dt2",
+   "md",
+   "mnm"
+  ],
+  "zip_sha256": "ac9dbce93a6d452e108a5860e340d04d60cc276168c26a5abdd7f0df0792c939",
+  "file": "DN2mod_v1.03_OWEDLIFE_OS1.11.syx"
+ },
+ {
   "version": "1.02",
   "name": "OWED",
   "sha256": "87d794ac544a84a13004af295ee799eace73f58a353355a871394c94039c2bb3",
