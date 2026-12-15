@@ -57,6 +57,7 @@ a:hover { color: var(--mint); text-decoration-color: var(--mint); }
 #forks .warnbox { border-color: #6f58a3; background: rgba(94,68,150,.12); }
 /* owner 2026-12-11: the fork builds' "tested only by its builder" warning in the site's warning yellow, like the others */
 #forks #fself.warnbox { --warn: #e8c14a; border-color: #e8c14a; background: rgba(232,193,74,.06); }
+#forks #fhw.warnbox { --warn: #e8c14a; border-color: #e8c14a; background: rgba(232,193,74,.06); }
 #rift .badge.exp { border-color: #a33f58; }
 .navr { display: flex; align-items: center; gap: 18px; }
 .navr .sep { width: 1px; height: 22px; background: var(--line2); }
@@ -458,6 +459,9 @@ html.icur #icur.show { display: block; }
           <p id="fgate" class="pill warn long" hidden></p>
           <p id="fdesc" class="note"></p>
           <p class="fork-src">Source: <a id="fsrc" href="#" target="_blank" rel="noopener"></a></p>
+          <div class="warnbox" id="fhw" hidden><span class="wt">Changes how the Digitone starts up</span>
+            <p id="fhwt"></p>
+          </div>
           <div class="warnbox" id="fself"><span class="wt">Tested only by its builder</span>
             <p>This build was tested by its builder alone, on his own machine. The DN2 mk2 project has not run its own tests on it and does not support it. Flash it at your own risk, and back up the +Drive and your projects first.</p>
           </div>
@@ -683,6 +687,7 @@ function forkCard(frk) {
     const b = frk.find(x => x.version === $("#fver").value) || frk[0];
     $("#fverNote").textContent = `by ${b.fork.by} · sha256 ${b.sha256.slice(0, 12)}…`;
     $("#fdesc").textContent = b.fork.note;
+    $("#fhw").hidden = !b.fork.hw; $("#fhwt").textContent = b.fork.hw || "";   // a fork build's own hardware warning
     const self = b.fork.gate === "self";
     $("#fgate").hidden = !self;
     $("#fgate").textContent = self ? `Gated by ${b.fork.by} on his own machine, with his own tests: not run again here. Checked here: the file matches his gate record, and the mod's safety checks (bootloader, updater, signature) pass on it.` : "";

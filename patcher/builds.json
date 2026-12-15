@@ -170,6 +170,28 @@
   "file": "DN2mod_v0.94_FADEIN_OS1.11.syx"
  },
  {
+  "version": "0.648-t28",
+  "name": "FORK-KITTITO",
+  "sha256": "97aa5e383f7e25459e36ad5873bf1b896a5ed396207c808f5d864eb00e8401f2",
+  "zip": "dnfw-v0.648-t28.zip",
+  "inputs": [
+   "dn2",
+   "dt2",
+   "md"
+  ],
+  "zip_sha256": "d2e1e1416b96b02f2f45fce2a321e09e867ed07ca25ad4bfb1de7369806da1e9",
+  "file": "DN2mod_v0.648-t28_FORK-KITTITO_OS1.11.syx",
+  "fork": {
+   "by": "kittito",
+   "source": "github.com/marky1389/mnm-fx-and-routing-fork",
+   "note": "SLICES mode, live SLCE recording, key and sequencer playback together, FX SRC meter and envelope, per-step locks and routed audio, on top of t14's Monomachine FX filters, track routing, Machinedrum and Monomachine machines; based on DN2 mk2 v0.63; emulator-tested, flash at your own risk and back up first",
+   "gate": "self",
+   "source_commit": "e997022dd00635f0d1290454602b925baad7f5be",
+   "test": true,
+   "hw": "This build's DSP program (1,074,228 bytes) is bigger than the stock loader's 1 MiB buffer, so the build changes the stock code that loads the DSP at every power-on to use a 2 MiB buffer. Its builder checked this in the emulator; it has not been confirmed on a real Digitone. If it misbehaves, the likely result is a Digitone that does not finish starting up. The bootloader is untouched, so Elektron's recovery mode can still reflash stock: know how to enter it before you flash."
+  }
+ },
+ {
   "version": "0.648-t14",
   "name": "FORK-KITTITO",
   "sha256": "a3dab0f77390401f5e72cd57ebdbce53f01d46dda290fd9669f1a6b926c01f65",
