@@ -1,0 +1,354 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RIFT calibration</title>
+<style>
+:root {
+  --bg: #111214; --panel: #1a1c1f; --line: #2c2f34; --text: #e8e6e1; --dim: #8d9096;
+  --accent: #ff8a3d; --ok: #63c27a; --warn: #e8c14a; --bad: #e5604f;
+}
+@media (prefers-color-scheme: light) {
+  :root { --bg: #f4f2ee; --panel: #ffffff; --line: #dcd8d0; --text: #1d1d1f; --dim: #6b6b70;
+    --accent: #d9661c; --ok: #2f8a48; --warn: #a77f00; --bad: #c23a2b; }
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--text);
+  font: 14px/1.45 ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif; }
+main { max-width: 860px; margin: 0 auto; padding: 24px 18px 60px; }
+h1 { font: 600 20px/1.2 ui-monospace, "SF Mono", Consolas, monospace; letter-spacing: .04em; margin: 0 0 4px; }
+.sub { color: var(--dim); margin: 0 0 18px; }
+section { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; margin-bottom: 14px; }
+section h2 { font: 600 12px/1 ui-monospace, Consolas, monospace; letter-spacing: .12em; text-transform: uppercase; color: var(--dim); margin: 0 0 12px; }
+select, button { font: inherit; color: var(--text); background: var(--bg); border: 1px solid var(--line); border-radius: 7px; padding: 7px 10px; max-width: 100%; }
+button { cursor: pointer; } button:disabled { opacity: .45; cursor: default; }
+button.primary { background: var(--accent); border-color: var(--accent); color: #111; font-weight: 600; }
+.row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 6px 0; }
+.row label { min-width: 9em; color: var(--dim); }
+.row select { flex: 1 1 14em; min-width: 0; }
+ol.steps { margin: 0; padding-left: 20px; } ol.steps li { margin: 4px 0; }
+.checks { list-style: none; padding: 0; margin: 0; }
+.checks li { padding: 6px 0; border-bottom: 1px solid var(--line); display: flex; gap: 10px; }
+.checks li:last-child { border-bottom: 0; }
+.mark { width: 1.4em; flex: none; text-align: center; font-weight: 700; }
+.ok { color: var(--ok); } .warn { color: var(--warn); } .bad { color: var(--bad); } .dim { color: var(--dim); }
+.meter { height: 10px; background: var(--bg); border: 1px solid var(--line); border-radius: 5px; overflow: hidden; flex: 1 1 200px; }
+.meter > div { height: 100%; width: 0; background: var(--ok); transition: width .08s; }
+.bar { height: 6px; background: var(--bg); border-radius: 3px; overflow: hidden; margin-top: 8px; }
+.bar > div { height: 100%; width: 0; background: var(--accent); }
+pre { font: 12px/1.4 ui-monospace, Consolas, monospace; background: var(--bg); border: 1px solid var(--line); border-radius: 7px; padding: 8px; max-height: 220px; overflow: auto; white-space: pre-wrap; margin: 8px 0 0; }
+.note { color: var(--dim); font-size: 13px; }
+code { font: 12px ui-monospace, Consolas, monospace; }
+</style>
+</head>
+<body>
+<main>
+<h1>RIFT CALIBRATION</h1>
+<p class="sub">Measures how long RIFT's machines take on your own Digitone II, and records what they sound like, so the emulators can be fitted to the real instrument. It plays notes on the Digitone over USB and listens through your audio interface. Two runs of about two minutes each is plenty.</p>
+
+<section>
+<h2>1 · Before you start</h2>
+<ol class="steps">
+  <li>Flash the RIFT <b>calibration test build</b> (<code>0.60-t1 CAL</code> or later). Older builds do not answer the timing question this page asks.</li>
+  <li>Connect the Digitone II to this computer by USB. On the Digitone: <b>SETTINGS › SYSTEM › USB CONFIG</b> = <b>USB MIDI</b> (or Overbridge with USB MIDI), and <b>MIDI CONFIG › PORT CONFIG</b>: input from USB, receive notes and CC <b>on</b>.</li>
+  <li>Patch the Digitone's <b>MAIN OUT L and R</b> straight into two inputs of your audio interface (not through the mixer or the Octatrack, so nothing else colours the sound). Turn the Digitone's master volume to about three quarters.</li>
+  <li>Make a <b>new project</b> and leave it unsaved: <b>T1 FASCIA</b>, <b>T2 SILT</b>, <b>T3 SPALL</b>, <b>T4 STRATA</b>, each just picked (their starting sounds). Leave <b>T5–T16</b> on the stock machine a new project starts with. Sequencer stopped, no trigs.</li>
+  <li>Use Chrome or Edge. Close other audio apps that hold the interface exclusively. When the browser asks for MIDI and microphone access, allow both.</li>
+</ol>
+</section>
+
+<section>
+<h2>2 · Connect</h2>
+<div class="row"><label for="outSel">MIDI out</label><select id="outSel"></select></div>
+<div class="row"><label for="inSel">MIDI in</label><select id="inSel"></select></div>
+<div class="row"><label for="audSel">Audio input</label><select id="audSel"><option value="">(allow the microphone first)</option></select></div>
+<div class="row"><label for="chSel">Input channels</label><select id="chSel"><option value="0">1 + 2</option><option value="2">3 + 4</option><option value="4">5 + 6</option><option value="6">7 + 8</option></select></div>
+<div class="row"><button id="connectBtn" class="primary">Connect and run the pre-checks</button><span id="connState" class="dim"></span></div>
+<p class="note">Some browsers show a multi-channel interface as two channels only; then pick the interface's inputs 1 + 2 in your interface's own routing, or patch the Digitone into inputs 1 and 2.</p>
+</section>
+
+<section>
+<h2>3 · Pre-checks</h2>
+<ul class="checks" id="checks"></ul>
+<div class="row" style="margin-top:10px"><span class="dim" style="min-width:5em">Level</span><div class="meter"><div id="meterL"></div></div><div class="meter"><div id="meterR"></div></div><span id="meterTxt" class="dim" style="min-width:7em"></span></div>
+<div class="row"><button id="levelBtn" disabled>Play a test note and check the level again</button></div>
+</section>
+
+<section>
+<h2>4 · Measure</h2>
+<p class="note">The page plays about 35 short scenes. Don't touch the Digitone while it runs. The last part turns FASCIA's knobs on T1, so throw the project away afterwards (don't save it).</p>
+<div class="row"><button id="runBtn" class="primary" disabled>Start measuring</button><button id="stopBtn" disabled>Stop</button><span id="runState" class="dim"></span></div>
+<div class="bar"><div id="prog"></div></div>
+<pre id="log"></pre>
+</section>
+
+<section>
+<h2>5 · Export</h2>
+<p class="note">Two files: the measurements (<code>.json</code>) and the recording (<code>.wav</code>). Send both back (drop them in the project, or attach them in the chat).</p>
+<div class="row"><button id="jsonBtn" disabled>Save the measurements (.json)</button><button id="wavBtn" disabled>Save the recording (.wav)</button></div>
+</section>
+</main>
+
+<script>
+"use strict";
+const PAGE_VERSION = "cal-1 (2026-12-15)";
+const $ = id => document.getElementById(id);
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+
+/* ---- the sample link (RIFT csrc/sampler/link.c; the same framing as the sample page) ---- */
+const HEADER = [0xF0, 0x00, 0x20, 0x3C, 0x7D, 0x01];
+const CMD = { HELLO: 1, TIMING: 40 }, NEED_PROTO = 13;
+function pack7(d) { const o = []; for (let i = 0; i < d.length; i += 7) { const g = d.slice(i, i + 7); let h = 0; g.forEach((b, k) => { if (b & 0x80) h |= 1 << (6 - k); }); o.push(h, ...g.map(b => b & 0x7F)); } return o; }
+function unpack7(d) { const o = []; let i = 0; while (i < d.length) { const h = d[i++]; for (let k = 1; k < 8 && i < d.length; k++) o.push(d[i++] | ((h << k) & 0x80)); } return o; }
+function parse(sx) {
+  sx = Array.from(sx);
+  if (sx.length < 8 || HEADER.some((b, k) => sx[k] !== b) || sx[sx.length - 1] !== 0xF7) return null;
+  const m = unpack7(sx.slice(HEADER.length, -1));
+  return m.length < 4 ? null : { seq: (m[0] << 8) | m[1], cmd: m[2], status: m[3], payload: m.slice(4) };
+}
+const rd16 = (p, o) => (p[o] << 8) | p[o + 1];
+const rd32 = (p, o) => ((p[o] << 24) | (p[o + 1] << 16) | (p[o + 2] << 8) | p[o + 3]) >>> 0;
+
+let midi = null, out = null, inp = null, seq = 0, waiting = null;
+function call(cmd, payload = [], timeout = 1500, tries = 3) {
+  return new Promise((resolve, reject) => {
+    const go = left => {
+      seq = ((seq + 1) & 0xFFFF) || 1; const s = seq;
+      const timer = setTimeout(() => { waiting = null; left > 1 ? go(left - 1) : reject(new Error("no answer from the Digitone (USB CONFIG: USB MIDI?)")); }, timeout);
+      waiting = { seq: s, cmd, timer, resolve: r => r.status ? reject(new Error(`command ${cmd}: status ${r.status}`)) : resolve(r) };
+      out.send(Uint8Array.from([...HEADER, ...pack7([s >> 8, s & 255, cmd, ...payload]), 0xF7]));
+    };
+    go(tries);
+  });
+}
+/* TIMING: the DSP's last idle packet's units 16..45, each slot's largest cost since the last TIMING */
+async function timing() {
+  const p = (await call(CMD.TIMING)).payload, t = performance.now();
+  const u = i => rd16(p, 8 + 2 * (i - 16));
+  const cost = [], mx = [];
+  for (let s = 0; s < 16; s++) { cost.push(u(23 + s) * 4); mx.push(rd16(p, 68 + 2 * s) * 4); }
+  const head = u(42);
+  return { t: +(t - t0).toFixed(1), frame: rec ? rec.frames : null, at: rd32(p, 0), periods: rd32(p, 4),
+           skip: u(17), load: u(18), blown_mask: u(19), blown_count: u(22), cost, max: mx,
+           limit: u(39) * 16, entry: u(40) * 16, tail: u(41) * 16, headroom: head === 0xFFFF ? null : (head - 0x8000) * 16,
+           kills: u(43), drops: u(44), tail_raw: u(45) * 16, raw: Array.from({ length: 30 }, (_, k) => u(16 + k)) };
+}
+
+/* ---- MIDI out: notes and CCs on a track's channel ---- */
+let events = [];
+function send(bytes, what) { out.send(bytes); events.push({ t: +(performance.now() - t0).toFixed(1), frame: rec ? rec.frames : null, ...what }); }
+const noteOn = (ch, n, v) => send([0x90 | (ch - 1), n, v], { k: "on", ch, n, v });
+const noteOff = (ch, n) => send([0x80 | (ch - 1), n, 0], { k: "off", ch, n });
+const cc = (ch, c, v) => send([0xB0 | (ch - 1), c, v], { k: "cc", ch, c, v });
+function allOff() { if (!out) return; for (let ch = 1; ch <= 16; ch++) out.send([0xB0 | (ch - 1), 123, 0]); }
+
+/* ---- audio in: a worklet that hands over stereo blocks ---- */
+let actx = null, stream = null, node = null, rec = null, meter = [0, 0];
+const WORKLET = `class Cap extends AudioWorkletProcessor {
+  constructor(o) { super(); this.a = o.processorOptions.a; }
+  process(ins) { const i = ins[0]; if (!i || !i.length) return true;
+    const L = i[this.a] || i[0], R = i[this.a + 1] || L; this.port.postMessage([L.slice(), R.slice()]); return true; } }
+registerProcessor("cap", Cap);`;
+async function openAudio() {
+  if (node) { node.disconnect(); node = null; }
+  if (stream) stream.getTracks().forEach(t => t.stop());
+  const id = $("audSel").value, a = +$("chSel").value;
+  stream = await navigator.mediaDevices.getUserMedia({ audio: { deviceId: id ? { exact: id } : undefined,
+    echoCancellation: false, noiseSuppression: false, autoGainControl: false, channelCount: { ideal: Math.max(2, a + 2) } } });
+  if (!actx) { actx = new AudioContext({ latencyHint: "interactive" }); await actx.audioWorklet.addModule(URL.createObjectURL(new Blob([WORKLET], { type: "text/javascript" }))); }
+  await actx.resume();
+  const src = actx.createMediaStreamSource(stream);
+  const chans = stream.getAudioTracks()[0].getSettings().channelCount || 2;
+  node = new AudioWorkletNode(actx, "cap", { channelCount: Math.max(2, chans), channelCountMode: "explicit", processorOptions: { a: Math.min(a, Math.max(0, chans - 2)) } });
+  node.port.onmessage = e => {
+    const [L, R] = e.data; let pl = 0, pr = 0;
+    for (let k = 0; k < L.length; k++) { pl = Math.max(pl, Math.abs(L[k])); pr = Math.max(pr, Math.abs(R[k])); }
+    meter = [Math.max(pl, meter[0] * 0.97), Math.max(pr, meter[1] * 0.97)];
+    if (rec && rec.on) { rec.L.push(L); rec.R.push(R); rec.frames += L.length; rec.peak = Math.max(rec.peak, pl, pr); }
+  };
+  src.connect(node);
+  const devs = await navigator.mediaDevices.enumerateDevices(), sel = $("audSel"), prev = id;
+  sel.innerHTML = ""; devs.filter(d => d.kind === "audioinput").forEach(d => { const o = document.createElement("option"); o.value = d.deviceId; o.textContent = d.label || d.deviceId; sel.append(o); });
+  sel.value = prev || stream.getAudioTracks()[0].getSettings().deviceId || sel.value;
+  return { rate: actx.sampleRate, chans, label: stream.getAudioTracks()[0].label, used: Math.min(a, Math.max(0, chans - 2)) };
+}
+const db = x => x > 0 ? 20 * Math.log10(x) : -Infinity;
+(function draw() {
+  for (const [k, id] of [[0, "meterL"], [1, "meterR"]]) {
+    const d = db(meter[k]), w = Math.max(0, Math.min(100, (d + 60) / 60 * 100));
+    $(id).style.width = w + "%"; $(id).style.background = d > -1 ? "var(--bad)" : d > -6 ? "var(--warn)" : "var(--ok)";
+  }
+  $("meterTxt").textContent = isFinite(db(Math.max(...meter))) ? db(Math.max(...meter)).toFixed(1) + " dBFS" : "";
+  requestAnimationFrame(draw);
+})();
+
+/* ---- pre-checks ---- */
+let t0 = performance.now(), info = {}, chmap = null;
+function check(text, state, detail = "") {
+  const li = document.createElement("li");
+  li.innerHTML = `<span class="mark ${state}">${{ ok: "✓", warn: "!", bad: "✗", dim: "…" }[state]}</span><span>${text}${detail ? `<br><span class="note">${detail}</span>` : ""}</span>`;
+  $("checks").append(li); return li;
+}
+function fillPorts() {
+  for (const [id, list] of [["outSel", midi.outputs], ["inSel", midi.inputs]]) {
+    const sel = $(id), prev = sel.value; sel.innerHTML = "";
+    for (const p of list.values()) { const o = document.createElement("option"); o.value = p.id; o.textContent = p.name; sel.append(o); }
+    const want = [...sel.options].find(o => o.value === prev) || [...sel.options].find(o => /digitone/i.test(o.textContent));
+    if (want) sel.value = want.value;
+  }
+}
+async function measureLevel() {
+  const ch = chmap ? chmap[0] : 1;
+  meter = [0, 0]; const before = { noise: 0 }; await sleep(600); before.noise = Math.max(...meter);
+  meter = [0, 0]; noteOn(ch, 60, 127); await sleep(700); noteOff(ch, 60); await sleep(500);
+  const peak = Math.max(...meter), d = db(peak), n = db(before.noise);
+  info.level = { peak_dbfs: +d.toFixed(2), noise_dbfs: isFinite(n) ? +n.toFixed(2) : null };
+  const st = d > -1 ? "bad" : d < -30 ? "bad" : d > -3 || d < -18 ? "warn" : "ok";
+  check(`Level: FASCIA at full velocity peaks at ${d.toFixed(1)} dBFS; the noise floor is ${isFinite(n) ? n.toFixed(1) : "below -100"} dBFS`, st,
+    st === "ok" ? "Good: between -18 and -3 dBFS." : d > -3 ? "Too hot: turn the interface's input gain (or the Digitone's master volume) down, then check again." : "Too quiet: turn the interface's input gain up, then check again. Check the cable goes to the inputs picked above.");
+  return st !== "bad";
+}
+async function precheck() {
+  $("checks").innerHTML = ""; info = { page: PAGE_VERSION, ua: navigator.userAgent, started: new Date().toISOString() }; chmap = null;
+  $("runBtn").disabled = true; $("levelBtn").disabled = true;
+  try {
+    if (!navigator.requestMIDIAccess) throw new Error("this browser has no Web MIDI: use Chrome or Edge");
+    if (!midi) { midi = await navigator.requestMIDIAccess({ sysex: true }); midi.onstatechange = fillPorts; fillPorts(); }
+    out = midi.outputs.get($("outSel").value); inp = midi.inputs.get($("inSel").value);
+    if (!out || !inp) throw new Error("pick the Digitone II's MIDI ports");
+    inp.onmidimessage = e => { const r = parse(e.data); if (r && waiting && r.seq === waiting.seq && r.cmd === (waiting.cmd | 0x80)) { const w = waiting; waiting = null; clearTimeout(w.timer); w.resolve(r); } };
+    t0 = performance.now();
+    const h = (await call(CMD.HELLO)).payload, proto = (h[0] << 8) | h[1];
+    info.proto = proto; info.hello = Array.from(h);
+    if (proto < NEED_PROTO) { check(`Firmware: sample link ${proto}`, "bad", "This firmware has no timing reply: flash the RIFT calibration test build (sample link 13 or later)."); return; }
+    check(`Firmware answers: sample link ${proto}`, "ok");
+
+    const a = await timing(); await sleep(1000); const b = await timing();
+    const rate = (b.periods - a.periods) / ((b.t - a.t) / 1000);
+    info.period_rate_hz = +rate.toFixed(2); info.idle = b;
+    if (b.at === 0 || b.at === a.at) { check("The DSP's status packets", "bad", "None arrived: the DSP link is not running. Power-cycle the Digitone and try again."); return; }
+    check(`The DSP's status packets arrive (${rate.toFixed(1)} link periods a second; load ${(b.load / 10).toFixed(1)}%)`, "ok");
+
+    const ai = await openAudio(); info.audio = ai;
+    check(`Audio: ${ai.label || "input"} at ${ai.rate} Hz, ${ai.chans} channel(s), using ${ai.used + 1} + ${ai.used + 2}`, ai.rate >= 44100 ? "ok" : "warn",
+      ai.rate < 44100 ? "The interface runs below 44.1 kHz: set it to 44.1 or 48 kHz." : "");
+
+    /* which channel reaches which slot: a note on each channel, the slot whose cost rose */
+    const busy = check("Finding which MIDI channel plays which track…", "dim");
+    await timing(); const found = {};
+    for (let ch = 1; ch <= 16; ch++) {
+      await timing(); noteOn(ch, 60, 100); await sleep(220); noteOff(ch, 60); await sleep(120);
+      const r = await timing(); let best = -1, bv = 0;
+      r.max.forEach((v, s) => { if (v > bv) { bv = v; best = s; } });
+      if (bv > 0) found[ch] = { slot: best, cost: bv };
+      await sleep(250);
+    }
+    allOff(); busy.remove(); info.channels = found;
+    const want = [1, 2, 3, 4].map(t => Object.keys(found).map(Number).find(ch => found[ch].slot === t - 1));
+    if (want.some(x => x == null)) {
+      check("Tracks 1–4 (FASCIA, SILT, SPALL, STRATA)", "bad", `Only these channels played a RIFT machine: ${Object.entries(found).map(([c, f]) => `ch ${c} → T${f.slot + 1}`).join(", ") || "none"}. Check step 4 of the setup (T1–T4 machines) and MIDI CONFIG (receive notes on).`);
+      return;
+    }
+    chmap = want;
+    const fmch = [5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16].map(t => t - 1 + (want[0] - 1) + 1).map(c => ((c - 1) % 16) + 1);
+    info.chmap = chmap; info.fm_channels = fmch;
+    check(`Tracks 1–4 answer on channels ${chmap.join(", ")}`, chmap.every((c, i) => c === i + 1) ? "ok" : "warn",
+      chmap.every((c, i) => c === i + 1) ? "" : "The channels are not 1–4: the stock tracks are assumed to follow on from them.");
+
+    const lvl = await measureLevel();
+    $("levelBtn").disabled = false; $("runBtn").disabled = !lvl;
+    $("connState").textContent = "ready"; $("connState").className = "ok";
+  } catch (e) {
+    check(String(e.message || e), "bad"); $("connState").textContent = "not ready"; $("connState").className = "bad";
+  }
+}
+
+/* ---- the scenes ---- */
+const FCC = { TYPA: [41, 6], BODA: [42, 9], BODB: [46, 10], CTYP: [52, 4], XMOD: [48, 4] };   /* RIFT dnfw.fascia.machines.CC; options */
+const optCC = (n, i) => Math.floor((i + 0.5) * 128 / n);
+function scenes() {
+  const [F, S, P, T] = chmap, FM = info.fm_channels, L = [];
+  const hold = (name, ch, notes, vel, on, off, desc) => L.push({ name, desc, run: async () => {
+    notes.forEach(n => noteOn(ch, n, vel)); await sleep(on); notes.forEach(n => noteOff(ch, n)); await sleep(off); } });
+  L.push({ name: "idle", desc: "nothing playing", run: () => sleep(4000) });
+  [["F", F, "FASCIA"], ["S", S, "SILT"], ["P", P, "SPALL"], ["T", T, "STRATA"], ["M", FM[0], "stock T5"]].forEach(([k, ch, nm]) =>
+    hold(`single_${k}`, ch, [60], 100, 1000, 1500, `${nm}: one note`));
+  L.push({ name: "vel_F", desc: "FASCIA: velocities 30, 70, 127", run: async () => {
+    for (const v of [30, 70, 127]) { noteOn(F, 60, v); await sleep(600); noteOff(F, 60); } await sleep(1800); } });
+  for (const k of [1, 2, 3, 4, 6, 8]) hold(`poly_F_${k}`, F, [48, 52, 55, 59, 62, 65, 69, 72].slice(0, k), 100, 1500, 1500, `FASCIA: ${k} notes at once`);
+  L.push({ name: "retrig_F", desc: "FASCIA: sixteenths at 140 BPM", run: async () => {
+    const step = 60000 / 140 / 4; for (let i = 0; i < 12; i++) { noteOn(F, 60 + (i % 3) * 7, 90); await sleep(step * 0.5); noteOff(F, 60 + (i % 3) * 7); await sleep(step * 0.5); } await sleep(1500); } });
+  L.push({ name: "all_rift", desc: "T1–T4 together, two notes each", run: async () => {
+    const C = [[F, [48, 55]], [S, [50, 57]], [P, [52, 59]], [T, [53, 60]]];
+    C.forEach(([ch, ns]) => ns.forEach(n => noteOn(ch, n, 100))); await sleep(3000); C.forEach(([ch, ns]) => ns.forEach(n => noteOff(ch, n))); await sleep(1500); } });
+  for (const k of [4, 8, 12]) L.push({ name: `load_fm_${k}`, desc: `${k} stock tracks playing 4 notes each, FASCIA 3 notes over them`, run: async () => {
+    const chs = FM.slice(0, k), ch4 = [48, 55, 60, 64];
+    chs.forEach(ch => ch4.forEach(n => noteOn(ch, n, 90))); await sleep(500);
+    [60, 64, 67].forEach(n => noteOn(F, n, 100)); await sleep(2500);
+    [60, 64, 67].forEach(n => noteOff(F, n)); chs.forEach(ch => ch4.forEach(n => noteOff(ch, n))); await sleep(1500); } });
+  for (const [p, [c, n]] of Object.entries(FCC)) for (let i = 0; i < n; i++)
+    L.push({ name: `cc_${p}_${i}`, desc: `FASCIA ${p} option ${i + 1} of ${n}`, cc: { p, c, i, v: optCC(n, i) }, run: async () => {
+      cc(F, c, optCC(n, i)); await sleep(200); noteOn(F, 60, 100); await sleep(500); noteOff(F, 60); await sleep(900); } });
+  return L;
+}
+
+let stopping = false, result = null;
+function log(s) { $("log").textContent += s + "\n"; $("log").scrollTop = 1e9; }
+async function runAll() {
+  $("runBtn").disabled = true; $("stopBtn").disabled = false; $("jsonBtn").disabled = true; $("wavBtn").disabled = true;
+  $("log").textContent = ""; stopping = false; events = [];
+  const L = scenes(), out_ = [];
+  rec = { on: true, L: [], R: [], frames: 0, peak: 0, rate: actx.sampleRate };
+  t0 = performance.now(); await timing();
+  try {
+    for (let i = 0; i < L.length && !stopping; i++) {
+      const sc = L[i]; $("runState").textContent = `${i + 1} / ${L.length}: ${sc.desc}`; $("prog").style.width = (100 * i / L.length) + "%";
+      const polls = [], e0 = events.length, start = { t: +(performance.now() - t0).toFixed(1), frame: rec.frames };
+      polls.push(await timing());
+      let done = false; const p = sc.run().then(() => { done = true; });
+      while (!done && !stopping) { await sleep(90); try { polls.push(await timing()); } catch (e) { polls.push({ error: String(e.message || e) }); } }
+      await p; polls.push(await timing());
+      const end = { t: +(performance.now() - t0).toFixed(1), frame: rec.frames };
+      const ok = polls.filter(q => !q.error);
+      const smax = Array.from({ length: 16 }, (_, s) => Math.max(0, ...ok.map(q => q.max[s])));
+      const worst = ok.map(q => q.headroom).filter(x => x != null);
+      out_.push({ name: sc.name, desc: sc.desc, cc: sc.cc || null, start, end, events: events.slice(e0), polls,
+        summary: { slot_max: smax, load_max: Math.max(0, ...ok.map(q => q.load)), headroom_min: worst.length ? Math.min(...worst) : null,
+                   kills: ok.length ? ok[ok.length - 1].kills - ok[0].kills : null, drops: ok.length ? ok[ok.length - 1].drops - ok[0].drops : null,
+                   skips: ok.reduce((m, q) => m | q.skip, 0) } });
+      const s = out_[out_.length - 1].summary;
+      log(`${sc.name.padEnd(14)} slots ${smax.slice(0, 4).map(v => String(v).padStart(7)).join("")}  load ${(s.load_max / 10).toFixed(1).padStart(5)}%  headroom ${s.headroom_min ?? "–"}  kills ${s.kills} drops ${s.drops}`);
+    }
+  } catch (e) { log("stopped: " + (e.message || e)); }
+  allOff(); rec.on = false;
+  result = { ...info, finished: new Date().toISOString(), stopped_early: stopping, audio_rate: rec.rate, audio_frames: rec.frames, audio_peak: rec.peak,
+    units: "cost words x4 (the DSP's cycles); limit/entry/tail/headroom x16; load per mille", scenes: out_ };
+  $("prog").style.width = "100%"; $("runState").textContent = stopping ? "stopped" : `done: ${out_.length} scenes, ${(rec.frames / rec.rate).toFixed(1)} s recorded`;
+  $("runBtn").disabled = false; $("stopBtn").disabled = true; $("jsonBtn").disabled = false; $("wavBtn").disabled = rec.frames === 0;
+  if (rec.peak >= 0.999) log("WARNING: the recording clipped somewhere; lower the input gain and run again.");
+}
+
+function stamp() { return new Date().toISOString().replace(/[:.]/g, "-").slice(0, 19); }
+function download(blob, name) { const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); }
+function wav() {
+  const n = rec.frames, rate = rec.rate, buf = new ArrayBuffer(44 + n * 4), d = new DataView(buf);
+  const w = (o, s) => [...s].forEach((c, k) => d.setUint8(o + k, c.charCodeAt(0)));
+  w(0, "RIFF"); d.setUint32(4, 36 + n * 4, true); w(8, "WAVE"); w(12, "fmt "); d.setUint32(16, 16, true); d.setUint16(20, 1, true); d.setUint16(22, 2, true);
+  d.setUint32(24, rate, true); d.setUint32(28, rate * 4, true); d.setUint16(32, 4, true); d.setUint16(34, 16, true); w(36, "data"); d.setUint32(40, n * 4, true);
+  let o = 44; const q = x => Math.max(-32768, Math.min(32767, Math.round(x * 32767)));
+  for (let b = 0; b < rec.L.length; b++) { const L = rec.L[b], R = rec.R[b]; for (let k = 0; k < L.length; k++) { d.setInt16(o, q(L[k]), true); d.setInt16(o + 2, q(R[k]), true); o += 4; } }
+  return new Blob([buf], { type: "audio/wav" });
+}
+
+$("connectBtn").onclick = precheck;
+$("levelBtn").onclick = async () => { $("levelBtn").disabled = true; const ok = await measureLevel(); $("runBtn").disabled = !ok; $("levelBtn").disabled = false; };
+$("runBtn").onclick = runAll;
+$("stopBtn").onclick = () => { stopping = true; };
+$("audSel").onchange = $("chSel").onchange = async () => { if (actx) { try { info.audio = await openAudio(); } catch (e) { check(String(e.message || e), "bad"); } } };
+$("jsonBtn").onclick = () => download(new Blob([JSON.stringify(result)], { type: "application/json" }), `rift-cal-${stamp()}.json`);
+$("wavBtn").onclick = () => download(wav(), `rift-cal-${stamp()}.wav`);
+if (navigator.requestMIDIAccess) navigator.requestMIDIAccess({ sysex: true }).then(m => { midi = m; m.onstatechange = fillPorts; fillPorts(); }).catch(() => {});
+</script>
+</body>
+</html>
