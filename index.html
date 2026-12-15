@@ -84,6 +84,9 @@ main { max-width: 1240px; }
 .pane-foot { border-top: 1px solid var(--line); min-height: 38px; }
 .pane-head b { font: 600 12px/1 ui-monospace, Consolas, monospace; letter-spacing: .1em; text-transform: uppercase; }
 .pane-head button, .pane-foot button { padding: 4px 9px; font-size: 13px; }
+/* 2026-12-15 (the owner: "Move to" ran past its pane): a select sizes itself to its longest option (a deep folder path);
+   held to the pane, its options cut with an ellipsis */
+.pane-head select { min-width: 0; max-width: 100%; flex: 1 1 8em; padding: 4px 9px; font-size: 13px; text-overflow: ellipsis; overflow: hidden; white-space: nowrap; }
 .spacer { flex: 1; }
 .pane-body { flex: none; overflow: auto; height: 420px; min-height: 200px; resize: vertical; }
 .pane-foot { margin-top: auto; }
@@ -756,7 +759,7 @@ if (typeof module !== "undefined") module.exports = DN2;
       if (proto < 4) throw new Error(`sample link ${proto}: flash v0.22 or later for this tool (or use dn2samples.py)`);
       $("connState").textContent = "connected"; $("connState").className = "pill ok";
       const ram = { 0: ["RAM check not run yet", "warn"], 1: ["RAM check passed: all 400 MB load", "ok"], 2: ["RAM check FAILED: only the first 128 MB load", "bad"] }[dev.ram] || ["", ""];
-      $("devInfo").textContent = `Sample link ${proto}. ${ram[0]}.`;
+      $("devInfo").textContent = `Sample link ${proto}. ${ram[0]}.` + (proto < 12 ? " Exporting samples from the +Drive needs RIFT v0.59 or later (sample link 12); this firmware does not have it." : "");
       $("devInfo").className = "note " + (ram[1] === "bad" ? "bad" : ram[1] === "warn" ? "warn" : "");
       await readDir();
       await readLib();
@@ -1273,6 +1276,11 @@ if (typeof module !== "undefined") module.exports = DN2;
     $("newFolderBtn").disabled = !ready || !lr;
     $("delSelBtn").disabled = !ready || !lr || !libSel.size;
     $("libExportBtn").disabled = !ready || !lr || !libSel.size || dev.proto < 12;
+    /* 2026-12-15 (the owner could not press it, with no word why): the export needs sample link 12 (RIFT v0.59 or later);
+       on any other firmware (DN2 mk2 is at link 11, as its session asked) the button is not shown at all */
+    $("libExportBtn").style.display = dev && dev.proto < 12 ? "none" : "";
+    $("libExportBtn").title = !dev ? "Connect to export" : !libSel.size ? "Tick samples or folders to export them" :
+      "Copy the ticked samples and folders from the +Drive to a folder on this computer, as WAV files in their folders";
     $("diagBtn").disabled = busy || !dev; $("eraseBtn").disabled = busy || !dev; $("diagCopy").disabled = !$("diagOut").textContent;
     $("rightEmpty").style.display = !dev ? "" : lib && !lr ? "" : "none";
     $("rightEmpty").textContent = !dev ? "Connect to see the instrument." : "The +Drive library needs v0.31 or later on the instrument.";
