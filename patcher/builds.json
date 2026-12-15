@@ -1,5 +1,19 @@
 [
  {
+  "version": "1.05",
+  "name": "PAGEFLIP",
+  "sha256": "d96eebb7dd8f7e3bc33e928da04f98ca6837a694cd51e9cabcb7479929ae1a1a",
+  "zip": "dnfw-v1.05.zip",
+  "inputs": [
+   "dn2",
+   "dt2",
+   "md",
+   "mnm"
+  ],
+  "zip_sha256": "3ff4ac6a609ffeaf096f52d4de4cab18f158660d5a185e3114aac24e6b2a0393",
+  "file": "DN2mod_v1.05_PAGEFLIP_OS1.11.syx"
+ },
+ {
   "version": "1.04",
   "name": "PREVIEW",
   "sha256": "98d3d9dbff4fb91a9a2f4131958eac72fac3a82d6d84e40de54505b363010db8",
