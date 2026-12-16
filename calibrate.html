@@ -92,7 +92,7 @@ code { font: 12px ui-monospace, Consolas, monospace; }
 
 <script>
 "use strict";
-const PAGE_VERSION = "cal-2 (2026-12-15)";
+const PAGE_VERSION = "cal-3 (2026-12-16)";
 const $ = id => document.getElementById(id);
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 
@@ -251,16 +251,19 @@ async function precheck() {
       await settle(6000);
     }
     allOff(); busy.remove(); info.channels = found;
-    const want = [1, 2, 3, 4].map(t => Object.keys(found).map(Number).find(ch => found[ch].slot === t - 1));
-    if (want.some(x => x == null)) {
-      check("Tracks 1–4 (FASCIA, SILT, SPALL, STRATA)", "bad", `Only these channels played a RIFT machine: ${Object.entries(found).map(([c, f]) => `ch ${c} → T${f.slot + 1}`).join(", ") || "none"}. Check step 4 of the setup (T1–T4 machines) and MIDI CONFIG (receive notes on).`);
+    /* a slot is a VOICE, not a track: the Digitone gives each note a free voice slot (the auditor's F70; the
+       owner's first run: ch 2 -> slot 15, ch 3 -> slot 16). So a channel plays a RIFT machine when some slot rose;
+       which slot does not matter. Tracks 1-4 are assumed on channels 1-4 (the Digitone's default) */
+    const want = [1, 2, 3, 4];
+    const missing = want.filter(ch => !found[ch]);
+    if (missing.length) {
+      check("Tracks 1–4 (FASCIA, SILT, SPALL, STRATA)", "bad", `No RIFT machine answered on channel(s) ${missing.join(", ")}. Check step 4 of the setup (T1–T4 machines), the tracks' MIDI channels (1–4) and MIDI CONFIG (receive notes on).`);
       return;
     }
     chmap = want;
-    const fmch = [5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16].map(t => t - 1 + (want[0] - 1) + 1).map(c => ((c - 1) % 16) + 1);
+    const fmch = [5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16];
     info.chmap = chmap; info.fm_channels = fmch;
-    check(`Tracks 1–4 answer on channels ${chmap.join(", ")}`, chmap.every((c, i) => c === i + 1) ? "ok" : "warn",
-      chmap.every((c, i) => c === i + 1) ? "" : "The channels are not 1–4: the stock tracks are assumed to follow on from them.");
+    check("Tracks 1–4 answer on channels 1–4", "ok", "Each note got a voice slot of its own: " + want.map(ch => `ch ${ch} → slot ${found[ch].slot + 1}`).join(", ") + " (any slot is fine).");
 
     const lvl = await measureLevel();
     $("levelBtn").disabled = false; $("runBtn").disabled = !lvl;
@@ -342,7 +345,7 @@ async function runAll() {
                    packets: ok.reduce((n, q) => n + (q.acc ? q.acc.packets : 0), 0),
                    strike: ok.length > 1 ? ok[1].max : null, steady: ok.length > 2 ? ok[ok.length - 2].cost : null } });
       const s = out_[out_.length - 1].summary;
-      log(`${sc.name.padEnd(14)} slots ${smax.slice(0, 4).map(v => String(v).padStart(7)).join("")}  load ${(s.load_max / 10).toFixed(1).padStart(5)}%  headroom ${s.headroom_min ?? "–"}  kills ${s.kills} drops ${s.drops}`);
+      log(`${sc.name.padEnd(14)} busiest slot ${String(Math.max(...smax)).padStart(7)} (slot ${smax.indexOf(Math.max(...smax)) + 1})  load ${(s.load_max / 10).toFixed(1).padStart(5)}%  headroom ${s.headroom_min ?? "–"}  kills ${s.kills} drops ${s.drops}`);
     }
   } catch (e) { log("stopped: " + (e.message || e)); }
   allOff(); rec.on = false;
