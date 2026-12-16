@@ -92,7 +92,7 @@ code { font: 12px ui-monospace, Consolas, monospace; }
 
 <script>
 "use strict";
-const PAGE_VERSION = "cal-5 (2026-12-16)";
+const PAGE_VERSION = "cal-6 (2026-12-16)";
 { const e = document.getElementById("pver"); if (e) e.textContent = PAGE_VERSION; }
 const $ = id => document.getElementById(id);
 const sleep = ms => new Promise(r => setTimeout(r, ms));
@@ -214,10 +214,12 @@ async function measureLevel() {
      this peak (info.level). Clipping still fails */
   const snr = d - (isFinite(n) ? n : -120);
   info.level.snr_db = +snr.toFixed(2);
-  const st = d > -1 ? "bad" : snr < 20 ? "bad" : d > -3 || d < -18 ? "warn" : "ok";
+  /* cal-6 (owner 2026-12-16): the level never blocks the run. The timing numbers come over the link; the
+     recording is a bonus, so a quiet or missing input is a warning only */
+  const st = d > -3 || d < -18 || snr < 20 ? "warn" : "ok";
   check(`Level: FASCIA at full velocity peaks at ${d.toFixed(1)} dBFS; the noise floor is ${isFinite(n) ? n.toFixed(1) : "below -100"} dBFS (${snr.toFixed(0)} dB above it)`, st,
-    st === "ok" ? "Good: between -18 and -3 dBFS." : d > -1 ? "Clipping: turn the interface's input gain down, then check again." : snr < 20 ? "The note barely shows above the noise: check the cable goes to the inputs picked above and turn the interface's input gain up." : d > -3 ? "Hot but usable." : "Quiet but usable: the note stands well above the noise, so you can run the measurement.");
-  return st !== "bad";
+    st === "ok" ? "Good: between -18 and -3 dBFS." : d > -1 ? "Clipping: turn the interface's input gain down, then check again." : snr < 20 ? "The recording is very quiet. That is fine: the measurement uses the link, not the audio. Go ahead and press Start measuring." : d > -3 ? "Hot but usable." : "Quiet but usable: the note stands well above the noise, so you can run the measurement.");
+  return true;
 }
 async function precheck() {
   $("checks").innerHTML = ""; info = { page: PAGE_VERSION, ua: navigator.userAgent, started: new Date().toISOString() }; chmap = null;
@@ -263,13 +265,13 @@ async function precheck() {
     const want = [1, 2, 3, 4];
     const missing = want.filter(ch => !found[ch]);
     if (missing.length) {
-      check("Tracks 1–4 (FASCIA, SILT, SPALL, STRATA)", "bad", `No RIFT machine answered on channel(s) ${missing.join(", ")}. Check step 4 of the setup (T1–T4 machines), the tracks' MIDI channels (1–4) and MIDI CONFIG (receive notes on).`);
-      return;
+      /* cal-6: a warning, not a stop (a single short probe note can miss its window) */
+      check("Tracks 1–4 (FASCIA, SILT, SPALL, STRATA)", "warn", `Channel(s) ${missing.join(", ")} did not answer this time (one short note can be missed). You can still start measuring; the run checks each scene itself.`);
     }
     chmap = want;
     const fmch = [5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16];
     info.chmap = chmap; info.fm_channels = fmch;
-    check("Tracks 1–4 answer on channels 1–4", "ok", "Each note got a voice slot of its own: " + want.map(ch => `ch ${ch} → slot ${found[ch].slot + 1}`).join(", ") + " (any slot is fine).");
+    if (!missing.length) check("Tracks 1–4 answer on channels 1–4", "ok", "Each note got a voice slot of its own: " + want.map(ch => `ch ${ch} → slot ${found[ch].slot + 1}`).join(", ") + " (any slot is fine).");
 
     const lvl = await measureLevel();
     $("levelBtn").disabled = false; $("runBtn").disabled = !lvl;
