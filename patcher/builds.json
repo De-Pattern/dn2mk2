@@ -1,5 +1,19 @@
 [
  {
+  "version": "1.06",
+  "name": "OWNCOST",
+  "sha256": "4f2b98ce1470dad3f3447b59b5d954bb01ae1ac0c9ff075c256e1bdf024b4db7",
+  "zip": "dnfw-v1.06.zip",
+  "inputs": [
+   "dn2",
+   "dt2",
+   "md",
+   "mnm"
+  ],
+  "zip_sha256": "585e35253089ab1ddd5b24350145856eeeaf4aa3204a646eb2dcf0fbc71ab115",
+  "file": "DN2mod_v1.06_OWNCOST_OS1.11.syx"
+ },
+ {
   "version": "1.05",
   "name": "PAGEFLIP",
   "sha256": "d96eebb7dd8f7e3bc33e928da04f98ca6837a694cd51e9cabcb7479929ae1a1a",
