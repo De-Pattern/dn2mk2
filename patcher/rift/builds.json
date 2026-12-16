@@ -1,5 +1,20 @@
 [
  {
+  "version": "0.60-t2",
+  "name": "CAL",
+  "sha256": "c1306da2361aa8724b51efbd9ce1d594c82340587710a9b06190293cd4216cf7",
+  "zip": "dnfw-v0.60-t2.zip",
+  "inputs": [
+   "dn2",
+   "dt2",
+   "md",
+   "mnm"
+  ],
+  "zip_sha256": "4c307ee05af99342d001eead95674feb150e3cd0ecaf6c6d9681443f32d085c1",
+  "file": "RIFT_v0.60-t2_CAL_OS1.11.syx",
+  "test": true
+ },
+ {
   "version": "0.60",
   "name": "FIRM",
   "sha256": "e6f7d7d160d95468c1f5efe53d8876bf45d8699b3a6a464af37995eb6536de7b",
