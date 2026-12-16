@@ -45,7 +45,7 @@ code { font: 12px ui-monospace, Consolas, monospace; }
 <body>
 <main>
 <h1>RIFT CALIBRATION</h1>
-<p class="sub">Measures how long RIFT's machines take on your own Digitone II, and records what they sound like, so the emulators can be fitted to the real instrument. It plays notes on the Digitone over USB and listens through your audio interface. Two runs of about two minutes each is plenty.</p>
+<p class="sub">Measures how long RIFT's machines take on your own Digitone II, and records what they sound like, so the emulators can be fitted to the real instrument. It plays notes on the Digitone over USB and listens through your audio interface. Two runs of about five minutes each is plenty.</p>
 
 <section>
 <h2>1 · Before you start</h2>
@@ -77,7 +77,7 @@ code { font: 12px ui-monospace, Consolas, monospace; }
 
 <section>
 <h2>4 · Measure</h2>
-<p class="note">The page plays about 35 short scenes. Don't touch the Digitone while it runs. The last part turns FASCIA's knobs on T1, so throw the project away afterwards (don't save it).</p>
+<p class="note">The page plays about 35 short scenes, waiting between them until every voice has rung out (about five minutes in all). Don't touch the Digitone while it runs. The last part turns FASCIA's knobs on T1, so throw the project away afterwards (don't save it).</p>
 <div class="row"><button id="runBtn" class="primary" disabled>Start measuring</button><button id="stopBtn" disabled>Stop</button><span id="runState" class="dim"></span></div>
 <div class="bar"><div id="prog"></div></div>
 <pre id="log"></pre>
@@ -92,7 +92,7 @@ code { font: 12px ui-monospace, Consolas, monospace; }
 
 <script>
 "use strict";
-const PAGE_VERSION = "cal-1 (2026-12-15)";
+const PAGE_VERSION = "cal-2 (2026-12-15)";
 const $ = id => document.getElementById(id);
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 
@@ -129,7 +129,11 @@ async function timing() {
   const cost = [], mx = [];
   for (let s = 0; s < 16; s++) { cost.push(u(23 + s) * 4); mx.push(rd16(p, 68 + 2 * s) * 4); }
   const head = u(42);
-  return { t: +(t - t0).toFixed(1), frame: rec ? rec.frames : null, at: rd32(p, 0), periods: rd32(p, 4),
+  const acc = p.length >= 128 ? (() => { const a = k => rd16(p, 100 + 2 * k);
+    return { skip: a(0), limit_min: a(1) === 0xFFFF ? null : a(1) * 16, entry_max: a(2) * 16,
+             headroom_min: a(3) === 0xFFFF ? null : (a(3) - 0x8000) * 16, tail_max: a(4) * 16, packets: a(5),
+             slot_byte: Array.from(p.slice(112, 128)) }; })() : null;   /* link 13's running words (F68) and slot bytes (F70) */
+  return { acc, t: +(t - t0).toFixed(1), frame: rec ? rec.frames : null, at: rd32(p, 0), periods: rd32(p, 4),
            skip: u(17), load: u(18), blown_mask: u(19), blown_count: u(22), cost, max: mx,
            limit: u(39) * 16, entry: u(40) * 16, tail: u(41) * 16, headroom: head === 0xFFFF ? null : (head - 0x8000) * 16,
            kills: u(43), drops: u(44), tail_raw: u(45) * 16, raw: Array.from({ length: 30 }, (_, k) => u(16 + k)) };
@@ -225,6 +229,7 @@ async function precheck() {
     check(`Firmware answers: sample link ${proto}`, "ok");
 
     const a = await timing(); await sleep(1000); const b = await timing();
+    idleCost = b.cost.slice();
     const rate = (b.periods - a.periods) / ((b.t - a.t) / 1000);
     info.period_rate_hz = +rate.toFixed(2); info.idle = b;
     if (b.at === 0 || b.at === a.at) { check("The DSP's status packets", "bad", "None arrived: the DSP link is not running. Power-cycle the Digitone and try again."); return; }
@@ -238,11 +243,12 @@ async function precheck() {
     const busy = check("Finding which MIDI channel plays which track…", "dim");
     await timing(); const found = {};
     for (let ch = 1; ch <= 16; ch++) {
-      await timing(); noteOn(ch, 60, 100); await sleep(220); noteOff(ch, 60); await sleep(120);
+      const before = await timing(); noteOn(ch, 60, 100); await sleep(220); noteOff(ch, 60); await sleep(120);
       const r = await timing(); let best = -1, bv = 0;
-      r.max.forEach((v, s) => { if (v > bv) { bv = v; best = s; } });
-      if (bv > 0) found[ch] = { slot: best, cost: bv };
-      await sleep(250);
+      /* the slot that ROSE, not the largest: a ringing FASCIA voice outweighs SILT's strike and SPALL (the Auditor's F69) */
+      r.max.forEach((v, s) => { const rise = v - before.cost[s]; if (rise > bv) { bv = rise; best = s; } });
+      if (bv > 2000) found[ch] = { slot: best, rise: bv, slot_byte: r.acc ? r.acc.slot_byte[best] : null };
+      await settle(6000);
     }
     allOff(); busy.remove(); info.channels = found;
     const want = [1, 2, 3, 4].map(t => Object.keys(found).map(Number).find(ch => found[ch].slot === t - 1));
@@ -261,6 +267,19 @@ async function precheck() {
     $("connState").textContent = "ready"; $("connState").className = "ok";
   } catch (e) {
     check(String(e.message || e), "bad"); $("connState").textContent = "not ready"; $("connState").className = "bad";
+  }
+}
+
+/* wait until every slot's last cost is back near its idle figure (the Auditor's F71: a voice rings for seconds) */
+let idleCost = null;
+async function settle(limit = 8000) {
+  const t = performance.now();
+  for (;;) {
+    const q = await timing();
+    if (!idleCost) return { ms: 0, settled: false };
+    if (q.cost.every((v, s) => v <= idleCost[s] + 1500)) return { ms: Math.round(performance.now() - t), settled: true };
+    if (performance.now() - t > limit) return { ms: Math.round(performance.now() - t), settled: false };
+    await sleep(200);
   }
 }
 
@@ -304,7 +323,9 @@ async function runAll() {
   try {
     for (let i = 0; i < L.length && !stopping; i++) {
       const sc = L[i]; $("runState").textContent = `${i + 1} / ${L.length}: ${sc.desc}`; $("prog").style.width = (100 * i / L.length) + "%";
-      const polls = [], e0 = events.length, start = { t: +(performance.now() - t0).toFixed(1), frame: rec.frames };
+      const st = i ? await settle() : { ms: 0, settled: true };
+      if (i === 0) { const q = await timing(); idleCost = q.cost.slice(); }
+      const polls = [], e0 = events.length, start = { t: +(performance.now() - t0).toFixed(1), frame: rec.frames, settle: st };
       polls.push(await timing());
       let done = false; const p = sc.run().then(() => { done = true; });
       while (!done && !stopping) { await sleep(90); try { polls.push(await timing()); } catch (e) { polls.push({ error: String(e.message || e) }); } }
@@ -312,11 +333,14 @@ async function runAll() {
       const end = { t: +(performance.now() - t0).toFixed(1), frame: rec.frames };
       const ok = polls.filter(q => !q.error);
       const smax = Array.from({ length: 16 }, (_, s) => Math.max(0, ...ok.map(q => q.max[s])));
-      const worst = ok.map(q => q.headroom).filter(x => x != null);
+      const worst = ok.map(q => q.acc ? q.acc.headroom_min : q.headroom).filter(x => x != null);
       out_.push({ name: sc.name, desc: sc.desc, cc: sc.cc || null, start, end, events: events.slice(e0), polls,
         summary: { slot_max: smax, load_max: Math.max(0, ...ok.map(q => q.load)), headroom_min: worst.length ? Math.min(...worst) : null,
                    kills: ok.length ? ok[ok.length - 1].kills - ok[0].kills : null, drops: ok.length ? ok[ok.length - 1].drops - ok[0].drops : null,
-                   skips: ok.reduce((m, q) => m | q.skip, 0) } });
+                   skips: ok.reduce((m, q) => m | (q.acc ? q.acc.skip : q.skip), 0),
+                   entry_max: Math.max(0, ...ok.map(q => q.acc ? q.acc.entry_max : q.entry)),
+                   packets: ok.reduce((n, q) => n + (q.acc ? q.acc.packets : 0), 0),
+                   strike: ok.length > 1 ? ok[1].max : null, steady: ok.length > 2 ? ok[ok.length - 2].cost : null } });
       const s = out_[out_.length - 1].summary;
       log(`${sc.name.padEnd(14)} slots ${smax.slice(0, 4).map(v => String(v).padStart(7)).join("")}  load ${(s.load_max / 10).toFixed(1).padStart(5)}%  headroom ${s.headroom_min ?? "–"}  kills ${s.kills} drops ${s.drops}`);
     }
