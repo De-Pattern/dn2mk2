@@ -1,5 +1,19 @@
 [
  {
+  "version": "0.60",
+  "name": "FIRM",
+  "sha256": "e6f7d7d160d95468c1f5efe53d8876bf45d8699b3a6a464af37995eb6536de7b",
+  "zip": "dnfw-v0.60.zip",
+  "inputs": [
+   "dn2",
+   "dt2",
+   "md",
+   "mnm"
+  ],
+  "zip_sha256": "c872fae05cdbf01991ec2837bdfb2817b8f986ce8eb8576eaddcd3c0ca2145c6",
+  "file": "RIFT_v0.60_FIRM_OS1.11.syx"
+ },
+ {
   "version": "0.59",
   "name": "STEAL",
   "sha256": "62ee0f136b0a16707420ad4061b68393b59fe1149fa8411074a24a91de00504e",
