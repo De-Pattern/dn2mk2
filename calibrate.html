@@ -130,7 +130,7 @@ async function timing() {
   for (let s = 0; s < 16; s++) { cost.push(u(23 + s) * 4); mx.push(rd16(p, 68 + 2 * s) * 4); }
   const head = u(42);
   const acc = p.length >= 128 ? (() => { const a = k => rd16(p, 100 + 2 * k);
-    return { skip: a(0), limit_min: a(1) === 0xFFFF ? null : a(1) * 16, entry_max: a(2) * 16,
+    return { skip: a(0), limit_max: a(1) * 16, entry_max: a(2) * 16,
              headroom_min: a(3) === 0xFFFF ? null : (a(3) - 0x8000) * 16, tail_max: a(4) * 16, packets: a(5),
              slot_byte: Array.from(p.slice(112, 128)) }; })() : null;   /* link 13's running words (F68) and slot bytes (F70) */
   return { acc, t: +(t - t0).toFixed(1), frame: rec ? rec.frames : null, at: rd32(p, 0), periods: rd32(p, 4),
