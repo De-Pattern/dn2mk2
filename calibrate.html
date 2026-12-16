@@ -44,7 +44,7 @@ code { font: 12px ui-monospace, Consolas, monospace; }
 </head>
 <body>
 <main>
-<h1>RIFT CALIBRATION</h1>
+<h1>RIFT CALIBRATION <small id="pver" style="font-size:12px;opacity:.6"></small></h1>
 <p class="sub">Measures how long RIFT's machines take on your own Digitone II, and records what they sound like, so the emulators can be fitted to the real instrument. It plays notes on the Digitone over USB and listens through your audio interface. Two runs of about five minutes each is plenty.</p>
 
 <section>
@@ -92,7 +92,8 @@ code { font: 12px ui-monospace, Consolas, monospace; }
 
 <script>
 "use strict";
-const PAGE_VERSION = "cal-4 (2026-12-16)";
+const PAGE_VERSION = "cal-5 (2026-12-16)";
+{ const e = document.getElementById("pver"); if (e) e.textContent = PAGE_VERSION; }
 const $ = id => document.getElementById(id);
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 
