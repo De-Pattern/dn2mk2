@@ -92,7 +92,7 @@ code { font: 12px ui-monospace, Consolas, monospace; }
 
 <script>
 "use strict";
-const PAGE_VERSION = "cal-3 (2026-12-16)";
+const PAGE_VERSION = "cal-4 (2026-12-16)";
 const $ = id => document.getElementById(id);
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 
@@ -208,9 +208,14 @@ async function measureLevel() {
   meter = [0, 0]; noteOn(ch, 60, 127); await sleep(700); noteOff(ch, 60); await sleep(500);
   const peak = Math.max(...meter), d = db(peak), n = db(before.noise);
   info.level = { peak_dbfs: +d.toFixed(2), noise_dbfs: isFinite(n) ? +n.toFixed(2) : null };
-  const st = d > -1 ? "bad" : d < -30 ? "bad" : d > -3 || d < -18 ? "warn" : "ok";
-  check(`Level: FASCIA at full velocity peaks at ${d.toFixed(1)} dBFS; the noise floor is ${isFinite(n) ? n.toFixed(1) : "below -100"} dBFS`, st,
-    st === "ok" ? "Good: between -18 and -3 dBFS." : d > -3 ? "Too hot: turn the interface's input gain (or the Digitone's master volume) down, then check again." : "Too quiet: turn the interface's input gain up, then check again. Check the cable goes to the inputs picked above.");
+  /* cal-4 (owner 2026-12-16): the recording only has to show a note from silence, so what matters is how far the
+     note stands above the noise (20 dB is plenty), not the absolute level; the analysis reads levels relative to
+     this peak (info.level). Clipping still fails */
+  const snr = d - (isFinite(n) ? n : -120);
+  info.level.snr_db = +snr.toFixed(2);
+  const st = d > -1 ? "bad" : snr < 20 ? "bad" : d > -3 || d < -18 ? "warn" : "ok";
+  check(`Level: FASCIA at full velocity peaks at ${d.toFixed(1)} dBFS; the noise floor is ${isFinite(n) ? n.toFixed(1) : "below -100"} dBFS (${snr.toFixed(0)} dB above it)`, st,
+    st === "ok" ? "Good: between -18 and -3 dBFS." : d > -1 ? "Clipping: turn the interface's input gain down, then check again." : snr < 20 ? "The note barely shows above the noise: check the cable goes to the inputs picked above and turn the interface's input gain up." : d > -3 ? "Hot but usable." : "Quiet but usable: the note stands well above the noise, so you can run the measurement.");
   return st !== "bad";
 }
 async function precheck() {
