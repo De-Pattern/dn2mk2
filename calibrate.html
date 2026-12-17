@@ -92,7 +92,7 @@ code { font: 12px ui-monospace, Consolas, monospace; }
 
 <script>
 "use strict";
-const PAGE_VERSION = "cal-6 (2026-12-16)";
+const PAGE_VERSION = "cal-7 (2026-12-17)";
 { const e = document.getElementById("pver"); if (e) e.textContent = PAGE_VERSION; }
 const $ = id => document.getElementById(id);
 const sleep = ms => new Promise(r => setTimeout(r, ms));
@@ -312,14 +312,16 @@ function scenes() {
   L.push({ name: "all_rift", desc: "T1–T4 together, two notes each", run: async () => {
     const C = [[F, [48, 55]], [S, [50, 57]], [P, [52, 59]], [T, [53, 60]]];
     C.forEach(([ch, ns]) => ns.forEach(n => noteOn(ch, n, 100))); await sleep(3000); C.forEach(([ch, ns]) => ns.forEach(n => noteOff(ch, n))); await sleep(1500); } });
+  /* cal-7 (the Stability Auditor's F75): the FASCIA option scenes before the load scenes; from load_fm_4 on, the
+     loaded frame left FASCIA's notes out, so every scene after it measured no voice */
+  for (const [p, [c, n]] of Object.entries(FCC)) for (let i = 0; i < n; i++)
+    L.push({ name: `cc_${p}_${i}`, desc: `FASCIA ${p} option ${i + 1} of ${n}`, cc: { p, c, i, v: optCC(n, i) }, run: async () => {
+      cc(F, c, optCC(n, i)); await sleep(200); noteOn(F, 60, 100); await sleep(500); noteOff(F, 60); await sleep(900); } });
   for (const k of [4, 8, 12]) L.push({ name: `load_fm_${k}`, desc: `${k} stock tracks playing 4 notes each, FASCIA 3 notes over them`, run: async () => {
     const chs = FM.slice(0, k), ch4 = [48, 55, 60, 64];
     chs.forEach(ch => ch4.forEach(n => noteOn(ch, n, 90))); await sleep(500);
     [60, 64, 67].forEach(n => noteOn(F, n, 100)); await sleep(2500);
     [60, 64, 67].forEach(n => noteOff(F, n)); chs.forEach(ch => ch4.forEach(n => noteOff(ch, n))); await sleep(1500); } });
-  for (const [p, [c, n]] of Object.entries(FCC)) for (let i = 0; i < n; i++)
-    L.push({ name: `cc_${p}_${i}`, desc: `FASCIA ${p} option ${i + 1} of ${n}`, cc: { p, c, i, v: optCC(n, i) }, run: async () => {
-      cc(F, c, optCC(n, i)); await sleep(200); noteOn(F, 60, 100); await sleep(500); noteOff(F, 60); await sleep(900); } });
   return L;
 }
 
