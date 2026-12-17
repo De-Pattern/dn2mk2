@@ -1,5 +1,19 @@
 [
  {
+  "version": "1.09",
+  "name": "LINK",
+  "sha256": "3ffb81bc7f39c84bf4c70573172a2eb897e11903f63cd0a49f8491efefae3e63",
+  "zip": "dnfw-v1.09.zip",
+  "inputs": [
+   "dn2",
+   "dt2",
+   "md",
+   "mnm"
+  ],
+  "zip_sha256": "c11ba1e7f037082c381d2c926a3416fa027fdf13a6bff15760fe13ae2e2a3916",
+  "file": "DN2mod_v1.09_LINK_OS1.11.syx"
+ },
+ {
   "version": "1.06",
   "name": "OWNCOST",
   "sha256": "4f2b98ce1470dad3f3447b59b5d954bb01ae1ac0c9ff075c256e1bdf024b4db7",
