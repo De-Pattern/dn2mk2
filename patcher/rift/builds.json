@@ -1,5 +1,19 @@
 [
  {
+  "version": "0.61",
+  "name": "SEED",
+  "sha256": "5acd66b896dcac86a7c9f3c847243352a93b2ff6a52b5eada7f16dd31fe5c60b",
+  "zip": "dnfw-v0.61.zip",
+  "inputs": [
+   "dn2",
+   "dt2",
+   "md",
+   "mnm"
+  ],
+  "zip_sha256": "d98c69dfceb3d13ff0c5228e180fbd816d4614228cbeaac283ae28de70b21d6b",
+  "file": "RIFT_v0.61_SEED_OS1.11.syx"
+ },
+ {
   "version": "0.60-t2",
   "name": "CAL",
   "sha256": "c1306da2361aa8724b51efbd9ce1d594c82340587710a9b06190293cd4216cf7",
