@@ -62,7 +62,7 @@ code { font: 12px ui-monospace, Consolas, monospace; }
 <h2>2 · Connect</h2>
 <div class="row"><label for="outSel">MIDI out</label><select id="outSel"></select></div>
 <div class="row"><label for="inSel">MIDI in</label><select id="inSel"></select></div>
-<div class="row"><label for="audSel">Audio input</label><select id="audSel"><option value="">(allow the microphone first)</option></select></div>
+<div class="row"><label for="audSel">Audio input</label><select id="audSel"><option value="">(press Find inputs and allow the microphone)</option></select> <button id="findBtn">Find inputs</button></div>
 <div class="row"><label for="chSel">Input channels</label><select id="chSel"><option value="0">1 + 2</option><option value="2">3 + 4</option><option value="4">5 + 6</option><option value="6">7 + 8</option></select></div>
 <div class="row"><button id="connectBtn" class="primary">Connect and run the pre-checks</button><span id="connState" class="dim"></span></div>
 <p class="note">Some browsers show a multi-channel interface as two channels only; then pick the interface's inputs 1 + 2 in your interface's own routing, or patch the Digitone into inputs 1 and 2.</p>
@@ -92,7 +92,7 @@ code { font: 12px ui-monospace, Consolas, monospace; }
 
 <script>
 "use strict";
-const PAGE_VERSION = "cal-7 (2026-12-17)";
+const PAGE_VERSION = "cal-8 (2026-12-17)";
 { const e = document.getElementById("pver"); if (e) e.textContent = PAGE_VERSION; }
 const $ = id => document.getElementById(id);
 const sleep = ms => new Promise(r => setTimeout(r, ms));
@@ -155,12 +155,34 @@ const WORKLET = `class Cap extends AudioWorkletProcessor {
   process(ins) { const i = ins[0]; if (!i || !i.length) return true;
     const L = i[this.a] || i[0], R = i[this.a + 1] || L; this.port.postMessage([L.slice(), R.slice()]); return true; } }
 registerProcessor("cap", Cap);`;
+/* cal-8 (Discord Q-R-30: the input list stayed empty in two Chromium browsers): the permission is asked first, then the
+   inputs are listed, and the list refills whenever a device comes or goes; a chosen input that has gone falls back to
+   the default one */
+async function fillAudio(want) {
+  const sel = $("audSel"), prev = want || sel.value;
+  const devs = (await navigator.mediaDevices.enumerateDevices()).filter(d => d.kind === "audioinput");
+  sel.innerHTML = "";
+  devs.forEach(d => { const o = document.createElement("option"); o.value = d.deviceId; o.textContent = d.label || "(input " + (sel.length + 1) + ")"; sel.append(o); });
+  if (!devs.length) { const o = document.createElement("option"); o.value = ""; o.textContent = "(no audio input found: allow the microphone, then press Find inputs)"; sel.append(o); }
+  if (prev && devs.some(d => d.deviceId === prev)) sel.value = prev;
+  return devs.length;
+}
+async function askAudio() {
+  try {
+    const st = await navigator.mediaDevices.getUserMedia({ audio: true });
+    st.getTracks().forEach(t => t.stop());
+  } catch (e) { $("connState").textContent = "audio permission: " + (e.message || e); }
+  return fillAudio();
+}
+if (navigator.mediaDevices) navigator.mediaDevices.addEventListener("devicechange", () => { fillAudio().catch(() => {}); });
 async function openAudio() {
   if (node) { node.disconnect(); node = null; }
   if (stream) stream.getTracks().forEach(t => t.stop());
   const id = $("audSel").value, a = +$("chSel").value;
-  stream = await navigator.mediaDevices.getUserMedia({ audio: { deviceId: id ? { exact: id } : undefined,
+  const want = d => ({ audio: { deviceId: d ? { exact: d } : undefined,
     echoCancellation: false, noiseSuppression: false, autoGainControl: false, channelCount: { ideal: Math.max(2, a + 2) } } });
+  try { stream = await navigator.mediaDevices.getUserMedia(want(id)); }
+  catch (e) { if (!id) throw e; stream = await navigator.mediaDevices.getUserMedia(want(""));   /* (cal-8: the chosen input is gone) */ }
   if (!actx) { actx = new AudioContext({ latencyHint: "interactive" }); await actx.audioWorklet.addModule(URL.createObjectURL(new Blob([WORKLET], { type: "text/javascript" }))); }
   await actx.resume();
   const src = actx.createMediaStreamSource(stream);
@@ -173,9 +195,7 @@ async function openAudio() {
     if (rec && rec.on) { rec.L.push(L); rec.R.push(R); rec.frames += L.length; rec.peak = Math.max(rec.peak, pl, pr); }
   };
   src.connect(node);
-  const devs = await navigator.mediaDevices.enumerateDevices(), sel = $("audSel"), prev = id;
-  sel.innerHTML = ""; devs.filter(d => d.kind === "audioinput").forEach(d => { const o = document.createElement("option"); o.value = d.deviceId; o.textContent = d.label || d.deviceId; sel.append(o); });
-  sel.value = prev || stream.getAudioTracks()[0].getSettings().deviceId || sel.value;
+  await fillAudio(id || stream.getAudioTracks()[0].getSettings().deviceId);
   return { rate: actx.sampleRate, chans, label: stream.getAudioTracks()[0].label, used: Math.min(a, Math.max(0, chans - 2)) };
 }
 const db = x => x > 0 ? 20 * Math.log10(x) : -Infinity;
@@ -379,6 +399,8 @@ function wav() {
 }
 
 $("connectBtn").onclick = precheck;
+$("findBtn").onclick = () => askAudio().catch(e => { $("connState").textContent = String(e.message || e); });
+if (navigator.mediaDevices) fillAudio().catch(() => {});      /* (labels show once the permission was given before) */
 $("levelBtn").onclick = async () => { $("levelBtn").disabled = true; const ok = await measureLevel(); $("runBtn").disabled = !ok; $("levelBtn").disabled = false; };
 $("runBtn").onclick = runAll;
 $("stopBtn").onclick = () => { stopping = true; };
