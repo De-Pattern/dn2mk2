@@ -92,7 +92,7 @@ code { font: 12px ui-monospace, Consolas, monospace; }
 
 <script>
 "use strict";
-const PAGE_VERSION = "cal-8 (2026-12-17)";
+const PAGE_VERSION = "cal-9 (2026-12-18)";
 { const e = document.getElementById("pver"); if (e) e.textContent = PAGE_VERSION; }
 const $ = id => document.getElementById(id);
 const sleep = ms => new Promise(r => setTimeout(r, ms));
@@ -167,11 +167,24 @@ async function fillAudio(want) {
   if (prev && devs.some(d => d.deviceId === prev)) sel.value = prev;
   return devs.length;
 }
+/* cal-9: say what to do about the browser's audio errors (a tester, 2026-12-17: "Permission denied by system" on
+   every input: the operating system, not the page or the site permission, keeps the browser off the microphone) */
+function audioWhy(e) {
+  const m = String((e && e.message) || e), n = (e && e.name) || "";
+  const mac = /Mac/i.test(navigator.platform || navigator.userAgent);
+  if (/by system/i.test(m)) return "Your computer blocks this browser from all audio inputs (\"" + m + "\"). " + (mac
+    ? "Open System Settings > Privacy & Security > Microphone, switch your browser on, then quit and reopen the browser."
+    : "Open Windows Settings > Privacy & security > Microphone: turn on Microphone access and \"Let desktop apps access your microphone\", then close every browser window and reopen it.");
+  if (n === "NotAllowedError") return "The browser refused the audio input (\"" + m + "\"). Click the icon left of the address, allow the microphone for this site, and reload.";
+  if (n === "NotReadableError") return "The input is busy or failed (\"" + m + "\"). Close other programs using the interface (a DAW, Overbridge's audio), then press Find inputs.";
+  if (n === "NotFoundError" || n === "OverconstrainedError") return "That input is not there any more (\"" + m + "\"). Press Find inputs and pick it again.";
+  return m;
+}
 async function askAudio() {
   try {
     const st = await navigator.mediaDevices.getUserMedia({ audio: true });
     st.getTracks().forEach(t => t.stop());
-  } catch (e) { $("connState").textContent = "audio permission: " + (e.message || e); }
+  } catch (e) { $("connState").textContent = audioWhy(e); }
   return fillAudio();
 }
 if (navigator.mediaDevices) navigator.mediaDevices.addEventListener("devicechange", () => { fillAudio().catch(() => {}); });
@@ -297,7 +310,7 @@ async function precheck() {
     $("levelBtn").disabled = false; $("runBtn").disabled = !lvl;
     $("connState").textContent = "ready"; $("connState").className = "ok";
   } catch (e) {
-    check(String(e.message || e), "bad"); $("connState").textContent = "not ready"; $("connState").className = "bad";
+    check(audioWhy(e), "bad"); $("connState").textContent = "not ready"; $("connState").className = "bad";
   }
 }
 
@@ -399,12 +412,12 @@ function wav() {
 }
 
 $("connectBtn").onclick = precheck;
-$("findBtn").onclick = () => askAudio().catch(e => { $("connState").textContent = String(e.message || e); });
+$("findBtn").onclick = () => askAudio().catch(e => { $("connState").textContent = audioWhy(e); });
 if (navigator.mediaDevices) fillAudio().catch(() => {});      /* (labels show once the permission was given before) */
 $("levelBtn").onclick = async () => { $("levelBtn").disabled = true; const ok = await measureLevel(); $("runBtn").disabled = !ok; $("levelBtn").disabled = false; };
 $("runBtn").onclick = runAll;
 $("stopBtn").onclick = () => { stopping = true; };
-$("audSel").onchange = $("chSel").onchange = async () => { if (actx) { try { info.audio = await openAudio(); } catch (e) { check(String(e.message || e), "bad"); } } };
+$("audSel").onchange = $("chSel").onchange = async () => { if (actx) { try { info.audio = await openAudio(); } catch (e) { check(audioWhy(e), "bad"); } } };
 $("jsonBtn").onclick = () => download(new Blob([JSON.stringify(result)], { type: "application/json" }), `rift-cal-${stamp()}.json`);
 $("wavBtn").onclick = () => download(wav(), `rift-cal-${stamp()}.wav`);
 if (navigator.requestMIDIAccess) navigator.requestMIDIAccess({ sysex: true }).then(m => { midi = m; m.onstatechange = fillPorts; fillPorts(); }).catch(() => {});
