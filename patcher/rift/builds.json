@@ -1,5 +1,20 @@
 [
  {
+  "version": "0.62-t1",
+  "name": "LEAN",
+  "sha256": "26de1ede14287971ee4b6a01a7315d51767dc822ed7c95cfb2a4a7bc43d706f1",
+  "zip": "dnfw-v0.62-t1.zip",
+  "inputs": [
+   "dn2",
+   "dt2",
+   "md",
+   "mnm"
+  ],
+  "zip_sha256": "5d749e6a672fb40dc97d19f428e1da61ef348726950c42649655bf566f3cdb89",
+  "file": "RIFT_v0.62-t1_LEAN_OS1.11.syx",
+  "test": true
+ },
+ {
   "version": "0.61",
   "name": "SEED",
   "sha256": "5acd66b896dcac86a7c9f3c847243352a93b2ff6a52b5eada7f16dd31fe5c60b",
