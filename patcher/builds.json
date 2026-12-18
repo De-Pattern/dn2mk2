@@ -1,5 +1,19 @@
 [
  {
+  "version": "1.10",
+  "name": "OWED",
+  "sha256": "2d72edeb5ee67e8b786d44325abfb82a4034ad618b7d743835d0e5e915ec2fb6",
+  "zip": "dnfw-v1.10.zip",
+  "inputs": [
+   "dn2",
+   "dt2",
+   "md",
+   "mnm"
+  ],
+  "zip_sha256": "d34c730bb32be8f65b278156f6919cb95bdaf2f5806dc87c6e4b6c6e46764f1c",
+  "file": "DN2mod_v1.10_OWED_OS1.11.syx"
+ },
+ {
   "version": "1.09",
   "name": "LINK",
   "sha256": "3ffb81bc7f39c84bf4c70573172a2eb897e11903f63cd0a49f8491efefae3e63",
