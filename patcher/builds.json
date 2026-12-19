@@ -1,5 +1,19 @@
 [
  {
+  "version": "1.11",
+  "name": "SWITCH",
+  "sha256": "30658bfa9a6c821d228d6add59de3737ea40644761534e21fa9e67a51d9caf9c",
+  "zip": "dnfw-v1.11.zip",
+  "inputs": [
+   "dn2",
+   "dt2",
+   "md",
+   "mnm"
+  ],
+  "zip_sha256": "93e73bc4133acb60a02580c693bb42ad381f5593db8022db22ab4443f8661454",
+  "file": "DN2mod_v1.11_SWITCH_OS1.11.syx"
+ },
+ {
   "version": "1.10",
   "name": "OWED",
   "sha256": "2d72edeb5ee67e8b786d44325abfb82a4034ad618b7d743835d0e5e915ec2fb6",
