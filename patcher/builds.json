@@ -1,5 +1,19 @@
 [
  {
+  "version": "1.13",
+  "name": "LIGHTER",
+  "sha256": "24c3a354344c3f0a0e6c7228c365ce7136c8749f0abeb0dead94b0fda369423a",
+  "zip": "dnfw-v1.13.zip",
+  "inputs": [
+   "dn2",
+   "dt2",
+   "md",
+   "mnm"
+  ],
+  "zip_sha256": "f2f3334348321242c4de11427cf469d53e927c0d21a8a3d33e099b7dc95ed366",
+  "file": "DN2mod_v1.13_LIGHTER_OS1.11.syx"
+ },
+ {
   "version": "1.12",
   "name": "PARK",
   "sha256": "ebc976c3ada1cc38f7b6b23a2c0bd2591a4871ceb34b87793fbb89e843fd3ea4",
