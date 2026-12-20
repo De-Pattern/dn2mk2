@@ -1,5 +1,19 @@
 [
  {
+  "version": "1.12",
+  "name": "PARK",
+  "sha256": "ebc976c3ada1cc38f7b6b23a2c0bd2591a4871ceb34b87793fbb89e843fd3ea4",
+  "zip": "dnfw-v1.12.zip",
+  "inputs": [
+   "dn2",
+   "dt2",
+   "md",
+   "mnm"
+  ],
+  "zip_sha256": "6ecfa67540b0f25cd735ed0f7cc1ceb08364b3f667099c9128a83a3308d3964e",
+  "file": "DN2mod_v1.12_PARK_OS1.11.syx"
+ },
+ {
   "version": "1.11",
   "name": "SWITCH",
   "sha256": "30658bfa9a6c821d228d6add59de3737ea40644761534e21fa9e67a51d9caf9c",
