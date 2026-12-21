@@ -1,5 +1,19 @@
 [
  {
+  "version": "1.14",
+  "name": "PERFORM",
+  "sha256": "c7b697ec630435b41da2d647d9ee8f4b4297d00b7ebea825ccbfe6f5b4d5906b",
+  "zip": "dnfw-v1.14.zip",
+  "inputs": [
+   "dn2",
+   "dt2",
+   "md",
+   "mnm"
+  ],
+  "zip_sha256": "14787fb8339363799f2e641578167f7b56b7ffed533f202b6613289c1a85e008",
+  "file": "DN2mod_v1.14_PERFORM_OS1.11.syx"
+ },
+ {
   "version": "1.13",
   "name": "LIGHTER",
   "sha256": "24c3a354344c3f0a0e6c7228c365ce7136c8749f0abeb0dead94b0fda369423a",
