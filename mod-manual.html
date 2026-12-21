@@ -430,6 +430,7 @@ ol{padding-left:22px}
 <p>With the arpeggiator off, the MIDI track works as on the stock firmware. Synth tracks are unchanged.</p>
 <p>This function is based on dn2_firmware_explore by Angel Linares and was tested on his unit. HOLD together with the arpeggiator on a MIDI track has not been tested.</p>
 <h2 id="perform">11. PERFORM</h2>
+<div class="box warn"><b>v1.14: avoid MIDI CC targets.</b> In v1.14, a target set to VAL1 to VAL16 on a MIDI track you are on can crash MODULATION SETUP (EXCEPTION). Power-cycle to clear it; nothing saved is harmed. Fixed in v1.15.</div>
 <div class="box"><b>Back on from v1.14.</b> PERFORM was switched off in v1.02 to v1.13 after two EXCEPTION reports in MODULATION SETUP. In v1.14 SETUP checks every name and machine-parameter lookup before it uses it. A name it cannot check is shown as <b>--</b>. Projects saved with macros while PERFORM was off keep them.</div>
 <p>PERFORM gives you eight performance macros, A–H, based on PERFORMANCE mode on the Analog Four MKII (v0.69). Each macro controls up to five parameters on any tracks, each with its own depth.</p>
 <p>A macro adds an offset to its parameters. The setting in the sound, its LFOs and its parameter locks stay unchanged, and the macro adds to them. Macros are saved with the project.</p>
