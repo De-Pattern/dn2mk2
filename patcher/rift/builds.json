@@ -1,5 +1,20 @@
 [
  {
+  "version": "0.62-t6",
+  "name": "LEAN6",
+  "sha256": "71760f287f9703a37a55adbc53d668f060cac81002c300dc6485fd83cf9b0bf9",
+  "zip": "dnfw-v0.62-t6.zip",
+  "inputs": [
+   "dn2",
+   "dt2",
+   "md",
+   "mnm"
+  ],
+  "zip_sha256": "f539050bc839363a6a4a1d44e15b992f1dd19e39b56cb1fb0ab13ff512c63f7d",
+  "file": "RIFT_v0.62-t6_LEAN6_OS1.11.syx",
+  "test": true
+ },
+ {
   "version": "0.62-t4",
   "name": "LEAN4",
   "sha256": "428dd294986b0de796f022e014cf2476854458062332706beacb0b1e5cf34d48",
