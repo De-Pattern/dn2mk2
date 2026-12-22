@@ -1,5 +1,19 @@
 [
  {
+  "version": "1.15",
+  "name": "MACROS",
+  "sha256": "d64899a3b1fb2d35694863d57dff43f083c1d5b39088c6dc54da99cdd9f8b121",
+  "zip": "dnfw-v1.15.zip",
+  "inputs": [
+   "dn2",
+   "dt2",
+   "md",
+   "mnm"
+  ],
+  "zip_sha256": "8fb94f61f204c1aa275b44ddc2cb1e72ecd1c641f58dd2a62909b05d8dd3f91c",
+  "file": "DN2mod_v1.15_MACROS_OS1.11.syx"
+ },
+ {
   "version": "1.14",
   "name": "PERFORM",
   "sha256": "c7b697ec630435b41da2d647d9ee8f4b4297d00b7ebea825ccbfe6f5b4d5906b",
