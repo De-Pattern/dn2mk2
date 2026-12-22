@@ -1,5 +1,20 @@
 [
  {
+  "version": "0.62-t9",
+  "name": "TRUEDASH",
+  "sha256": "2ff3e2cbd38057e408be62bbb71a826fc4ee8f8a14c04ecf67235de6a304c020",
+  "zip": "dnfw-v0.62-t9.zip",
+  "inputs": [
+   "dn2",
+   "dt2",
+   "md",
+   "mnm"
+  ],
+  "zip_sha256": "c9d1b16b4062a4d8d547e2ad0bae72aa33bde784334fc9b84f2ffce3911a6bd2",
+  "file": "RIFT_v0.62-t9_TRUEDASH_OS1.11.syx",
+  "test": true
+ },
+ {
   "version": "0.62-t6",
   "name": "LEAN6",
   "sha256": "71760f287f9703a37a55adbc53d668f060cac81002c300dc6485fd83cf9b0bf9",
