@@ -39,7 +39,7 @@
     if (on || joining) return; joining = true; $("#connect").disabled = true; state("wait", "connecting");
     try {
       if (DEMO) io = sim; else { io = new Ports($("#port").value); if (!await io.open()) throw new Error("the Digitone's MIDI port is not there"); }
-      link = new Link(io, { quiet: q => { state(q ? "wait" : "on", q ? "waiting for the Digitone" : name()); $("#hush").hidden = !q; if (q) { $("#hush").textContent = "The Digitone went quiet. Unplug its USB cable and plug it back in: the transfer goes on from the same place by itself."; log("the Digitone went quiet"); } else log("the Digitone answers again"); paint(); } });
+      link = new Link(io, { quiet: q => { state(q ? "wait" : "on", q ? "waiting for the Digitone" : name()); $("#hush").hidden = !q; if (q) { $("#hush").textContent = "The Digitone went quiet. Unplug its USB cable and plug it back in: the transfer goes on from the same place by itself. If it does not, switch USB CONFIG on the Digitone to another setting and back."; log("the Digitone went quiet"); } else log("the Digitone answers again"); paint(); } });
       drive = new Drive(link);
       try { await drive.hello(); } catch (e) { throw e instanceof Lost ? new Error("no answer: is RIFT or the DN2 mod on it, and USB CONFIG on USB MIDI or Overbridge?") : e; }
       if (drive.proto < 8) throw new Error(`this firmware's sample link is version ${drive.proto}; Transmit needs 8 or later`);
@@ -163,23 +163,38 @@
   async function play(i) { if (voice) { voice.src.stop(); const same = voice.id === i.id; voice = null; if (same) return; } const w = await load(i.path); ctx ||= new AudioContext(); const b = ctx.createBuffer(1, w.frames.length, w.rate); b.copyToChannel(w.frames, 0); const src = ctx.createBufferSource(); src.buffer = b; src.connect(ctx.destination); src.start(); const v = voice = { src, id: i.id }; src.onended = () => { if (voice === v) voice = null; }; }
 
   /* ---- transfers ---- */
-  const jobs = []; let working = false, t0 = 0;
+  const jobs = [], jsel = new Set(); let working = false, jcur = null;
   const step = (j, a) => { j.at = a; if (!j.t0) { j.t0 = performance.now(); j.a0 = a; } const now = performance.now(); if (now - (j.seen || 0) > 120) { j.seen = now; show1(j); } };
   function text(j) { if (j.st !== "run") return j.say || { wait: "waiting", ok: "done", bad: "failed" }[j.st]; if (link && link.quiet) return "on hold"; const s = (performance.now() - (j.t0 || 0)) / 1000, v = (j.at - (j.a0 || 0)) / s; return `${Math.floor(100 * j.at / Math.max(1, j.total))} %` + (j.t0 && s > 2 && v > 0 ? ` · ${left((j.total - j.at) / v)}` : ""); }
   const left = s => s >= 90 ? `${Math.round(s / 60)} min left` : `${Math.ceil(s)} s left`;
-  function show1(j) { if (!j.row) return; j.row.className = "job " + j.st; j.row.querySelector(".st").textContent = text(j); j.row.querySelector(".pb i").style.width = `${j.st === "ok" ? 100 : 100 * j.at / Math.max(1, j.total)}%`; j.row.querySelector("button").hidden = j.st !== "wait" && j.st !== "run"; pc.bar(jobs.length ? jobs.reduce((a, x) => a + (x.st === "ok" ? 1 : x.at / Math.max(1, x.total)), 0) / jobs.length : -1); }
+  function show1(j) { if (!j.row) return; j.row.className = "job " + j.st + (jsel.has(j) ? " sel" : ""); j.row.querySelector(".st").textContent = text(j); j.row.querySelector(".pb i").style.width = `${j.st === "ok" ? 100 : 100 * j.at / Math.max(1, j.total)}%`; j.row.querySelector("button").hidden = j.st !== "wait" && j.st !== "run"; pc.bar(jobs.length ? jobs.reduce((a, x) => a + (x.st === "ok" ? 1 : x.at / Math.max(1, x.total)), 0) / jobs.length : -1); }
   function paint() {
-    $("#jlist").replaceChildren(...(jobs.length ? jobs.map(j => { const r = j.row = el("div", "job"); const b = el("button", "", "✕"); b.title = "Stop this one"; b.onclick = () => stop(j); const pb = el("div", "pb"); pb.append(el("i")); r.append(el("span", "", { up: "→", down: "←", both: "⇄" }[j.way]), el("span", "", j.name), el("span", "to", j.to), pb, el("span", "st"), b); show1(j); r.title = `${j.name}\n${j.say || ""}`; return r; }) : [el("div", "void", "Drag samples or folders from one side to the other.")]));
-    const n = s => jobs.filter(j => j.st === s).length; $("#jsum").textContent = jobs.length ? [`${n("ok")} of ${jobs.length} done`, n("bad") ? `${n("bad")} not done` : ""].filter(Boolean).join(" · ") : ""; $("#jstop").disabled = !n("wait") && !n("run"); $("#jclear").disabled = !n("ok") && !n("bad"); buttons();
+    for (const j of [...jsel]) if (!jobs.includes(j)) jsel.delete(j); if (!jobs.includes(jcur)) jcur = null;
+    $("#jlist").replaceChildren(...(jobs.length ? jobs.map(j => { const r = j.row = el("div", "job"); const b = el("button", "", "Cancel"); b.title = "Cancel this one"; b.onmousedown = e => e.stopPropagation(); b.onclick = () => cancel([j]); r.role = "option"; r.onmousedown = e => { if (e.button !== 2 || !jsel.has(j)) pickJob(j, e.button === 2 ? {} : e); }; const pb = el("div", "pb"); pb.append(el("i")); r.append(el("span", "", { up: "→", down: "←", both: "⇄" }[j.way]), el("span", "", j.name), el("span", "to", j.to), pb, el("span", "st"), b); show1(j); r.title = `${j.name}\n${j.say || ""}`; return r; }) : [el("div", "void", "Drag samples or folders from one side to the other.")]));
+    const n = s => jobs.filter(j => j.st === s).length; $("#jsum").textContent = jobs.length ? [`${n("ok")} of ${jobs.length} done`, n("bad") ? `${n("bad")} not done` : ""].filter(Boolean).join(" · ") : ""; $("#jstop").disabled = !n("wait") && !n("run"); $("#jclear").disabled = !n("ok") && !n("bad"); markJobs(); buttons();
   }
-  function stop(j) { if (j.st === "wait") { j.st = "bad"; j.say = "stopped"; } else if (j.st === "run") j.cancel.now = true; paint(); }
+  const live = j => j.st === "wait" || j.st === "run";
+  /* the waiting ones first, so that none of them starts when the running one ends */
+  function cancel(js) { js = js.filter(live); for (const j of js) if (j.st === "wait") { j.st = "bad"; j.say = "cancelled"; } for (const j of js) if (j.st === "run") j.cancel.now = true; paint(); }
+  function markJobs() { for (const j of jobs) if (j.row) { j.row.classList.toggle("sel", jsel.has(j)); j.row.ariaSelected = String(jsel.has(j)); } const n = [...jsel].filter(live).length, b = $("#jcancel"); b.disabled = !n; b.textContent = n > 1 ? `Cancel ${n} selected` : "Cancel selected"; }
+  function pickJob(j, e) {
+    const many = e.ctrlKey || e.metaKey;
+    if (e.shiftKey && jcur) { const [a, b] = [jobs.indexOf(jcur), jobs.indexOf(j)].sort((x, y) => x - y); if (!many) jsel.clear(); for (let i = a; i <= b; i++) jsel.add(jobs[i]); }
+    else { if (many) jsel.has(j) ? jsel.delete(j) : jsel.add(j); else { jsel.clear(); jsel.add(j); } jcur = j; }
+    markJobs();
+  }
+  function jobMenu(e) {
+    e.preventDefault(); if (!jobs.length) return; const m = $("#menu"), n = [...jsel].filter(live).length, add = (t, f, off) => { const b = el("button", "", t); b.disabled = off; b.role = "menuitem"; b.onclick = () => { m.hidden = true; f(); }; return b; };
+    m.replaceChildren(add(n > 1 ? `Cancel ${n} transfers` : "Cancel", () => cancel([...jsel]), !n), add("Select all", () => { jobs.forEach(j => jsel.add(j)); markJobs(); }, false), add("Cancel all", () => cancel(jobs), !jobs.some(live)), add("Clear finished", () => $("#jclear").click(), jobs.every(live)));
+    m.hidden = false; m.style.left = Math.min(e.clientX, innerWidth - m.offsetWidth - 8) + "px"; m.style.top = Math.min(e.clientY, innerHeight - m.offsetHeight - 8) + "px"; m.querySelector("button:not(:disabled)")?.focus();
+  }
   function queue(js) { js.forEach(j => jobs.push(Object.assign(j, { st: "wait", at: 0, cancel: { now: false } }))); paint(); run(); }
   async function run() {
     if (working) return; working = true; await pc.working(true);
     for (let j; (j = jobs.find(x => x.st === "wait"));) {
-      j.st = "run"; paint(); j.row.scrollIntoView({ block: "nearest" });
+      j.st = "run"; paint(); if (!jsel.size && !$("#jlist").matches(":hover")) j.row.scrollIntoView({ block: "nearest" });
       try { while (changing) await sleep(100); if (!on) throw new Error("the Digitone is not connected"); await j.run(j); j.st = "ok"; j.at = j.total; log(`${j.name} → ${j.to}: done`); }
-      catch (e) { j.st = "bad"; j.say = e instanceof Cancelled ? "stopped" : String(e.message || e); log(`${j.name}: ${j.say}`); }
+      catch (e) { j.st = "bad"; j.say = e instanceof Cancelled ? "cancelled" : String(e.message || e); log(`${j.name}: ${j.say}`); }
       paint();
     }
     working = false; await pc.working(false); buttons(); if (!DEMO && on) seen();
@@ -203,9 +218,12 @@
       await drive.push({ data, frames: w.frames.length, rate: w.rate, fmt: C.FMT_I16, name: nice(f), folder: to }, { cancel: j.cancel, progress: a => step(j, a) }); if (old && drive.rows.has(old.k)) await drive.removeSample(old.k); await R.show(); } })));
   }
   $("#toDn").onclick = guard(() => sendTo(L.picked.map(i => i.path), R.at)); $("#toPc").onclick = guard(() => exportTo(R.picked, L.dir));
-  $("#jstop").onclick = () => jobs.slice().reverse().forEach(stop); $("#jclear").onclick = () => { for (let i = jobs.length; i--;) if (jobs[i].st === "ok" || jobs[i].st === "bad") jobs.splice(i, 1); paint(); };
+  $("#jstop").onclick = () => cancel(jobs); $("#jcancel").onclick = () => cancel([...jsel]); $("#jlist").oncontextmenu = jobMenu;
+  $("#jlist").addEventListener("mousedown", e => { if (e.target === $("#jlist") && e.button === 0) { jsel.clear(); markJobs(); } });
+  $("#jlist").addEventListener("keydown", e => { if (e.target.tagName === "BUTTON") return; if (e.key === "Delete") { e.preventDefault(); cancel([...jsel]); } else if (e.key === "Escape") { jsel.clear(); markJobs(); } else if (e.ctrlKey && e.key === "a") { e.preventDefault(); jobs.forEach(j => jsel.add(j)); markJobs(); } });
+  $("#jclear").onclick = () => { for (let i = jobs.length; i--;) if (jobs[i].st === "ok" || jobs[i].st === "bad") jobs.splice(i, 1); paint(); };
   $("#jlog").onclick = () => { $("#logbox").hidden = !$("#logbox").hidden; }; $("#copylog").onclick = () => { const r = document.createRange(); r.selectNodeContents($("#log")); const s = getSelection(); s.removeAllRanges(); s.addRange(r); document.execCommand("copy"); s.removeAllRanges(); $("#copylog").textContent = "Copied"; setTimeout(() => { $("#copylog").textContent = "Copy log"; }, 1200); };
-  $("#connect").onclick = join; pc.onClosing(async () => { if (await ask({ title: "Transfers are still running", text: "Exports go on from where they were next time. A sample being sent starts over.", buttons: [["Keep going", null], ["Stop and close", "ok"]] })) { jobs.slice().reverse().forEach(stop); for (let i = 0; i < 30 && working; i++) await sleep(100); await pc.quit(); } });
+  $("#connect").onclick = join; pc.onClosing(async () => { if (await ask({ title: "Transfers are still running", text: "Exports go on from where they were next time. A sample being sent starts over.", buttons: [["Keep going", null], ["Stop and close", "ok"]] })) { cancel(jobs); for (let i = 0; i < 30 && working; i++) await sleep(100); await pc.quit(); } });
 
   /* ---- start ---- */
   const info = await pc.about(); log(`Transmit ${info.version}`); state("", "not connected"); const roots = await pc.roots(), pl = L.el.querySelector(".places");

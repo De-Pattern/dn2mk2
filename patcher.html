@@ -78,6 +78,13 @@ a:hover { color: var(--mint); text-decoration-color: var(--mint); }
 .device::after { top: 0; right: 0; border-width: 1.5px 1.5px 0 0; }
 .device span::before { bottom: 0; left: 0; border-width: 0 0 1.5px 1.5px; }
 .device span::after { bottom: 0; right: 0; border-width: 0 1.5px 1.5px 0; }
+/* Transmit, the desktop sample app: its own icon, large (owner, 2026-12-23) */
+.side3 { min-width: 0; }
+.getapp { display: block; width: 188px; margin: 0 auto 18px; text-decoration: none; color: var(--text); }
+.getapp img { display: block; width: 122px; height: 122px; margin: 0 auto; border-radius: 22px; border: 1.5px solid rgba(236,235,231,.34); box-shadow: 0 9px 22px rgba(0,0,0,.6); transition: transform .18s, border-color .18s; }
+.getapp:hover { color: var(--text); } .getapp:hover img { transform: translateY(-3px); border-color: var(--edge); } .getapp:focus-visible { outline: 2px solid var(--text); outline-offset: 6px; border-radius: 22px; }
+.getapp span { display: block; text-align: center; margin-top: 9px; } .getapp b { display: block; font: 700 14px/1.2 var(--sans); } .getapp small { display: block; font: 400 12px/1.4 var(--sans); color: var(--dim); margin-top: 3px; }
+@media (prefers-reduced-motion: reduce) { .getapp img { transition: none; } .getapp:hover img { transform: none; } }
 .feat { list-style: none; margin: 0; padding: 0; }
 .feat li { border-bottom: 1px solid var(--line); }
 .feat li:last-child { border-bottom: 0; }
@@ -193,7 +200,9 @@ footer .net::before { content: "● "; }
 
 @media (max-width: 1180px) {
   .hero { grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); }
-  .feat { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 0 24px; }
+  .side3 { grid-column: 1 / -1; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 28px; align-items: center; }
+  .getapp { margin: 0; }
+  .feat { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 0 24px; }
   .feat li:last-child { border-bottom: 1px solid var(--line); }
   .cards { grid-template-columns: 1fr; }
 }
@@ -209,6 +218,8 @@ footer .net::before { content: "● "; }
   .wrap { padding: 0 16px; }
   .hero { grid-template-columns: 1fr; padding-top: 24px; }
   .device { max-width: 420px; }
+  .side3 { grid-template-columns: 1fr; }
+  .getapp { order: -1; margin: 0 auto; }
   .step { grid-template-columns: 1fr; padding: 14px; }
   .step-h { padding-top: 0; }
   .card { padding: 18px 12px 12px; }
@@ -321,6 +332,9 @@ html.icur #icur.show { display: block; }
       <img class="still" src="icons/digitone-outline.png" width="1200" height="878" alt="Digitone II outline">
       <img class="anim" alt="" aria-hidden="true" width="280" height="280">
     </div>
+    <div class="side3">
+    <a class="getapp" href="https://github.com/De-Pattern/dn2mk2/releases/latest" target="_blank" rel="noopener" title="Transmit for Windows: samples and folders between your computer and the Digitone II">
+      <img src="icons/transmit.jpg" width="480" height="480" alt="Transmit"><span><b>Get the app</b><small>Moves samples both ways. Windows.</small></span></a>
     <ul class="feat">
       <li><a href="#mod"><svg width="20" height="20"><use href="#i-bolt"/></svg>DN2 mk2 mod</a></li>
       <li><a href="#rift"><svg width="20" height="20"><use href="#i-layers"/></svg>RIFT firmware</a></li>
@@ -328,6 +342,7 @@ html.icur #icur.show { display: block; }
       <li><a href="#readme"><svg width="20" height="20"><use href="#i-book"/></svg>Read me</a></li>
       <li><a href="index.html" download="DN2-Sample-Import.html"><svg width="20" height="20"><use href="#i-down"/></svg>Sample Import, offline</a></li>
     </ul>
+    </div>
   </header>
 
   <section class="strip" aria-label="Project status">
