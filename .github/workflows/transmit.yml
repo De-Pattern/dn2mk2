@@ -1,0 +1,26 @@
+# Transmit's release: a new version in transmit/package.json on main is tested on Windows, built and put on this repository's releases page.
+name: transmit
+on:
+  push:
+    branches: [main]
+    paths: ["transmit/package.json"]
+permissions: { contents: write }
+jobs:
+  release:
+    runs-on: windows-latest
+    timeout-minutes: 40
+    defaults: { run: { working-directory: transmit, shell: bash } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: npm ci && node node_modules/electron/install.js && npm test
+      - run: pip install playwright && mkdir -p shots && PYTHONIOENCODING=utf-8 python test/drive_app.py shots
+      - run: npx electron-builder --win portable --x64 --publish never
+        env: { CSC_IDENTITY_AUTO_DISCOVERY: "false" }
+      - run: |
+          V=$(node -p "require('./package.json').version")
+          gh release create "transmit-v$V" "dist/Transmit-$V.exe" --title "Transmit $V" --notes-file RELEASE.md --latest
+        env: { GH_TOKEN: "${{ github.token }}" }

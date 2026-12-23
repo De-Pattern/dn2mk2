@@ -1,0 +1,50 @@
+"""Drives the real window (--demo: the simulated Digitone) through its uses. Run under xvfb."""
+import asyncio, json, os, shutil, struct, subprocess, sys, tempfile, wave, math, pathlib
+from playwright.async_api import async_playwright
+T = pathlib.Path(tempfile.mkdtemp()); A = T / "Samples"; (A / "Metal" / "Long").mkdir(parents=True); (A / "Voices").mkdir()
+def tone(p, n, r=44100, ch=1):
+    w = wave.open(str(p), "wb"); w.setnchannels(ch); w.setsampwidth(2); w.setframerate(r); w.writeframes(b"".join(struct.pack("<h", int(9000 * math.sin(i * .05))) * ch for i in range(n))); w.close()
+for i, n in enumerate(["gate slam 1", "gate slam 2", "pipe hit", "rail scrape"]): tone(A / "Metal" / f"{n}.wav", 9000 + 1500 * i)
+tone(A / "Metal" / "Long" / "bridge drone.wav", 90000, 48000, 2); tone(A / "KICK DUST.wav", 4000); tone(A / "tin roof.wav", 60000); (A / "notes.txt").write_text("x")
+OUT = pathlib.Path(sys.argv[1] if len(sys.argv) > 1 else "/tmp"); prof = pathlib.Path(tempfile.gettempdir()) / "transmit-demo"; shutil.rmtree(prof, ignore_errors=True); prof.mkdir(); (prof / "settings.json").write_text(json.dumps({"dir": str(A)}))
+bad = []
+def check(n, ok, x=""): print(("PASS " if ok else "FAIL ") + n, x if not ok else ""); ok or bad.append(n)
+async def main():
+    p = subprocess.Popen([str(pathlib.Path("node_modules/electron/dist") / ("electron.exe" if os.name == "nt" else "electron")), ".", "--demo", "--no-sandbox", "--remote-debugging-port=9333", "--force-device-scale-factor=1"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    async with async_playwright() as pw:
+        for _ in range(60):
+            try: b = await pw.chromium.connect_over_cdp("http://127.0.0.1:9333"); break
+            except Exception: await asyncio.sleep(.5)
+        g = b.contexts[0].pages[0]; errs = []; g.on("pageerror", lambda e: errs.append(str(e))); g.on("console", lambda m: m.type == "error" and errs.append(m.text))
+        await g.wait_for_selector("body[data-ready]", timeout=30000)
+        row = lambda side, n: g.locator(f"{side} .row", has=g.locator("b", has_text=n)).first
+        names = lambda side: g.eval_on_selector_all(f"{side} .row b", "x => x.map(e => e.textContent)")
+        async def idle(): await g.wait_for_function("() => haul.jobs.length && haul.jobs.every(j => j.st === 'ok' || j.st === 'bad')", timeout=150000)
+        async def answer(t, v=None):
+            await g.wait_for_selector("#ask[open]");
+            if v is not None: await g.fill("#ask input", v)
+            await g.click(f"#ask button:text-is('{t}')")
+        check("connects by itself", "connected" in await g.inner_text("#state") or "demo" in await g.inner_text("#state")); check("the PC list: folders first, no text files", await names("#left") == ["Metal", "Voices", "KICK DUST.wav", "tin roof.wav"], await names("#left"))
+        check("the +Drive's folders", await names("#right") == ["DRUMS", "FIELD RECORDINGS", "INCOMING", "RECORDED", "TAPE LOOPS"], await names("#right"))
+        await row("#right", "DRUMS").dblclick(); await row("#left", "Metal").drag_to(g.locator("#right .rows")); await idle()
+        await g.wait_for_function("() => [...document.querySelectorAll('#right .row b')].some(b => b.textContent === 'METAL')"); check("a folder dragged across, its folders kept", await g.evaluate("() => { const d = haul.drive(), f = d.folders.indexOf('LONG'); return d.path(f) + ':' + d.inside(f).map(e => e.name + ' ' + e.frames) }") == "DRUMS/METAL/LONG:BRIDGE DRONE 90000")
+        await g.screenshot(path=str(OUT / "transmit-1.png"))
+        await row("#right", "METAL").click(); await g.keyboard.press("F2"); await answer("Rename", "scrap"); await g.wait_for_function("() => haul.drive().folders.includes('SCRAP')"); check("F2 renames a folder with what is in it", await g.evaluate("() => haul.drive().path(haul.drive().folders.indexOf('LONG'))") == "DRUMS/SCRAP/LONG")
+        await row("#right", "SNARE WIRE").click(); await g.keyboard.press("F2"); await answer("Rename", "snare bent"); await g.wait_for_function("() => haul.jobs.every(j => j.st !== 'wait' && j.st !== 'run') && [...haul.sim.e.values()].some(e => e.name === 'SNARE BENT')"); await asyncio.sleep(.3)
+        check("a sample renamed, the old one gone", await g.evaluate("() => [...haul.sim.e.values()].filter(e => /SNARE/.test(e.name)).map(e => e.name).join()") == "SNARE BENT")
+        # export with stops: the simulated instrument goes silent every 700 questions
+        await g.evaluate("() => { LINK.Link.PAUSE = 60; LINK.Link.HELLO_MS = 120; const o = LINK.Link.prototype.once; LINK.Link.prototype.once = function (c, p, t) { return o.call(this, c, p, Math.min(t, 250)); }; haul.sim.n = 0; haul.sim.stall = 2500; window.auto = true; const q = haul.link().on.quiet; haul.link().on.quiet = v => { q(v); if (v && auto) setTimeout(() => haul.sim.replug(), 200); }; document.querySelector('#jclear').click(); }")
+        await g.click("#right .crumbs button"); await row("#right", "TAPE LOOPS").drag_to(row("#left", "Voices")); await g.wait_for_selector("#hush:not([hidden])", timeout=20000); await g.screenshot(path=str(OUT / "transmit-2.png")); await idle()
+        got = sorted(x.relative_to(A).as_posix() for x in (A / "Voices").rglob("*.wav")); same = await g.evaluate("() => [...haul.sim.e.values()].filter(e => /LOOP/.test(e.name)).map(e => [e.name, Array.from(e.data.slice(-64))])")
+        check("a folder exported through stops, bit for bit at its end", len(got) == 3 and all((A / "Voices" / "TAPE LOOPS" / f"{n}.wav").read_bytes()[-64:] == bytes(d) for n, d in same), got); check("nothing half-written left", not list(A.rglob("*.transmit")) and not list((prof / "unfinished").glob("*")))
+        # stopped part way, then again: goes on from there
+        await g.evaluate("() => { auto = false; haul.sim.n = 0; haul.sim.stall = 1500; document.querySelector('#jclear').click(); }"); await row("#right", "FIELD").dblclick(); await row("#right", "RAIN").click(); await g.click("#toPc"); await g.wait_for_selector("#hush:not([hidden])", timeout=20000); await g.click("#jstop"); await idle(); kept = list((prof / "unfinished").glob("*")); check("a stopped export is kept", len(kept) == 1 and kept[0].stat().st_size > 100000)
+        await g.evaluate("() => { haul.sim.stall = 0; haul.sim.replug(); document.querySelector('#jclear').click(); }"); await row("#right", "RAIN").click(); await g.click("#toPc"); await idle(); check("and goes on from there", "going on from" in await g.evaluate("() => document.querySelector('#log').textContent") and (A / "RAIN ON TIN.wav").stat().st_size == 480044)
+        # a name already there
+        await g.evaluate("() => haul.R.go(haul.drive().folders.indexOf('KICKS'))"); await row("#left", "KICK DUST").click(); await g.click("#toDn"); await answer("Replace"); await asyncio.sleep(1.2); check("replace leaves one", await g.evaluate("() => [...haul.sim.e.values()].filter(e => e.name === 'KICK DUST').map(e => e.frames).join()") == "4000")
+        await row("#right", "KICK ROOM 01").click(); await row("#right", "KICK ROOM 02").click(modifiers=["Control"]); await g.keyboard.press("Delete"); await answer("Delete"); await asyncio.sleep(.4); check("delete two", await names("#right") == ["KICK DUST"], await names("#right"))
+        await row("#left", "tin roof").click(); await g.keyboard.press("F2"); await answer("Rename", "tin roof wet.wav"); await asyncio.sleep(.3); check("a PC file renamed", (A / "tin roof wet.wav").exists()); await row("#left", "tin roof wet").drag_to(row("#left", "Voices")); await asyncio.sleep(.4); check("a PC file moved by dragging", (A / "Voices" / "tin roof wet.wav").exists())
+        await g.evaluate("() => haul.R.go(-1)"); await row("#right", "INCOMING").click(); await g.keyboard.press("Delete"); await answer("OK"); await row("#right", "DRUMS").click(button="right"); await g.screenshot(path=str(OUT / "transmit-3.png")); await g.keyboard.press("Escape")
+        fits = await g.evaluate("() => [document.documentElement.scrollWidth <= innerWidth, document.documentElement.scrollHeight <= innerHeight]"); check("nothing runs out of the window", all(fits)); check("no script errors", not errs, errs)
+    p.terminate(); print("FAILED: " + ", ".join(bad) if bad else "all pass"); sys.exit(bool(bad))
+asyncio.run(main())

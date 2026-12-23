@@ -1,0 +1,223 @@
+"use strict";
+(async () => {
+  const { Link, Drive, Lost, Refused, Cancelled, sleep, bytesOf } = LINK, C = DN2.C, $ = s => document.querySelector(s);
+  const DEMO = new URLSearchParams(location.search).has("demo");
+  const size = b => b >= 1 << 30 ? (b / 2 ** 30).toFixed(2) + " GB" : b >= 1 << 20 ? (b / 2 ** 20).toFixed(1) + " MB" : Math.max(1, Math.round(b / 1024)) + " KB";
+  const some = (n, w) => `${n} ${w}${n === 1 ? "" : "s"}`, by = (a, b) => a.name.localeCompare(b.name, undefined, { numeric: true, sensitivity: "base" });
+  const log = t => { const l = $("#log"); l.append(`${new Date().toTimeString().slice(0, 8)}  ${t}\n`); l.scrollTop = l.scrollHeight; };
+  const el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
+  const cfg = await pc.config(); let changing = false;
+
+  /* ---- a question ---- */
+  function ask({ title, text = "", value = null, max = 60, buttons = [["Cancel", null], ["OK", "ok"]] }) {
+    const d = $("#ask"), inp = d.querySelector("input"); d.querySelector("h3").textContent = title; d.querySelector("p").textContent = text; d.querySelector("p").hidden = !text; inp.hidden = value == null; inp.maxLength = max; inp.value = value || "";
+    return new Promise(done => {
+      let out = null; const box = d.querySelector(".btns"); box.replaceChildren(...buttons.map(([t, v], i) => { const b = el("button", i === buttons.length - 1 ? "go" : "", t); b.type = i === buttons.length - 1 ? "submit" : "button"; b.onclick = e => { e.preventDefault(); out = v; d.close(); }; return b; }));
+      d.onclose = () => done(out == null ? null : value == null ? out : inp.value.trim() || null); d.showModal(); if (value != null) { inp.focus(); const dot = /\.\w{2,4}$/.exec(inp.value); inp.setSelectionRange(0, dot ? dot.index : inp.value.length); } else box.lastChild.focus();
+    });
+  }
+  const tell = (title, text) => ask({ title, text, buttons: [["OK", "ok"]] });
+  const guard = f => async (...a) => { try { return await f(...a); } catch (e) { if (e instanceof Cancelled) return; log(String(e.message || e)); await tell("That did not work", String(e.message || e)); } };
+
+  /* ---- the Digitone ---- */
+  let midi = null, io = null, link = null, drive = null, on = false, sim = null, joining = false;
+  const mine = p => /digitone/i.test(p.name || "");
+  class Ports {
+    constructor(name) { this.name = name; this.onmessage = null; }
+    find() { const f = m => [...m.values()].find(p => p.name === this.name && p.state === "connected"); return [f(midi.inputs), f(midi.outputs)]; }
+    async reopen() { try { if (this.in) await this.in.close(); if (this.out) await this.out.close(); } catch (e) { /* gone with the cable */ } return this.open(); }
+    async open() { const [i, o] = this.find(); if (!i || !o) return false; this.in = i; this.out = o; i.onmidimessage = e => { if (e.data[0] === 0xF0 && this.onmessage) this.onmessage(e.data); }; await i.open(); await o.open(); return true; }
+    send(b) { if (!this.out || this.out.state !== "connected") throw new Error("the Digitone is not plugged in"); this.out.send(b); }
+    drop() { this.onmessage = null; if (this.in) this.in.close(); if (this.out) this.out.close(); }
+  }
+  function state(cls, t) { const s = $("#state"); s.className = "state " + cls; s.lastElementChild.textContent = t; }
+  function ports() {
+    if (!midi) return; const both = [...midi.outputs.values()].filter(p => p.state === "connected" && [...midi.inputs.values()].some(i => i.name === p.name && i.state === "connected")).map(p => p.name), sel = $("#port");
+    sel.replaceChildren(...both.map(n => { const o = el("option", "", n); o.value = n; return o; })); sel.hidden = on || !both.length; const d = both.find(n => /digitone/i.test(n)); if (d) sel.value = d; $("#connect").disabled = !both.length && !DEMO; return d;
+  }
+  async function join() {
+    if (on || joining) return; joining = true; $("#connect").disabled = true; state("wait", "connecting");
+    try {
+      if (DEMO) io = sim; else { io = new Ports($("#port").value); if (!await io.open()) throw new Error("the Digitone's MIDI port is not there"); }
+      link = new Link(io, { quiet: q => { state(q ? "wait" : "on", q ? "waiting for the Digitone" : name()); $("#hush").hidden = !q; if (q) { $("#hush").textContent = "The Digitone went quiet. Unplug its USB cable and plug it back in: the transfer goes on from the same place by itself."; log("the Digitone went quiet"); } else log("the Digitone answers again"); paint(); } });
+      drive = new Drive(link);
+      try { await drive.hello(); } catch (e) { throw e instanceof Lost ? new Error("no answer: is RIFT or the DN2 mod on it, and USB CONFIG on USB MIDI or Overbridge?") : e; }
+      if (drive.proto < 8) throw new Error(`this firmware's sample link is version ${drive.proto}; Transmit needs 8 or later`);
+      await drive.read((n, t) => state("wait", `reading the +Drive ${n}/${t}`)); on = true; R.at = -1; state("on", name()); log(`connected: sample link ${drive.proto}, ${some(drive.rows.size, "sample")}`);
+    } catch (e) { state("bad", String(e.message || e)); log(String(e.message || e)); if (io && io.drop) io.drop(); drive = null; }
+    joining = false; ports(); buttons(); await R.show();
+  }
+  const name = () => DEMO ? "demo Digitone" : "Digitone connected";
+  function leave(why) { if (io && io.drop) io.drop(); on = false; drive = null; state("", why || "not connected"); ports(); buttons(); R.show(); }
+  function seen() { if (DEMO) return; const d = ports(); if (on && !working && !(io.find()[0] && io.find()[1])) leave("unplugged"); if (!on && d && !joining) setTimeout(join, 700); }
+
+  /* ---- the two lists ---- */
+  const ICON = { dir: '<svg viewBox="0 0 14 14"><path d="M1 3h4l1.5 2H13v6.5H1z"/></svg>', file: '<svg viewBox="0 0 14 14"><path d="M1 7h2l1.5-4 2 8 2-6 1.500 3.500L11.500 7H13"/></svg>' };
+  let active = null, drag = null;
+  class Pane {
+    constructor(id) {
+      this.el = $(id); this.box = this.el.querySelector(".rows"); this.items = []; this.sel = new Set(); this.cur = -1; this.q = "";
+      const f = c => this.el.querySelector(c); f(".up").onclick = () => this.up(); f(".find").oninput = e => { this.q = e.target.value.toLowerCase(); this.sel.clear(); this.draw(); };
+      f(".new").onclick = guard(() => this.create()); f(".ren").onclick = guard(() => this.rename()); f(".del").onclick = guard(() => this.remove()); f(".again").onclick = guard(() => this.again());
+      this.el.addEventListener("focusin", () => this.wake()); this.el.addEventListener("mousedown", () => this.wake());
+      this.box.addEventListener("mousedown", e => { if (e.target === this.box) { this.sel.clear(); this.mark(); } }); this.box.oncontextmenu = e => { e.preventDefault(); this.menu(e.clientX, e.clientY); };
+      this.dropOn(this.box, () => this.here());
+      this.el.addEventListener("keydown", e => this.key(e));
+    }
+    wake() { if (active !== this) { active && active.el.classList.remove("act"); active = this; this.el.classList.add("act"); } }
+    get picked() { return this.items.filter(i => this.sel.has(i.id)); }
+    draw() {
+      const all = this.q ? this.items.filter(i => i.name.toLowerCase().includes(this.q)) : this.items; this.view = all; this.cur = Math.min(this.cur, all.length - 1);
+      if (!all.length) { const v = el("div", "void"), m = this.empty(); v.append(el("b", "", this.q ? "Nothing by that name here" : m[0]), this.q ? "" : m[1]); this.box.replaceChildren(v); }
+      else this.box.replaceChildren(...all.map((it, n) => {
+        const r = el("div", "row" + (it.dir ? " dir" : "")); r.innerHTML = it.dir ? ICON.dir : ICON.file; r.append(el("b", "", it.name), el("small", "", it.note || "")); r.title = it.name; r.draggable = true; r.role = "option";
+        r.onmousedown = e => { if (e.button === 2) { if (!this.sel.has(it.id)) this.pick(n, {}); return; } if (e.ctrlKey || e.metaKey || e.shiftKey || !this.sel.has(it.id)) this.pick(n, e); else r.late = true; };
+        r.onclick = e => { if (r.late && !e.ctrlKey && !e.shiftKey) this.pick(n, {}); r.late = false; }; r.ondblclick = guard(() => this.open(it));
+        r.ondragstart = e => { r.late = false; drag = { from: this, items: this.picked }; e.dataTransfer.setData("text/plain", drag.items.map(i => i.name).join("\n")); e.dataTransfer.effectAllowed = "copyMove"; }; r.ondragend = () => { drag = null; };
+        if (it.dir) this.dropOn(r, () => it.id); return r;
+      }));
+      this.mark();
+    }
+    pick(n, e) { const id = this.view[n].id; if (e.shiftKey && this.cur >= 0) { const [a, b] = [Math.min(this.cur, n), Math.max(this.cur, n)]; if (!e.ctrlKey) this.sel.clear(); for (let i = a; i <= b; i++) this.sel.add(this.view[i].id); } else { if (e.ctrlKey || e.metaKey) this.sel.has(id) ? this.sel.delete(id) : this.sel.add(id); else { this.sel.clear(); this.sel.add(id); } this.cur = n; } this.mark(); }
+    mark() { [...this.box.children].forEach((r, n) => { const it = this.view[n]; if (!it) return; const s = this.sel.has(it.id); r.classList.toggle("sel", s); r.classList.toggle("cur", n === this.cur); r.ariaSelected = String(s); }); const p = this.picked, f = p.filter(i => !i.dir); this.el.querySelector(".sum").textContent = p.length ? `${p.length} selected${f.length ? " · " + size(f.reduce((a, i) => a + i.size, 0)) : ""}` : this.total(); buttons(); }
+    total() { const d = this.items.filter(i => i.dir).length, f = this.items.length - d; return [d ? some(d, "folder") : "", f ? some(f, "sample") : ""].filter(Boolean).join(" · "); }
+    crumbs(parts) { const c = this.el.querySelector(".crumbs"); c.replaceChildren(...parts.flatMap(([n, id], i) => { const b = el("button", "", n); b.onclick = guard(() => this.go(id)); b.title = n; this.dropOn(b, () => id); return i ? [el("span", "", "/"), b] : [b]; })); }
+    dropOn(e, to) {
+      const okay = ev => drag ? this.takes(drag, to()) : ev.dataTransfer.types.includes("Files") && this.takes({ from: null }, to());
+      e.addEventListener("dragover", ev => { if (!okay(ev)) return; ev.preventDefault(); ev.stopPropagation(); ev.dataTransfer.dropEffect = drag && drag.from === this ? "move" : "copy"; e.classList.add("over"); });
+      e.addEventListener("dragleave", () => e.classList.remove("over"));
+      e.addEventListener("drop", guard(async ev => { e.classList.remove("over"); if (!okay(ev)) return; ev.preventDefault(); ev.stopPropagation(); const d = drag || { from: null, paths: [...ev.dataTransfer.files].map(pc.pathOf).filter(Boolean) }; drag = null; await this.take(d, to()); }));
+    }
+    key(e) {
+      if (e.target.tagName === "INPUT" || e.target.tagName === "SELECT") { if (e.key === "Escape") { e.target.value = ""; this.q = ""; this.draw(); } return; }
+      const go = f => { e.preventDefault(); guard(f)(); };
+      if (e.key === "F2") go(() => this.rename()); else if (e.key === "Delete") go(() => this.remove()); else if (e.key === "Backspace") go(() => this.up()); else if (e.key === "F5") go(() => this.again());
+      else if (e.key === "Enter" && e.target.tagName !== "BUTTON") go(async () => { const p = this.picked; if (p.length === 1) await this.open(p[0]); }); else if (e.key === " " && e.target.tagName !== "BUTTON") go(async () => { const p = this.picked[0]; if (p && !p.dir) await this.open(p); });
+      else if (e.ctrlKey && e.key === "a") { e.preventDefault(); this.view.forEach(i => this.sel.add(i.id)); this.mark(); }
+      else if ((e.key === "ArrowDown" || e.key === "ArrowUp") && this.view.length) { e.preventDefault(); const n = Math.max(0, Math.min(this.view.length - 1, this.cur + (e.key === "ArrowDown" ? 1 : -1))); if (e.shiftKey) { this.sel.add(this.view[n].id); this.cur = n; this.mark(); } else this.pick(n, {}); this.box.children[n].scrollIntoView({ block: "nearest" }); }
+    }
+    menu(x, y) {
+      const m = $("#menu"), p = this.picked, add = (t, f, off) => { const b = el("button", "", t); b.disabled = !!off; b.role = "menuitem"; b.onclick = () => { m.hidden = true; guard(f)(); }; return b; };
+      m.replaceChildren(...this.actions(p).map(a => add(...a))); m.hidden = false; m.style.left = Math.min(x, innerWidth - m.offsetWidth - 8) + "px"; m.style.top = Math.min(y, innerHeight - m.offsetHeight - 8) + "px"; m.firstChild.focus();
+    }
+  }
+  addEventListener("mousedown", e => { if (!$("#menu").contains(e.target)) $("#menu").hidden = true; }); addEventListener("keydown", e => { if (e.key === "Escape") $("#menu").hidden = true; });
+  addEventListener("dragover", e => e.preventDefault()); addEventListener("drop", e => e.preventDefault());
+
+  class Computer extends Pane {
+    here() { return this.dir; }
+    empty() { return ["No audio files here", "Folders and WAV, AIFF, FLAC, MP3, OGG and M4A files show up in this list."]; }
+    async go(dir) { const r = await pc.list(dir); if (dir !== this.dir) { this.sel.clear(); this.cur = -1; this.q = this.el.querySelector(".find").value = ""; this.box.scrollTop = 0; } this.dir = r.dir; this.parent = r.up; this.items = r.entries.map(e => ({ ...e, id: e.path, note: e.dir ? "" : size(e.size) })).sort((a, b) => b.dir - a.dir || by(a, b)); this.crumbs(r.parts.map(p => [p.name, p.path])); const pl = this.el.querySelector(".places"); pl.value = r.dir; if (pl.selectedIndex < 0) pl.selectedIndex = 0; this.draw(); pc.config({ dir: r.dir }); }
+    async again() { await this.go(this.dir); } async up() { if (this.parent) await this.go(this.parent); }
+    async open(i) { if (i.dir) await this.go(i.path); else await play(i); }
+    async create() { const n = await ask({ title: "New folder", value: "", buttons: [["Cancel", null], ["Make it", "ok"]] }); if (n) { await pc.mkdir(this.dir, n); await this.again(); } }
+    async rename() { const i = this.picked[0]; if (!i || this.sel.size > 1) return; const n = await ask({ title: `Rename ${i.name}`, value: i.name, max: 120, buttons: [["Cancel", null], ["Rename", "ok"]] }); if (n && n !== i.name) { const p = await pc.rename(i.path, n); this.sel = new Set([p]); await this.again(); } }
+    async remove() { const p = this.picked; if (!p.length) return; if (await ask({ title: `Delete ${p.length === 1 ? p[0].name : some(p.length, "item")}?`, text: "It goes to the Recycle Bin.", buttons: [["Cancel", null], ["Delete", "ok"]] })) { try { await pc.trash(p.map(i => i.path)); } finally { this.sel.clear(); await this.again(); } } }
+    takes(d, to) { return d.from === this ? !d.items.some(i => i.path === to) : d.from === R ? on && drive.canExport : true; }
+    async take(d, to) { if (d.from === this) { await pc.move(d.items.map(i => i.path), to); this.sel.clear(); await this.again(); } else if (d.from === R) await exportTo(d.items, to); else if (d.paths.length) { await pc.copy(d.paths, to); await this.again(); } }
+    actions(p) { return [["Send to the Digitone", () => sendTo(p.map(i => i.path), R.at), !on || !p.length], [p[0] && p[0].dir ? "Open" : "Play", () => this.open(p[0]), p.length !== 1], ["Rename", () => this.rename(), p.length !== 1], ["Delete", () => this.remove(), !p.length], ["New folder", () => this.create()], ["Show in Explorer", () => pc.show((p[0] || { path: this.dir }).path)]]; }
+  }
+  class Plus extends Pane {
+    constructor(id) { super(id); this.at = -1; }
+    here() { return this.at; }
+    empty() { return !on ? ["No Digitone yet", "Plug it in over USB, with RIFT or the DN2 mod on it and USB CONFIG on USB MIDI or Overbridge. It connects by itself."] : ["This folder is empty", "Drag samples or folders here from the left."]; }
+    async show() {
+      if (on && this.at >= 0 && !drive.named(this.at)) this.at = -1; this.items = [];
+      if (on) { const total = f => drive.tree(f).reduce((a, g) => a + drive.inside(g).length, 0); this.items = [...drive.kids(this.at).map(f => ({ id: "f" + f, f, dir: true, name: drive.folders[f], note: some(total(f), "sample"), size: 0 })).sort(by), ...(this.at >= 0 ? drive.inside(this.at) : []).map(e => ({ id: "k" + e.k, k: e.k, dir: false, name: e.name, size: 2 * e.frames, note: size(2 * e.frames) })).sort(by)]; }
+      this.crumbs(on ? [["+DRIVE", -1], ...(this.at >= 0 ? drive.chain(this.at).map(f => [drive.folders[f], f]) : [])] : []); this.el.querySelector(".room").textContent = on && drive.free != null ? size(drive.free) + " free" : ""; this.draw();
+    }
+    async go(f) { f = typeof f === "string" ? +f.slice(1) : f; this.at = f; this.sel.clear(); this.cur = -1; this.q = this.el.querySelector(".find").value = ""; this.box.scrollTop = 0; await this.show(); }
+    async up() { if (on && this.at >= 0) await this.go(drive.parents[this.at]); }
+    async again() { if (!on) return join(); await alone(async () => { await drive.read((n, t) => state("wait", `reading the +Drive ${n}/${t}`)); state("on", name()); }); }
+    async open(i) { if (i.dir) await this.go(i.f); }
+    async create() { const n = await ask({ title: `New folder in ${drive.path(this.at)}`, value: "", max: this.at < 0 ? 31 : 30, buttons: [["Cancel", null], ["Make it", "ok"]] }); if (n) await alone(async () => { const f = await drive.makeFolder(this.at, n); this.sel = new Set(["f" + f]); }); }
+    async rename() {
+      const i = this.picked[0]; if (!i || this.sel.size > 1) return; if (i.dir && i.f < 2) return tell(`${i.name} keeps its name`, "The Digitone puts new samples and recordings there.");
+      if (!i.dir && !drive.canExport) return tell("Not on this firmware", "Renaming a sample needs RIFT v0.59 or later.");
+      const n = await ask({ title: `Rename ${i.name}`, value: i.name, max: i.dir ? (this.at < 0 ? 31 : 30) : 35, text: i.dir ? "" : `This firmware cannot rename a sample in place yet. Transmit copies it off, puts it back under the new name, checks it, and only then deletes the old one (${size(i.size)} each way). Projects keep the copies they have loaded.`, buttons: [["Cancel", null], ["Rename", "ok"]] });
+      if (!n || String.fromCharCode(...bytesOf(n, 35)) === i.name) return;
+      if (i.dir) return alone(async () => { const f = await drive.renameFolder(i.f, n); this.sel = new Set(["f" + f]); });
+      queue([{ way: "both", name: i.name, to: n.toUpperCase(), total: 2 * i.size, run: async j => { const e = await drive.entry(i.k, j.cancel), body = await fetchAll(e, i.name, j, 0); const f = drive.rows.get(i.k).folder; await drive.push({ data: body, frames: e.frames, rate: e.rate, fmt: e.fmt || 1, name: n, folder: f }, { cancel: j.cancel, progress: a => step(j, i.size + a) }); await drive.removeSample(i.k); await done(e, i.name); await this.show(); } }]);
+    }
+    async remove() {
+      const p = this.picked.filter(i => !i.dir || i.f >= 2); if (!p.length) return this.sel.size ? tell("INCOMING and RECORDED stay", "Delete the samples inside them instead.") : null; const inn = p.reduce((a, i) => a + (i.dir ? drive.tree(i.f).reduce((s, g) => s + drive.inside(g).length, 0) : 1), 0);
+      if (!await ask({ title: `Delete ${p.length === 1 ? p[0].name : some(p.length, "item")} from the +Drive?`, text: `${p.some(i => i.dir) ? `${some(inn, "sample")} in all. ` : ""}This cannot be undone. Projects keep the copies they have loaded.`, buttons: [["Cancel", null], ["Delete", "ok"]] })) return;
+      await alone(async () => { let n = 0; const s = x => state("wait", `deleting ${++n}/${inn}`); for (const i of p) { if (i.dir) await drive.removeFolder(i.f, s); else { s(); await drive.removeSample(i.k); } } this.sel.clear(); log(`deleted ${some(inn, "sample")} from the +Drive`); state("on", name()); });
+    }
+    takes(d, to) { if (!on) return false; to = typeof to === "string" ? +to.slice(1) : to; if (d.from !== this) return true; return !d.items.some(i => i.dir ? i.f === to || i.f < 2 || drive.under(to, i.f) : to < 0); }
+    async take(d, to) {
+      to = typeof to === "string" ? +to.slice(1) : to; if (d.from === L) return sendTo(d.items.map(i => i.path), to); if (!d.from) return d.paths.length ? sendTo(d.paths, to) : null;
+      await alone(async () => { const bad = []; for (const i of d.items) { try { i.dir ? await drive.moveFolder(i.f, to) : await drive.moveSample(i.k, to); } catch (e) { if (!(e instanceof Refused)) throw e; bad.push(i.name); } } this.sel.clear(); if (bad.length) throw new Error(`Not moved: ${bad.join(", ")}.\nA folder of that name may be there already, or it would sit more than six levels deep.`); });
+    }
+    actions(p) { return [["Export to this computer", () => exportTo(p, L.dir), !on || !p.length || !drive.canExport], ["Open", () => this.open(p[0]), p.length !== 1 || !p[0].dir], ["Rename", () => this.rename(), p.length !== 1], ["Delete", () => this.remove(), !p.length], ["New folder", () => this.create(), !on]]; }
+  }
+  const L = new Computer("#left"), R = new Plus("#right");
+  function buttons() { const off = (p, c, v) => { p.el.querySelector(c).disabled = v; }; for (const p of [L, R]) { const no = p === R && (!on || changing || working); off(p, ".new", no); off(p, ".ren", no || p.sel.size !== 1); off(p, ".del", no || !p.sel.size); off(p, ".again", p === R && (joining || changing || working)); off(p, ".up", p === L ? !L.parent : !on || R.at < 0); } $("#toDn").disabled = !on || !L.sel.size; $("#toPc").disabled = !on || !drive.canExport || !R.sel.size; $("#toPc").title = on && !drive.canExport ? "Exporting from the +Drive needs RIFT v0.59 or later" : "Export the selection to this computer"; $("#connect").hidden = on; }
+  /* a change to the +Drive, by itself; a lost answer: read the library again, since it may have been done */
+  async function alone(f) { if (changing || working) throw new Error("wait for the transfers to finish, or stop them first"); changing = true; buttons(); try { await f(); } catch (e) { if (e instanceof Lost) { log("an answer was lost: reading the +Drive again"); await link.turn(() => link.back()); await drive.read(); throw new Error("An answer was lost on the way. The +Drive was read again: look whether it was done."); } throw e; } finally { changing = false; if (on) state("on", name()); await R.show(); } }
+
+  /* ---- hearing a file ---- */
+  let ctx = null, voice = null;
+  async function decode(buf) { const h = String.fromCharCode(...new Uint8Array(buf, 0, Math.min(12, buf.byteLength))); if (h.startsWith("RIFF") && h.slice(8) === "WAVE") return DN2.readWav(buf); if (h.startsWith("FORM") && /AIF[FC]/.test(h.slice(8))) return DN2.readAiff(buf); let ab; try { ab = await new OfflineAudioContext(1, 1, C.DSP_RATE).decodeAudioData(buf); } catch (e) { throw new Error("this file cannot be decoded"); } const n = ab.length, out = new Float32Array(n); for (let c = 0; c < ab.numberOfChannels; c++) { const x = ab.getChannelData(c); for (let i = 0; i < n; i++) out[i] += x[i] / ab.numberOfChannels; } return { frames: out, rate: ab.sampleRate }; }
+  const load = async p => { const b = await pc.read(p); return decode(b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength)); };
+  async function play(i) { if (voice) { voice.src.stop(); const same = voice.id === i.id; voice = null; if (same) return; } const w = await load(i.path); ctx ||= new AudioContext(); const b = ctx.createBuffer(1, w.frames.length, w.rate); b.copyToChannel(w.frames, 0); const src = ctx.createBufferSource(); src.buffer = b; src.connect(ctx.destination); src.start(); const v = voice = { src, id: i.id }; src.onended = () => { if (voice === v) voice = null; }; }
+
+  /* ---- transfers ---- */
+  const jobs = []; let working = false, t0 = 0;
+  const step = (j, a) => { j.at = a; if (!j.t0) { j.t0 = performance.now(); j.a0 = a; } const now = performance.now(); if (now - (j.seen || 0) > 120) { j.seen = now; show1(j); } };
+  function text(j) { if (j.st !== "run") return j.say || { wait: "waiting", ok: "done", bad: "failed" }[j.st]; if (link && link.quiet) return "on hold"; const s = (performance.now() - (j.t0 || 0)) / 1000, v = (j.at - (j.a0 || 0)) / s; return `${Math.floor(100 * j.at / Math.max(1, j.total))} %` + (j.t0 && s > 2 && v > 0 ? ` · ${left((j.total - j.at) / v)}` : ""); }
+  const left = s => s >= 90 ? `${Math.round(s / 60)} min left` : `${Math.ceil(s)} s left`;
+  function show1(j) { if (!j.row) return; j.row.className = "job " + j.st; j.row.querySelector(".st").textContent = text(j); j.row.querySelector(".pb i").style.width = `${j.st === "ok" ? 100 : 100 * j.at / Math.max(1, j.total)}%`; j.row.querySelector("button").hidden = j.st !== "wait" && j.st !== "run"; pc.bar(jobs.length ? jobs.reduce((a, x) => a + (x.st === "ok" ? 1 : x.at / Math.max(1, x.total)), 0) / jobs.length : -1); }
+  function paint() {
+    $("#jlist").replaceChildren(...(jobs.length ? jobs.map(j => { const r = j.row = el("div", "job"); const b = el("button", "", "✕"); b.title = "Stop this one"; b.onclick = () => stop(j); const pb = el("div", "pb"); pb.append(el("i")); r.append(el("span", "", { up: "→", down: "←", both: "⇄" }[j.way]), el("span", "", j.name), el("span", "to", j.to), pb, el("span", "st"), b); show1(j); r.title = `${j.name}\n${j.say || ""}`; return r; }) : [el("div", "void", "Drag samples or folders from one side to the other.")]));
+    const n = s => jobs.filter(j => j.st === s).length; $("#jsum").textContent = jobs.length ? [`${n("ok")} of ${jobs.length} done`, n("bad") ? `${n("bad")} not done` : ""].filter(Boolean).join(" · ") : ""; $("#jstop").disabled = !n("wait") && !n("run"); $("#jclear").disabled = !n("ok") && !n("bad"); buttons();
+  }
+  function stop(j) { if (j.st === "wait") { j.st = "bad"; j.say = "stopped"; } else if (j.st === "run") j.cancel.now = true; paint(); }
+  function queue(js) { js.forEach(j => jobs.push(Object.assign(j, { st: "wait", at: 0, cancel: { now: false } }))); paint(); run(); }
+  async function run() {
+    if (working) return; working = true; await pc.working(true);
+    for (let j; (j = jobs.find(x => x.st === "wait"));) {
+      j.st = "run"; paint(); j.row.scrollIntoView({ block: "nearest" });
+      try { while (changing) await sleep(100); if (!on) throw new Error("the Digitone is not connected"); await j.run(j); j.st = "ok"; j.at = j.total; log(`${j.name} → ${j.to}: done`); }
+      catch (e) { j.st = "bad"; j.say = e instanceof Cancelled ? "stopped" : String(e.message || e); log(`${j.name}: ${j.say}`); }
+      paint();
+    }
+    working = false; await pc.working(false); buttons(); if (!DEMO && on) seen();
+  }
+  const keyOf = (e, n) => [n, e.sector, e.bytes, e.sum].join("|");
+  async function fetchAll(e, nm, j, base) { const key = keyOf(e, nm), had = await pc.kept(key), part = { at: 0, body: new Uint8Array(e.bytes) }; if (had && had.at <= e.bytes) { part.body.set(had.bytes); part.at = had.at; log(`${nm}: going on from ${size(had.at)}`); } const keep = p => pc.keep(key, p.at, p.body); try { return await drive.pull(e, part, { cancel: j.cancel, keep, progress: a => step(j, base + a) }); } catch (x) { if (part.at) await keep(part).catch(() => {}); else await pc.forget(key); throw x; } }
+  const done = (e, n) => pc.forget(keyOf(e, n));
+  async function exportTo(items, dir) {
+    if (!drive.canExport) throw new Error("Exporting from the +Drive needs RIFT v0.59 or later."); const js = [], add = (e, into) => js.push({ way: "down", name: e.name, to: [dir.split(/[\\/]/).filter(Boolean).pop() || dir, ...into].join("/"), total: 2 * e.frames, run: async j => { const x = await drive.entry(e.k, j.cancel); const b = await fetchAll(x, e.name, j, 0); j.file = await pc.write(dir, into, e.name, Drive.wav(x, b)); await done(x, e.name); if (dir === L.dir) await L.again(); } });
+    for (const i of items) if (i.dir) { const go = (f, into) => { const p = [...into, drive.folders[f]]; drive.inside(f).sort(by).forEach(e => add(e, p)); drive.kids(f).forEach(g => go(g, p)); }; go(i.f, []); } else add(drive.rows.get(i.k), []);
+    if (!js.length) return tell("Nothing to export", "There are no samples in there."); queue(js);
+  }
+  async function sendTo(paths, at) {
+    let files = await pc.walk(paths); if (!files.length) return tell("No audio files in there", "WAV, AIFF, FLAC, MP3, OGG and M4A can be sent.");
+    const nice = f => String.fromCharCode(...bytesOf(f.name.replace(/\.\w+$/, ""), 35)), find = into => { let f = at; for (const n of into) { f = drive.kids(f).find(g => drive.folders[g] === String.fromCharCode(...bytesOf(n, f < 0 ? 31 : 30))); if (f == null) return null; } return f; };
+    const twin = f => { const g = find(f.into); return g == null ? null : (g < 0 ? drive.inside(0) : drive.inside(g)).find(e => e.name === nice(f)); };
+    const had = files.filter(twin); let swap = false;
+    if (had.length) { const a = await ask({ title: `${had.length === 1 ? nice(had[0]) + " is" : some(had.length, "sample") + " are"} already there`, text: "Replace deletes the old one once the new one is in and checked.", buttons: [["Cancel", null], ["Keep both", "both"], ["Replace", "swap"], ["Skip", "skip"]] }); if (!a) return; if (a === "skip") files = files.filter(f => !had.includes(f)); swap = a === "swap"; }
+    queue(files.map(f => ({ way: "up", name: f.name, to: [drive.path(at), ...f.into].join("/") + (at < 0 && !f.into.length ? "/INCOMING" : ""), total: f.size, run: async j => {
+      const w = await load(f.path), old = swap ? twin(f) : null, data = DN2.libSample({ frames: w.frames }); j.total = data.length; let to = at; for (const n of f.into) { const nm = String.fromCharCode(...bytesOf(n.replace(/\//g, " ").trim(), to < 0 ? 31 : 30)), g = drive.kids(to).find(x => drive.folders[x] === nm); to = g != null ? g : await drive.makeFolder(to, nm); } if (to < 0) to = 0;
+      await drive.push({ data, frames: w.frames.length, rate: w.rate, fmt: C.FMT_I16, name: nice(f), folder: to }, { cancel: j.cancel, progress: a => step(j, a) }); if (old && drive.rows.has(old.k)) await drive.removeSample(old.k); await R.show(); } })));
+  }
+  $("#toDn").onclick = guard(() => sendTo(L.picked.map(i => i.path), R.at)); $("#toPc").onclick = guard(() => exportTo(R.picked, L.dir));
+  $("#jstop").onclick = () => jobs.slice().reverse().forEach(stop); $("#jclear").onclick = () => { for (let i = jobs.length; i--;) if (jobs[i].st === "ok" || jobs[i].st === "bad") jobs.splice(i, 1); paint(); };
+  $("#jlog").onclick = () => { $("#logbox").hidden = !$("#logbox").hidden; }; $("#copylog").onclick = () => { const r = document.createRange(); r.selectNodeContents($("#log")); const s = getSelection(); s.removeAllRanges(); s.addRange(r); document.execCommand("copy"); s.removeAllRanges(); $("#copylog").textContent = "Copied"; setTimeout(() => { $("#copylog").textContent = "Copy log"; }, 1200); };
+  $("#connect").onclick = join; pc.onClosing(async () => { if (await ask({ title: "Transfers are still running", text: "Exports go on from where they were next time. A sample being sent starts over.", buttons: [["Keep going", null], ["Stop and close", "ok"]] })) { jobs.slice().reverse().forEach(stop); for (let i = 0; i < 30 && working; i++) await sleep(100); await pc.quit(); } });
+
+  /* ---- start ---- */
+  const info = await pc.about(); log(`Transmit ${info.version}`); state("", "not connected"); const roots = await pc.roots(), pl = L.el.querySelector(".places");
+  pl.replaceChildren(el("option", "", "Places"), ...roots.map(r => { const o = el("option", "", r.name); o.value = r.path; return o; })); pl.firstChild.value = ""; pl.onchange = guard(() => pl.value && L.go(pl.value));
+  try { await L.go(cfg.dir || (roots.find(r => r.name === "Music") || roots[0]).path); } catch (e) { await L.go(info.home); }
+  L.wake(); await R.show(); paint(); addEventListener("focus", () => { if (L.dir && !drag) L.again().catch(() => {}); });
+  if (DEMO) {
+    sim = new SIM({ delay: 1 }); const tone = (n, f) => { const b = new Uint8Array(2 * n), v = new DataView(b.buffer); for (let i = 0; i < n; i++) v.setInt16(2 * i, 12000 * Math.sin(i * f) * Math.exp(-i / n * 5), true); return b; };
+    const d = sim.folder(-1, "DRUMS"), k = sim.folder(d, "KICKS"), t = sim.folder(-1, "TAPE LOOPS"), f = sim.folder(-1, "FIELD RECORDINGS"); ["KICK ROOM 01", "KICK ROOM 02", "KICK DUST"].forEach((n, i) => sim.add(k, n, tone(14000 + 3000 * i, .02))); ["SNARE WIRE", "HAT SHORT", "CLAP HALL", "RIM 7"].forEach((n, i) => sim.add(d, n, tone(9000 + 2500 * i, .11))); ["LOOP RUST 84", "LOOP WARBLE", "LOOP LONG FADE IN D"].forEach((n, i) => sim.add(t, n, tone(180000 + 60000 * i, .03))); ["STAIRWELL", "RAIN ON TIN", "ELEVATOR HUM"].forEach((n, i) => sim.add(f, n, tone(240000, .01))); ["REC001", "REC002"].forEach(n => sim.add(1, n, tone(48000, .05)));
+    window.haul = { sim, L, R, jobs, join, exportTo, sendTo, link: () => link, drive: () => drive }; $("#connect").disabled = false; await join();
+  } else {
+    try { midi = await navigator.requestMIDIAccess({ sysex: true }); midi.onstatechange = seen; seen(); } catch (e) { state("bad", "MIDI could not be opened on this computer"); log(String(e.message || e)); }
+  }
+  document.body.dataset.ready = "1";
+})();
