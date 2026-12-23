@@ -961,7 +961,7 @@ if (typeof module !== "undefined") module.exports = DN2;
     const safe = x => (x || "").replace(/[\\/:*?"<>|]/g, "_").trim() || "SAMPLE";
     /* 2026-12-23: a silent stretch no longer ends the export. Reading changes nothing on the instrument, so after
      * a lost answer: wait, ask HELLO until it speaks again (45 s at most), and go on from the same byte */
-    let hiccups = 0, lost = -1;
+    let hiccups = 0, lost = -1, gentle = false;
     const steady = async (cmd, payload, what) => {
       for (let round = 0; ; round++) {
         try { return await call(cmd, payload, 5000); }
@@ -969,12 +969,25 @@ if (typeof module !== "undefined") module.exports = DN2;
           if (!/no answer/.test(String(x.message)) || round >= 2) throw x;
           hiccups++;
           log(`${what}: the instrument went quiet, waiting for it`);
+          gentle = true;
           const until = Date.now() + 45000;
-          for (;;) {
+          for (let asks = 0, reopened = 0; ;) {
             st.textContent = `waiting for the instrument (${n}/${rows.length})`;
             await new Promise(r => setTimeout(r, 1500));
-            try { await call(C.CMD.HELLO, [], 2000, 1); break; }
-            catch (y) { if (Date.now() > until) { y.gone = true; throw y; } }
+            try {
+              await call(C.CMD.HELLO, [], 2000, 1);
+              log(reopened ? "The instrument answers again, after this computer's MIDI ports were reopened." : "The instrument answers again.");
+              break;
+            } catch (y) {
+              if (Date.now() > until) { y.gone = true; throw y; }
+              /* 2026-12-23 (b): the computer's side of the port may be what is stuck: close and reopen it, at most three times */
+              if (++asks % 3 === 0 && reopened < 3) {
+                reopened++;
+                const reopen = (async () => { await inp.close(); await out.close(); await inp.open(); await out.open(); })();
+                try { await Promise.race([reopen, new Promise((_, no) => setTimeout(() => no(new Error("timed out")), 4000))]); }
+                catch (z) { log(`The MIDI ports could not be reopened: ${String(z.message || z)}`); }
+              }
+            }
           }
         }
       }
@@ -994,6 +1007,7 @@ if (typeof module !== "undefined") module.exports = DN2;
           if (!p.length) throw new Error("an empty answer");
           body.set(p.subarray(0, Math.min(p.length, bytes - o)), o);
           o += p.length; done += p.length;
+          if (gentle) await new Promise(r => setTimeout(r, 4));   /* after a silent stretch: a breath between asks */
           if ((o & 0x3FFF) < 128) st.textContent = `exporting ${n}/${rows.length} · ${Math.round(100 * done / Math.max(total, 1))}%`;
         }
         if (DN2.adler(body) !== sum) { failed++; log(`${e.name}: its check did not match, not saved (export it again)`); continue; }
