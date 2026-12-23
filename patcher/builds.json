@@ -1,5 +1,19 @@
 [
  {
+  "version": "1.16",
+  "name": "VOWELS",
+  "sha256": "de031df44a9d7a08bc7d8e0e822d4fce951a5393c51f0ae72dd306a363a3712a",
+  "zip": "dnfw-v1.16.zip",
+  "inputs": [
+   "dn2",
+   "dt2",
+   "md",
+   "mnm"
+  ],
+  "zip_sha256": "5dc55d795551c1904bc6086ee3143708167a6abe436b9fa9acb6ce971cc967d5",
+  "file": "DN2mod_v1.16_VOWELS_OS1.11.syx"
+ },
+ {
   "version": "1.15",
   "name": "MACROS",
   "sha256": "d64899a3b1fb2d35694863d57dff43f083c1d5b39088c6dc54da99cdd9f8b121",
