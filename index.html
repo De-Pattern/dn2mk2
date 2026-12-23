@@ -959,16 +959,39 @@ if (typeof module !== "undefined") module.exports = DN2;
     const zipFiles = [], total = rows.reduce((a, e) => a + 2 * e.frames, 0);
     let done = 0, n = 0, failed = 0;
     const safe = x => (x || "").replace(/[\\/:*?"<>|]/g, "_").trim() || "SAMPLE";
+    /* 2026-12-23: a silent stretch no longer ends the export. Reading changes nothing on the instrument, so after
+     * a lost answer: wait, ask HELLO until it speaks again (45 s at most), and go on from the same byte */
+    let hiccups = 0, lost = -1;
+    const steady = async (cmd, payload, what) => {
+      for (let round = 0; ; round++) {
+        try { return await call(cmd, payload, 5000); }
+        catch (x) {
+          if (!/no answer/.test(String(x.message)) || round >= 2) throw x;
+          hiccups++;
+          log(`${what}: the instrument went quiet, waiting for it`);
+          const until = Date.now() + 45000;
+          for (;;) {
+            st.textContent = `waiting for the instrument (${n}/${rows.length})`;
+            await new Promise(r => setTimeout(r, 1500));
+            try { await call(C.CMD.HELLO, [], 2000, 1); break; }
+            catch (y) { if (Date.now() > until) { y.gone = true; throw y; } }
+          }
+        }
+      }
+    };
     try {
       for (const e of rows) {
         n++;
-        const ent = (await call(C.LIB.ENTRY, [e.k & 255, e.k >> 8], 5000)).payload;
+        let at = 0;
+        try {
+        const ent = (await steady(C.LIB.ENTRY, [e.k & 255, e.k >> 8], e.name)).payload;
         const dv = new DataView(ent.buffer, ent.byteOffset, ent.length);
         const frames = dv.getUint32(4, true), ratio = dv.getFloat32(8, true), fmt = ent[12], sum = dv.getUint32(16, true) >>> 0;
         const bytes = frames * (fmt ? 2 : 4), body = new Uint8Array(bytes);
         for (let o = 0; o < bytes;) {
-          const p = (await call(C.LIB.READ, [e.k & 255, e.k >> 8, ...DN2.le32(o)], 5000)).payload;
-          if (!p.length) throw new Error(`${e.name}: the instrument stopped answering at byte ${o}`);
+          at = o;
+          const p = (await steady(C.LIB.READ, [e.k & 255, e.k >> 8, ...DN2.le32(o)], `${e.name}, byte ${o}`)).payload;
+          if (!p.length) throw new Error("an empty answer");
           body.set(p.subarray(0, Math.min(p.length, bytes - o)), o);
           o += p.length; done += p.length;
           if ((o & 0x3FFF) < 128) st.textContent = `exporting ${n}/${rows.length} · ${Math.round(100 * done / Math.max(total, 1))}%`;
@@ -993,15 +1016,20 @@ if (typeof module !== "undefined") module.exports = DN2;
           await w.write(wav); await w.close();
         } else zipFiles.push({ name: [...parts, name].join("/"), data: wav });
         log(`${[...parts, e.name].join("/")}: exported`);
+        } catch (x) {                             /* one sample that fails is named and passed over; a silent instrument ends it */
+          if (x && x.gone) { lost = n - 1 - failed; log(`${e.name}: the instrument has not answered for 45 seconds (stopped at byte ${at}). ${lost} exported. Load an empty project on it, press Connect and export the rest.`); break; }
+          failed++; log(`${e.name}: not exported, at byte ${at}: ${String(x.message || x)}`);
+        }
       }
+      if (hiccups) log(`The instrument went quiet ${hiccups} time(s) on the way.`);
       if (!root && zipFiles.length) {
         const zip = DN2.zipStore(zipFiles), a = document.createElement("a");
         a.href = URL.createObjectURL(new Blob([zip], { type: "application/zip" }));
         a.download = `rift-drive-export-${new Date().toISOString().slice(0, 10)}.zip`;
         document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 60000);
       }
-      st.textContent = failed ? `exported ${rows.length - failed}, ${failed} failed` : `exported ${rows.length}`;
-      st.className = failed ? "pill warn" : "pill ok";
+      st.textContent = lost >= 0 ? `stopped: exported ${lost} of ${rows.length}` : failed ? `exported ${rows.length - failed}, ${failed} failed` : `exported ${rows.length}`;
+      st.className = lost >= 0 ? "pill bad" : failed ? "pill warn" : "pill ok";
     } catch (x) { st.textContent = "export failed"; st.className = "pill bad"; log(String(x.message || x)); }
     busy = false; refresh();
   }
