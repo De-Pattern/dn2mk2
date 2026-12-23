@@ -1,5 +1,5 @@
 {
-  "name": "transmit", "productName": "Transmit", "version": "0.1.4", "description": "Moves samples between a computer and a Digitone II running RIFT or the DN2 mod", "main": "src/main.js", "author": "De-Pattern", "license": "AGPL-3.0-or-later", "private": true,
+  "name": "transmit", "productName": "Transmit", "version": "0.1.5", "description": "Moves samples between a computer and a Digitone II running RIFT or the DN2 mod", "main": "src/main.js", "author": "De-Pattern", "license": "AGPL-3.0-or-later", "private": true,
   "scripts": { "start": "electron .", "demo": "electron . --demo", "test": "node --test test/link.test.js", "art": "python3 scripts/art.py 11", "win": "electron-builder --win portable --x64" },
   "devDependencies": { "electron": "45.8.2", "electron-builder": "26.18.0" },
   "build": { "appId": "io.github.de-pattern.dn2-transmit", "files": ["src/**/*", "build/icon.png", "package.json"], "electronVersion": "45.8.2", "win": { "icon": "build/icon.png", "target": ["portable"] }, "portable": { "artifactName": "Transmit-${version}.exe" } }
