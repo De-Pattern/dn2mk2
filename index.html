@@ -750,6 +750,8 @@ if (typeof module !== "undefined") module.exports = DN2;
       out = midi.outputs.get($("outSel").value); inp = midi.inputs.get($("inSel").value);
       if (!out || !inp) throw new Error("pick the Digitone II's ports");
       inp.onmidimessage = e => {
+        midiIn.any++;
+        if (e.data[0] === 0xF0 && e.data[1] === 0x7E && e.data[3] === 6 && e.data[4] === 2) midiIn.id++;
         const r = DN2.parse(e.data);
         if (r && waiting && r.seq === waiting.seq && r.cmd === (waiting.cmd | 0x80)) { const w = waiting; waiting = null; clearTimeout(w.timer); w.resolve(r); }
       };
@@ -945,6 +947,8 @@ if (typeof module !== "undefined") module.exports = DN2;
    * folders (with everything inside them) copied to a folder the user picks, each as a WAV in its folder's
    * path. Read only on the instrument (ENTRY 39, READ 38: 128 bytes a reply, each sample checked against its
    * entry's adler). Without a folder picker (not Chrome/Edge), one .zip */
+  const midiIn = { any: 0, id: 0 };   /* 2026-12-23 (d): what comes in at all, and answers to the standard identity request (stock's own code) */
+  const askIdentity = () => { try { out.send(Uint8Array.from([0xF0, 0x7E, 0x7F, 6, 1, 0xF7])); } catch (x) { /* the port is closed */ } };
   const partExport = new Map();   /* 2026-12-23 (c): a sample cut off by a silent instrument: what was read of it, while this page stays open */
   async function libExport() {
     const lr = dev && dev.lib, st = $("sendState"), btn = $("libExportBtn");
@@ -971,16 +975,20 @@ if (typeof module !== "undefined") module.exports = DN2;
           hiccups++;
           log(`${what}: the instrument went quiet, waiting for it`);
           gentle = true;
-          const until = Date.now() + 45000;
+          const until = Date.now() + 45000, seen = { ...midiIn };
           for (let asks = 0, reopened = 0; ;) {
             st.textContent = `waiting for the instrument (${n}/${rows.length})`;
+            askIdentity();
             await new Promise(r => setTimeout(r, 1500));
             try {
               await call(C.CMD.HELLO, [], 2000, 1);
               log(reopened ? "The instrument answers again, after this computer's MIDI ports were reopened." : "The instrument answers again.");
               break;
             } catch (y) {
-              if (Date.now() > until) { y.gone = true; throw y; }
+              if (Date.now() > until) {
+                log(`For the bug report: identity before ${idWorks ? "answered" : "not answered"}, while silent ${midiIn.id > seen.id ? "answered" : "not answered"}; ${midiIn.any - seen.any} MIDI message(s) came in while silent.`);
+                y.gone = true; throw y;
+              }
               /* 2026-12-23 (b): the computer's side of the port may be what is stuck: close and reopen it, at most three times */
               if (++asks % 3 === 0 && reopened < 3) {
                 reopened++;
@@ -993,6 +1001,9 @@ if (typeof module !== "undefined") module.exports = DN2;
         }
       }
     };
+    const id0 = midiIn.id;
+    askIdentity(); await new Promise(r => setTimeout(r, 600));
+    const idWorks = midiIn.id > id0;          /* does this instrument answer it while all is well? */
     try {
       for (const e of rows) {
         n++;
