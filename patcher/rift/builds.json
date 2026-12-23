@@ -1,5 +1,20 @@
 [
  {
+  "version": "0.62-t13",
+  "name": "NEWENGINES",
+  "sha256": "5da04fc700ade1f0d911fb74520fe5251b44dc9a86fb4e0e4773b7ea0294e96b",
+  "zip": "dnfw-v0.62-t13.zip",
+  "inputs": [
+   "dn2",
+   "dt2",
+   "md",
+   "mnm"
+  ],
+  "zip_sha256": "fa836550af42e2ac77a62258ea8b3f28d11e9a7fea7ec5eba4edea44c3fdb9f1",
+  "file": "RIFT_v0.62-t13_NEWENGINES_OS1.11.syx",
+  "test": true
+ },
+ {
   "version": "0.62-t10",
   "name": "TRUETUNE",
   "sha256": "1cb71f2c9b98433b8bc86527ec79e7108fee8e2a4ad30f882a209dedda4cdd2c",
