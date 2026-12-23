@@ -27,6 +27,12 @@ body { margin: 0; background: var(--bg); color: var(--text);
 main { max-width: 980px; margin: 0 auto; padding: 20px 16px 60px; }
 h1 { font: 600 20px/1.2 ui-monospace, "SF Mono", Consolas, monospace; letter-spacing: .04em; margin: 0 0 4px; }
 .sub { color: var(--dim); margin: 0 0 18px; }
+/* Transmit, the desktop app: its icon at the top, as on the patcher page */
+.top { display: flex; align-items: flex-start; gap: 28px; } .top > div { flex: 1; min-width: 0; }
+.getapp { display: flex; align-items: center; gap: 12px; flex: none; margin-bottom: 16px; color: var(--text); text-decoration: none; }
+.getapp img { display: block; border-radius: 13px; border: 1px solid var(--line); transition: transform .18s; } .getapp:hover img { transform: translateY(-2px); }
+.getapp b, .getapp small { display: block; white-space: nowrap; } .getapp small { color: var(--dim); font-size: 12px; } .getapp:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; border-radius: 13px; }
+@media (max-width: 640px) { .top { flex-direction: column; gap: 0; } }
 section { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; margin-bottom: 14px; }
 section h2 { font: 600 12px/1 ui-monospace, Consolas, monospace; letter-spacing: .12em; text-transform: uppercase; color: var(--dim); margin: 0 0 12px; }
 .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
@@ -126,8 +132,12 @@ label.proj-only { max-width: 100%; }
 </head>
 <body>
 <main>
+  <header class="top"><div>
   <h1>DN2 SAMPLE IMPORT</h1>
-  <p class="sub">For the Digitone II sampler mod (v0.22 or later; the +Drive library: v0.31 or later). Chrome or Edge; USB CONFIG on the instrument set to USB MIDI or Overbridge. Close Elektron Transfer first.</p>
+  <p class="sub">For the Digitone II sampler mod (v0.22 or later; the +Drive library: v0.31 or later). Chrome or Edge; USB CONFIG on the instrument set to USB MIDI or Overbridge. Close Elektron Transfer first.</p></div>
+  <a class="getapp" href="https://github.com/De-Pattern/dn2mk2/releases/latest" target="_blank" rel="noopener" title="Transmit for Windows: moves samples and folders between your computer and the Digitone II, both ways">
+    <img src="icons/transmit.jpg" width="60" height="60" alt="Transmit" onerror="this.remove()"><span><b>Get the app</b><small>For Windows</small></span></a>
+  </header>
 
   <section>
     <h2>1 · Instrument</h2>
