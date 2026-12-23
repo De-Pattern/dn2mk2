@@ -945,6 +945,7 @@ if (typeof module !== "undefined") module.exports = DN2;
    * folders (with everything inside them) copied to a folder the user picks, each as a WAV in its folder's
    * path. Read only on the instrument (ENTRY 39, READ 38: 128 bytes a reply, each sample checked against its
    * entry's adler). Without a folder picker (not Chrome/Edge), one .zip */
+  const partExport = new Map();   /* 2026-12-23 (c): a sample cut off by a silent instrument: what was read of it, while this page stays open */
   async function libExport() {
     const lr = dev && dev.lib, st = $("sendState"), btn = $("libExportBtn");
     if (busy || !lr || dev.proto < 12) { log("Exporting from the +Drive needs RIFT v0.59 or later on the instrument."); return; }
@@ -961,7 +962,7 @@ if (typeof module !== "undefined") module.exports = DN2;
     const safe = x => (x || "").replace(/[\\/:*?"<>|]/g, "_").trim() || "SAMPLE";
     /* 2026-12-23: a silent stretch no longer ends the export. Reading changes nothing on the instrument, so after
      * a lost answer: wait, ask HELLO until it speaks again (45 s at most), and go on from the same byte */
-    let hiccups = 0, lost = -1, gentle = false;
+    let hiccups = 0, lost = -1, gentle = partExport.size > 0;
     const steady = async (cmd, payload, what) => {
       for (let round = 0; ; round++) {
         try { return await call(cmd, payload, 5000); }
@@ -995,21 +996,25 @@ if (typeof module !== "undefined") module.exports = DN2;
     try {
       for (const e of rows) {
         n++;
-        let at = 0;
+        let at = 0, part = null;
         try {
         const ent = (await steady(C.LIB.ENTRY, [e.k & 255, e.k >> 8], e.name)).payload;
         const dv = new DataView(ent.buffer, ent.byteOffset, ent.length);
         const frames = dv.getUint32(4, true), ratio = dv.getFloat32(8, true), fmt = ent[12], sum = dv.getUint32(16, true) >>> 0;
-        const bytes = frames * (fmt ? 2 : 4), body = new Uint8Array(bytes);
-        for (let o = 0; o < bytes;) {
+        const bytes = frames * (fmt ? 2 : 4), key = [e.k, e.name, bytes, sum].join("|");
+        part = partExport.get(key) || { key, at: 0, body: new Uint8Array(bytes) };
+        const body = part.body;
+        if (part.at) { log(`${e.name}: going on from byte ${part.at}`); done += part.at; }
+        for (let o = part.at; o < bytes;) {
           at = o;
           const p = (await steady(C.LIB.READ, [e.k & 255, e.k >> 8, ...DN2.le32(o)], `${e.name}, byte ${o}`)).payload;
           if (!p.length) throw new Error("an empty answer");
           body.set(p.subarray(0, Math.min(p.length, bytes - o)), o);
-          o += p.length; done += p.length;
+          o += p.length; done += p.length; part.at = o;
           if (gentle) await new Promise(r => setTimeout(r, 4));   /* after a silent stretch: a breath between asks */
           if ((o & 0x3FFF) < 128) st.textContent = `exporting ${n}/${rows.length} · ${Math.round(100 * done / Math.max(total, 1))}%`;
         }
+        partExport.delete(key);
         if (DN2.adler(body) !== sum) { failed++; log(`${e.name}: its check did not match, not saved (export it again)`); continue; }
         const rate = Math.round((ratio > 0 && ratio < 8 ? ratio : 1) * C.DSP_RATE);
         let wav;
@@ -1031,7 +1036,9 @@ if (typeof module !== "undefined") module.exports = DN2;
         } else zipFiles.push({ name: [...parts, name].join("/"), data: wav });
         log(`${[...parts, e.name].join("/")}: exported`);
         } catch (x) {                             /* one sample that fails is named and passed over; a silent instrument ends it */
-          if (x && x.gone) { lost = n - 1 - failed; log(`${e.name}: the instrument has not answered for 45 seconds (stopped at byte ${at}). ${lost} exported. Load an empty project on it, press Connect and export the rest.`); break; }
+          if (x && x.gone) { lost = n - 1 - failed; if (part && part.at) partExport.set(part.key, part);
+            log(`${e.name}: the instrument has not answered for 45 seconds (stopped at byte ${at}). ${lost} exported.`);
+            log("Keep this page open. Unplug the USB cable, plug it back in, press Connect and export again: it goes on from that byte."); break; }
           failed++; log(`${e.name}: not exported, at byte ${at}: ${String(x.message || x)}`);
         }
       }
