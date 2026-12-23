@@ -1,5 +1,20 @@
 [
  {
+  "version": "0.62-t10",
+  "name": "TRUETUNE",
+  "sha256": "1cb71f2c9b98433b8bc86527ec79e7108fee8e2a4ad30f882a209dedda4cdd2c",
+  "zip": "dnfw-v0.62-t10.zip",
+  "inputs": [
+   "dn2",
+   "dt2",
+   "md",
+   "mnm"
+  ],
+  "zip_sha256": "ac58b4cd1b7fc50d1f31dee4478608a66e0387835967bedb540e853160361aaa",
+  "file": "RIFT_v0.62-t10_TRUETUNE_OS1.11.syx",
+  "test": true
+ },
+ {
   "version": "0.62-t9",
   "name": "TRUEDASH",
   "sha256": "2ff3e2cbd38057e408be62bbb71a826fc4ee8f8a14c04ecf67235de6a304c020",
