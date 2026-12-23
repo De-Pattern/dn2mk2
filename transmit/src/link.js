@@ -142,7 +142,7 @@
     /* a sample's frames; part: { at, body } kept by the caller, so a stop costs nothing */
     async entry(k, cancel) {
       const p = await this.link.ask(L.ENTRY, u16(k), { cancel }), d = new DataView(p.buffer, p.byteOffset, p.length), frames = d.getUint32(4, true), ratio = d.getFloat32(8, true), fmt = p[12];
-      return { k, sector: d.getUint32(0, true), frames, fmt, sum: d.getUint32(16, true), bytes: frames * (fmt ? 2 : 4), rate: Math.round((ratio > 0 && ratio < 8 ? ratio : 1) * C.DSP_RATE) };
+      return { k, sector: d.getUint32(0, true), frames, fmt, sum: d.getUint32(16, true), bytes: frames * (fmt === C.FMT_I16 ? 2 : 4), rate: Math.round((ratio > 0 && ratio < 8 ? ratio : 1) * C.DSP_RATE) };
     }
     async pull(ent, part, { progress, cancel, keep } = {}) {
       while (part.at < ent.bytes) {
@@ -162,6 +162,17 @@
       for (let i = 0; i < ent.frames; i++) v.setInt16(2 * i, Math.max(-32768, Math.min(32767, Math.round(f.getFloat32(4 * i, true) * 32767))), true);
       return DN2.wavBytes(pcm, 1, ent.rate);
     }
+    /* does this firmware take stereo (format 2: L R a frame)? A two-frame send of it: 8 bytes on a stereo build, 4 or none
+     * on the others, which refuse the write. Given up before anything is written to the +Drive; asked once a connection */
+    async stereo(cancel) {
+      if (this.st != null) return this.st;
+      try { await this.link.ask(L.BEGIN, DN2.libBegin(2, 0, C.DSP_RATE, "STEREO?", C.FMT_I16S), { timeout: 10000, cancel }); }
+      catch (e) { if (!(e instanceof Refused)) throw e; if (e.status === 2) throw new Error("no room on the +Drive, or a recording is going in"); return this.st = false; }
+      let yes = false;
+      try { await this.link.ask(L.WRITE, [...DN2.le32(0), ...Array(8).fill(0)], { timeout: 5000, cancel }); yes = true; }
+      catch (e) { if (!(e instanceof Refused)) throw e; yes = e.payload && e.payload[0] === 8; } finally { await this.abort().catch(() => {}); }
+      return this.st = yes;
+    }
     /* frames onto the +Drive. A lost answer: ask where it wants the next byte and go on from there */
     async push({ data, frames, rate, fmt, name, folder }, { progress, cancel } = {}) {
       if (this.free != null && data.length > this.free) throw new Error("not enough room on the +Drive");
@@ -169,7 +180,7 @@
         const b = await this.link.ask(L.BEGIN, DN2.libBegin(frames, folder, rate, name, fmt), { timeout: 10000, cancel }).catch(e => { throw e instanceof Refused ? new Error(e.status === 2 ? "no room on the +Drive, or a recording is going in" : "the instrument refused the sample") : e; });
         const k = (b[0] | b[1] << 8 | b[2] << 16 | b[3] << 24) >>> 0;
         try {
-          let o = 0, again = false;
+          let o = 0, again = false, same = 0;
           while (o < data.length) {
             if (cancel && cancel.now) throw new Cancelled();
             const end = Math.min(o + 512, data.length);
@@ -181,6 +192,7 @@
             });
             if (r.status === 3) throw new Error("the +Drive refused the write");
             const at = r.payload.length >= 4 ? (r.payload[0] | r.payload[1] << 8 | r.payload[2] << 16 | r.payload[3] << 24) >>> 0 : NaN;
+            if (at === o && ++same > 20) throw new Error("the instrument does not take this sample"); if (at === end) same = 0;
             if (at === end || at === o) o = at; else { again = true; break; }
             progress && progress(o, data.length);
           }

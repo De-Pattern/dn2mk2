@@ -3,13 +3,13 @@
 (function (root, make) { if (typeof module !== "undefined" && module.exports) module.exports = make(require("./core.js")); else root.SIM = make(DN2); })(this, (DN2) => {
   const NF = 128, CAP = 16384, NAME = 36, FB = 32;
   return class Sim {
-    constructor({ proto = 12, stall = 0, lose = 0, delay = 0, sectors = 0x2000000 } = {}) {
-      Object.assign(this, { proto, stall, lose, delay, sectors, n: 0, dead: false, onmessage: null, reopens: 0 });
+    constructor({ stereo = false, proto = 12, stall = 0, lose = 0, delay = 0, sectors = 0x2000000 } = {}) {
+      Object.assign(this, { stereo, proto, stall, lose, delay, sectors, n: 0, dead: false, onmessage: null, reopens: 0 });
       this.fold = Array(NF).fill(""); this.par = Array(NF).fill(-1); this.fold[0] = "INCOMING"; this.fold[1] = "RECORDED";
       this.e = new Map(); this.w = null; this.next = 4096;
     }
     folder(parent, name) { let f = this.fold.findIndex((x, g) => x === name && this.par[g] === parent); if (f < 0) { f = this.fold.findIndex(x => !x); if (f < 0) return -1; this.fold[f] = name; this.par[f] = parent; } return f; }
-    add(folder, name, data, ratio = 1, fmt = 1) { let k = 0; while (this.e.has(k)) k++; const frames = data.length / 2; this.e.set(k, { frames, folder, name, data, ratio, fmt, sum: DN2.adler(data), sector: this.next }); this.next += Math.ceil(data.length / 512); return k; }
+    add(folder, name, data, ratio = 1, fmt = 1) { let k = 0; while (this.e.has(k)) k++; const frames = data.length / (fmt === 2 ? 4 : 2); this.e.set(k, { frames, folder, name, data, ratio, fmt, sum: DN2.adler(data), sector: this.next }); this.next += Math.ceil(data.length / 512); return k; }
     depth(f) { let d = 0; for (let g = f; g >= 0; g = this.par[g]) d++; return d; }
     replug() { this.dead = false; this.n = 0; }
     async reopen() { this.reopens++; return true; }
@@ -44,7 +44,7 @@
           const frames = u32(0), fmt = a[4], folder = a[5]; if (!frames || !this.fold[folder]) return [2, []];
           const d = new DataView(Uint8Array.from(a.slice(6, 10)).buffer);
           let k = 0; while (this.e.has(k)) k++;
-          this.w = { k, frames, fmt, folder, ratio: d.getFloat32(0, true), name: s(a.slice(10)).slice(0, NAME - 1), at: 0, data: new Uint8Array(frames * 2) }; return [0, [...le(k), ...le(this.next)]];
+          this.w = { k, frames, fmt, folder, ratio: d.getFloat32(0, true), name: s(a.slice(10)).slice(0, NAME - 1), at: 0, data: new Uint8Array(frames * (fmt === 2 && this.stereo ? 4 : 2)) }; return [0, [...le(k), ...le(this.next)]];
         }
         case 19: {
           const at = u32(0), d = a.slice(4), w = this.w;

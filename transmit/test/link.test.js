@@ -36,3 +36,9 @@ test("folders: make, rename with everything in them, move, delete whole", async 
 });
 test("a name already there is refused before anything moves", async () => { const { d, sim, f } = await rig(); await d.makeFolder(-1, "PERC"); const was = JSON.stringify(sim.fold); await assert.rejects(d.renameFolder(f, "perc"), /already there/); assert.equal(JSON.stringify(sim.fold), was); });
 test("a damaged export is refused", async () => { const { d, sim } = await rig(); sim.e.get(0).sum ^= 1; const e = await d.entry(0); await assert.rejects(d.pull(e, { at: 0, body: new Uint8Array(e.bytes) }), /did not match/); });
+test("stereo: asked of the firmware once, sent and read back whole; refused by a mono one with nothing left behind", async () => {
+  const { d, sim, f } = await rig(), n = sim.e.size; assert.equal(await d.stereo(), false); assert.equal(sim.w, null); assert.equal(sim.e.size, n);
+  await assert.rejects(d.push({ data: noise(8000), frames: 2000, rate: 48000, fmt: 2, name: "st", folder: f }), /does not take/); assert.equal(sim.w, null); assert.equal(sim.e.size, n);
+  sim.stereo = true; d.st = null; assert.equal(await d.stereo(), true); assert.equal(sim.w, null); assert.equal(sim.e.size, n); const data = noise(8000), k = await d.push({ data, frames: 2000, rate: 48000, fmt: 2, name: "st", folder: f });
+  const e = await d.entry(k), b = await d.pull(e, { at: 0, body: new Uint8Array(e.bytes) }); assert.equal(e.bytes, 8000); assert.deepEqual(b, data); const w = DN2.readWav(Drive.wav(e, b).buffer); assert.equal(w.frames.length, 2000); assert.ok(w.L && w.R);
+});
