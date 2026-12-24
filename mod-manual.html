@@ -229,13 +229,24 @@ ol{padding-left:22px}
 <p><b>BUF</b> selects the buffer that the track records into and plays. Each buffer takes four detents. A trig with BUF parameter locked plays the locked buffer.</p>
 <p>When you select FLEX in MACHINE SEL, the trig LEN of the track is set to INF, so a trig plays the whole take.</p>
 <p>Other sample machines can also play a buffer. Turn SAMP past 127 to reach B1–B8.</p>
+<h4 id="flex-first">YOUR FIRST RECORDING</h4>
+<ol>
+<li>Choose a track for the recording. Press <span class="k">FUNC</span> + <span class="k">SYN</span> and select FLEX.</li>
+<li>Press <span class="k">FUNC</span> + <span class="k">VOICE</span> to open FLEX REC. Press <span class="k">RIGHT</span> for REC SETUP. Turn <b>SRC</b> to what you want to record: IN (the setting on a new FLEX track), MAIN or a track. Check that <b>ARM</b> is ON.</li>
+<li>Press <span class="k">LEFT</span> for REC TRIGS. Press <span class="k">[TRIG 1]</span>. The key lights yellow: the recorder will record once, from step 1.</li>
+<li>Press <span class="k">PLAY</span>. With R.LEN at MAX the take is one pass of the pattern long. When it is done, the left column shows READY and the length of the take.</li>
+<li>Close FLEX REC with <span class="k">NO</span>. Place a normal trig on step 1 of the FLEX track to hear the take.</li>
+<li>To record again, open FLEX REC and press <span class="k">YES</span> twice quickly.</li>
+</ol>
+<p>To play the same take on another sample machine, turn its SAMP past the last sample, to the buffers B1–B8.</p>
+<p>If nothing is recorded, check the color of the recorder trig. Dim yellow means that the one-shot is spent: press <span class="k">YES</span> twice quickly. To record on every pass instead, press <span class="k">FUNC</span> + <span class="k">[TRIG]</span>, which places a red trig.</p>
 <div class="box"><b>Note.</b> The buffers are stored in RAM, so the takes are lost when you turn the Digitone II off. To keep a take, save it as a sample. For more information, see <a href="#s8-2">"8.2 FLEX REC"</a>.</div>
 <h3 id="s8-2">8.2 FLEX REC</h3>
 <p>Press <span class="k">FUNC</span> + <span class="k">VOICE</span> on a FLEX track to open FLEX REC. The menu has two pages. Press <span class="k">LEFT</span> or <span class="k">RIGHT</span> to change page. While the menu is open, the page LEDs show the current page.</p>
 <h4>REC TRIGS</h4>
 <p>This page shows the 16 steps of the current pattern page.</p>
 <ul>
-<li>Press a <span class="k">[TRIG]</span> key to place a one-shot recorder trig. It records once and is then spent.</li>
+<li>Press a <span class="k">[TRIG]</span> key to place a one-shot recorder trig. It records once and is then spent. When one one-shot of a track fires, all one-shots of that track are spent. Press <span class="k">YES</span> twice quickly to arm them again. Loading a project also arms them.</li>
 <li>Press <span class="k">FUNC</span> + <span class="k">[TRIG]</span> to place a recorder trig that records on every pass.</li>
 </ul>
 <p>The <span class="k">[TRIG]</span> keys light red for every-pass trigs and yellow for one-shot trigs. A spent one-shot trig lights dim yellow.</p>
