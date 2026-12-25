@@ -35,6 +35,7 @@ h1 { font: 700 clamp(38px, 6vw, 78px)/.98 var(--sans); letter-spacing: -.015em; 
 .stepbox { border: 0; border-top: 1px solid var(--line); border-radius: 0; background: none; margin: 0; padding: 22px 26px 24px; }
 #xfer.stepbox { border: 0; border-top: 1px solid var(--line); border-radius: 0; background: none; padding: 22px 26px 24px; }
 .stepbox h3 { font: 600 17px/1.2 var(--sans); margin: 0 0 14px; }
+.share { display: flex; flex-wrap: wrap; gap: 14px 28px; align-items: center; } .share > div { flex: 1 1 340px; } .share h3 { margin: 0 0 4px; } .share .note { margin: 0; }
 .duo { display: grid; grid-template-columns: 1fr 1fr; } .duo .stepbox + .stepbox { border-left: 1px solid var(--line); }
 select, button, input[type=text], input[type=number] { background: #121316; border-color: var(--line2); min-height: 38px; } button:hover:not(:disabled), select:hover { border-color: var(--text); }
 button.primary { background: #f4f3ef; border-color: #f4f3ef; color: #0a0b0c; font-weight: 700; padding: 8px 18px; } button.primary:hover:not(:disabled) { background: #fff; }
@@ -63,13 +64,14 @@ html = hd + fonts + "<style>" + css + NEW + "</style>\n</head>\n<body>\n<div cla
     <a class="getapp" href="https://github.com/De-Pattern/dn2mk2/releases/latest" target="_blank" rel="noopener" title="Transmit for Windows: moves samples and folders between your computer and the Digitone II, both ways">
       <img src="icons/transmit.jpg?v=3" width="44" height="44" alt="" onerror="this.remove()"><span><b>Get the Transmit app</b><small>For Windows</small></span></a></nav>
   <header class="hero" id="top"><h1>Samples in.<br>Patches out.</h1>
-    <p>Send your own samples to a Digitone II running DN2 mk2 or RIFT, straight from Chrome or Edge over USB. Next up is Mycel, for trading patches with everyone else who plays one.</p></header>
+    <p>Send your own samples to a Digitone II running DN2 mk2 or RIFT, and trade patches with everyone else who plays one. It all runs in Chrome or Edge, over USB.</p></header>
 
-  <section class="panel online" id="mycel"><div class="ph"><div><h2>Mycel</h2><p>One shared map of everybody's RIFT patches. Pick a node, load it straight into a track, keep it if you like it.</p></div><span class="soon">Preview with made-up patches</span></div>
-    <iframe src="mycel.html?embed" title="Mycel, the shared patch map: a preview" loading="lazy"></iframe></section>
+  <section class="panel online" id="mycel"><div class="ph"><div><h2>Mycel</h2><p>One shared map of everybody's patches, for RIFT and DN2 mk2. Pick a node, listen, load it straight into a track, and save it on the Digitone if you like it.</p></div></div>
+    <iframe src="mycel.html?embed" title="Mycel, the shared patch map"></iframe></section>
 
   <section class="panel" id="import"><div class="ph"><div><h2>Sample Import</h2><p>For DN2 mk2 or RIFT, any recent version. Set USB CONFIG on the instrument to USB MIDI or Overbridge, and close Elektron Transfer first.</p></div></div>
     <div class="stepbox">{head(inner(sec[0]), "1. Connect the instrument")}</div>
+    <div class="stepbox online share"><div><h3>Share a patch</h3><p class="note">Send the sound on any track to Mycel, the shared map above. Your name goes on it.</p></div><button class="primary" id="toMycel" type="button">Send a patch to Mycel</button></div>
     {head(xf, "2. Choose and send")}
     <div class="duo"><div class="stepbox">{head(inner(sec[2]), "3. Memory")}</div>
     <div class="stepbox">{head(inner(sec[3]), "4. Transfers")}</div></div>
@@ -79,7 +81,8 @@ html = hd + fonts + "<style>" + css + NEW + "</style>\n</head>\n<body>\n<div cla
   </section>
   <footer>Unofficial: not made or supported by Elektron. Your files go straight to the instrument, not to a server. <a href="index.html" download="DN2-Sample-Import.html">Keep a copy of this page for offline use</a></footer>
 </main>
-<script>if (location.protocol === "file:") document.querySelectorAll(".online").forEach(e => e.remove());</script>
+<script>if (location.protocol === "file:") document.querySelectorAll(".online").forEach(e => e.remove());
+else document.getElementById("toMycel").onclick = () => {{ const f = document.querySelector("#mycel iframe"); document.getElementById("mycel").scrollIntoView(); f.contentWindow.postMessage("mycel-drop", location.origin); }};</script>
 
 ''' + scripts
 assert html.endswith(scripts)

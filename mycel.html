@@ -1,7 +1,7 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><title>Mycel preview</title>
+<html lang="en"><head><meta charset="utf-8"><title>Mycel</title>
 <meta name="robots" content="noindex">
-<meta name="claude:search" content="An interactive prototype of a community patch pool for Digitone II firmware. Patches hang as nodes on a 3D branching map that can be dragged, zoomed and searched; picking one opens its card with a track picker and a Load button. Dark, minimal, technical look. Sample data only; it does not talk to an instrument.">
+<meta name="claude:search" content="A community patch pool for Digitone II firmware. Patches hang as nodes on a 3D branching map that can be dragged, zoomed and searched; picking one opens its card with a track picker and a Load button. Dark, minimal, technical look.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -28,71 +28,54 @@ h1{font:600 15px/1 var(--mono);margin:0 6px 0 0}
 dialog{background:var(--panel);color:var(--ink);border:1px solid var(--line2);border-radius:12px;padding:22px;width:min(420px,calc(100vw - 32px))}dialog::backdrop{background:rgba(4,5,6,.72)}dialog h2{margin:0 0 6px;font-size:22px}dialog p{color:var(--dim);margin:0 0 14px;font-size:14px}label{display:block;font-size:14px;margin:12px 0 5px}
 @media(max-width:700px){header{padding:10px 12px;gap:8px}.sp{display:none}.sr{flex:1 1 120px}h1{width:100%}#foot{left:12px;bottom:70px}#zoom{right:12px;left:12px;bottom:12px}#card{left:0;right:0;top:auto;bottom:0;width:auto;max-height:64%;border-radius:14px 14px 0 0}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
-.em body{background:none}.em h1{display:none}.em canvas{touch-action:pan-y}</style><script>if(location.search==="?embed")document.documentElement.className="em"</script></head><body>
+.who{display:flex;align-items:center;gap:8px;margin:0;color:var(--dim)}.who input{width:150px}#st.on{color:var(--teal);border-color:var(--teal)}.bad{color:#ef8a7a!important}#ds{font-size:14px;color:var(--teal);min-height:21px}dialog .sm{margin:10px 0 14px;font-size:13px}#hl{position:fixed;z-index:2;left:18px;bottom:62px;display:flex;align-items:center;gap:9px;margin:0;cursor:pointer;min-height:30px}#hl input{width:18px;height:18px;min-height:0;padding:0;accent-color:#ecebe7}dialog{max-height:calc(100vh - 20px);overflow:auto}@media(max-width:700px){#hl{left:12px;bottom:118px}.who{flex:1 1 100%}.who input{flex:1}}.em body{background:none}.em h1{display:none}.em canvas{touch-action:pan-y}</style><script>if(location.search==="?embed")document.documentElement.className="em"</script></head><body>
 <canvas id="c" tabindex="0" role="img" aria-label="3D map of shared patches. Arrow keys turn it, plus and minus zoom. Use search to reach a patch by name."></canvas>
 <header><h1>Mycel</h1><input class="sr" id="q" type="search" placeholder="Search patches" aria-label="Search patches">
 <div class="seg" role="group" aria-label="Group by"><button data-g="m" aria-pressed="true">Machine</button><button data-g="u" aria-pressed="false">Player</button></div><span class="sp"></span>
-<button id="me"></button><button class="pri" id="drop">Drop a patch</button></header>
-<div id="foot">Preview with made-up patches and players. Nothing is sent to an instrument yet. Drag to turn, click the map to zoom with the wheel, tap a node.</div>
-<div id="zoom"><button aria-label="Zoom in" data-z="1.25">+</button><button aria-label="Zoom out" data-z=".8">−</button><button class="w" id="home">Whole map</button></div>
+<label class="who">Your name<input id="nm" maxlength="18" autocomplete="off" spellcheck="false"></label><button id="st">Connect</button><button class="pri" id="drop">Drop a patch</button></header>
+<div id="foot">Loading...</div>
+<label id="hl"><input type="checkbox" id="hr">Hear a patch when I click it</label><div id="zoom"><button aria-label="Zoom in" data-z="1.25">+</button><button aria-label="Zoom out" data-z=".8">−</button><button class="w" id="home">Whole map</button></div>
 <aside id="card" hidden aria-live="polite"></aside>
-<dialog id="dn"><form method="dialog"><h2>Your name in Mycel</h2><p>No email and no password. The name is kept on this device, and only this device can remove what you drop.</p><label for="nm">Name</label><input id="nm" maxlength="18" required autocomplete="off"><p></p><button class="pri" value="ok">Use this name</button></form></dialog>
-<dialog id="dd"><form method="dialog"><h2>Drop a patch</h2><p>Takes the sound playing on the track you pick, with any changes you haven't saved.</p><label>Track</label><div class="tr" id="dt"></div><label for="pn">Patch name</label><input id="pn" maxlength="24" required autocomplete="off"><label for="nt">Note (optional)</label><input id="nt" maxlength="90" autocomplete="off"><p></p><div class="two"><button type="button" id="dx">Cancel</button><button class="pri" value="ok">Drop it in</button></div></form></dialog>
+<dialog id="dd"><form id="df"><h2>Drop a patch</h2><p>Sends the sound on the track you pick, with any changes you haven't saved. Everyone can see it and load it.</p><label>Track</label><div class="tr" id="dt"></div><div id="ds" aria-live="polite"></div><label for="pn">Patch name</label><input id="pn" maxlength="24" required autocomplete="off"><label for="nt">Note (optional)</label><input id="nt" maxlength="90" autocomplete="off"><label for="du">Your name</label><input id="du" maxlength="18" required autocomplete="off"><p class="sm">No email and no password. The name stays yours in this browser, and only this browser can remove what you drop.</p><div class="two"><button type="button" id="dx">Cancel</button><button class="pri" id="dg" disabled>Drop it in</button></div></form></dialog>
 <script>
 {
 const IC={"FASCIA": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAC4AAAAgCAYAAABts0pHAAABT0lEQVR4nNVYSxaDIAzUvh5BF97/cC70DnaVvryYHyHBdlZ9EMJ0GCA4TYNwHvt1HvtF26L55igJK2ZZt29uiMdtuI/GcnFdANUs4lwc/Mbt5YrjCVrUkIhxq9Ga2wzUltk7VgLkjNjj5Zk46jlp3LJu87Juc4lVeklL+Shofq/6rOLZpCkgL5ffO6dolWzS0ob0nFIcbsR7fGdBUpizi5WLVbzKIhSS2mGPVyJLlOHEOUR8/q6j40dkFR5XHN+eXL97JSpPFTwHV3RNpBjTcjxqFXxLUqKWfR4lLhVZnpt7OHHPK+gnz3EMUFp6GWlj1SKrEpqqngrxRrzyuudOD67fw0H0eMmjFaF1M1KoRVamZbS3ZerNmUleskXPbVn6WOZI9FoEYB6HWPlW9bUNSEm35m76p95vIFpc1qYf8gmOjhv1wkqBVA3+PP6KbCU+6olVNu300a8AAAAASUVORK5CYII=", "ORGAN": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAC4AAAAgCAYAAABts0pHAAAAi0lEQVR4nO2WwQ7AEBBEpf//nw78g56atGkJXcNY+05O62UM4ZzxJAafYvAJNf9ADUZj4q5QD0RtLPHRiMVba9CrNvsmPotf4r2OWzJnr8QZqBZH/z1a5+tPnI2iOLoekn11Js7MS3xWPXLkfPQkvgomPhoTp+D+/LCtLz7fcda1ThiSrUlc1+VcgRPs5PMyxns+egAAAABJRU5ErkJggg==", "SILT": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAC4AAAAgCAYAAABts0pHAAABKElEQVR4nO1XSQ7CMAxMeUN76P8fx6H8AU6RLONlvABCykgIaLyMnUkwYywsLITxuO7P+T5fv+bkgpLUPv8NPlHA1hGEktmPc+Pk5rP9OFvytYDqmT+z7KqdL3WgW7eRHQkTl8jOhFQOXBrzO7fJkneNtK5qCVAtWwWkzgK9e/kdjOgzusbjh+59zwEJVtG7RD7lPIzbAukamiMb583JkkLXNabllrikyGtBB1BEpjiNfCgAQizb+YhfWe9RG++8SM1p2z0vEHrQEOkNY6fLkvFuk2hhWk6JQ1vXq/YZWfC1W4UM7wj/qY4WLo3EGkzi0sxApTDXo7OFR1AbO6gPlFCa7Pia58sTe4V5NjBxK6A0wmYJoYADad2WbL/xFy2UoGVuXlhYgPAC2XQ5BokcwEAAAAAASUVORK5CYII=", "JUNCTION": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAC4AAAAgCAYAAABts0pHAAABC0lEQVR4nO2XSw6DMAxETdUjwIL7H44F3IGuKqHIJDP+pE1Vr5Pw7EzMWOQfWBz7dh77dnrPecTg9I9hwZ8Zh2pSmJd1ivxG2GGsbr2JuMHR6kbfggv8CoNClAlY4c2P0wLdOocJ0wc16FYiWqU9ybvaoVcenpuiwd8QFuh5Wadyn3ZjSKT0cQ0kuo+n/DmzoYUFZ2WiSeNunZBySZFKRoXLgMDLSkTYUm/8tjssNYh6EW1NlIyoiqOPSJtyanvYRy+ZfVyS30KKxmuVi0qGBkflwlqCribrDh6d5D3VD/HRNYuKwFk6TdgE1AJh1iLRxY9n7P/YlC/fAn6N2kRv7SJlDOsOhzVZw4K/AGzUv3pkMS4/AAAAAElFTkSuQmCC", "CONTOUR": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAC4AAAAgCAYAAABts0pHAAABAUlEQVR4nO1YSQ7DIAwsfUNyyP8f10P7h+RkyY1s8DIJVtWRIgWCYTBjDGkPED7v107vy7o17/dp4MQQ7agtPedvTy9BDzwkR7bnMoy4dflRMkkTl7xKy7usW9OW+nZ4NZpp29M4DNrAlroITFKJDnbltgfruMw+XiKg/gCg9Epq5Ki+JHmN3Kg8HZzQyMNlyEcSznTy2ZNgmdSe6R8+Ca5ZSctopCegdXDXkTU0zvTgYTBNoMwFQIDIqzJhET9LuBegvTqPjcdxXwf66h7vXkBGCWDkGW+Csoyl2luzlVVSEVuLQ3ibVl0eIXgDBnkSDGdLr1FGRhAuUelc8be2Z3cAEG/VwP3pw2YAAAAASUVORK5CYII=", "SPALL": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAC4AAAAgCAYAAABts0pHAAAAtUlEQVR4nO2WSw6AIAwF0TPowvsfzoXeQVckhFjayqdP09mYIMK0VCAEx3Gc33Ae+2Xt0JUhAeaTPE3KiUCuRJRKn2ai2onT/qbiUqSCkmDmZlYClnWbntohMp7XcNpeU1JNpLj31E5CfQ+VcW3/ofKlDGr26q7ymsFzcZNSSCW4U7CHYPWYJenS4BA/XoSqT+qeAn2kUz+kppSaBMgt/2dveOa7hhRoOQ1vA4FNAKyY4zhjuAHAcxxx4htXVAAAAABJRU5ErkJggg==", "STRATA": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAC4AAAAgCAYAAABts0pHAAABBklEQVR4nO1Yyw6DMAxLpX0CHPj/j+uh/YfuNIltTZdgpxsaPkKx81BMQGQiasltpt6F01W8ltzYQac94bJuCSXsBfjgrSU3hoaIyBOJVpWemOeshlGSn2A6hAiMeJCCqOLMtqL46lCzB5Re0VFwzA5CRJ4KLuuWqK6CDIwWoHbPomXFW+AeeIWtWhZeU3W1LqBtRzoZYnda8tZkLQmFVCyiQ69aU17Pe46QXUVIO8gMmOyQBdbOI54lKyqho8mE7t+9s4ir7J+FhtMLpu+rlUGCmbFomV/5v+Yqt97FyEEM83EUo+Cm2yFLmDk7ruGM+No/6lbd4Yz6v+Lhjorrv3C6f4cRuANKM/T4QMrLcAAAAABJRU5ErkJggg=="};
-const M={FASCIA:"Struck, bowed and blown bodies",ORGAN:"Pipe organ",SILT:"Material synthesis",JUNCTION:"Drums from circuits",CONTOUR:"Wave terrain",SPALL:"Clicks, dust and tiny tones",STRATA:"Twelve moving partials"};
-const S=`FASCIA|Rust Marimba|ostrava|Soft mallet, long bar
-FASCIA|Wet Copper|fernglass|Turn DEC while it rings
-FASCIA|Bowed Gate|lowtide|Hold one note and wait
-FASCIA|Tine Weather|mirador|Electric piano gone cold
-FASCIA|Glass Knee|halfstep|High notes only
-FASCIA|Skin Drum 4|ostrava|Good with VOICES 1
-FASCIA|Feedback Pipe|kilnhouse|Loud above FDBK 90
-ORGAN|Cold Chapel|lowtide|All wind, little pipe
-ORGAN|Reed Room|pallas|TRUMPET stop, no rotor
-ORGAN|Slow Rotor|mirador|RSPD on an LFO
-ORGAN|Breath Flute|fernglass|Page 4 does the work
-SILT|Gravel Choir|kilnhouse|MASS mode, soft velocity
-SILT|Honey Bow|fernglass|FLUID with VISC up
-SILT|Quake 11|ostrava|Let it run for four bars
-SILT|Sand Clock|halfstep|LOOP at 16TH
-SILT|Fiber Swell|lowtide|Players enter one by one
-SILT|Rubber Pluck|tessel|SKIN, low MASS
-JUNCTION|Diode Kick|tessel|DROP is the knob to lock
-JUNCTION|Tin Hat|halfstep|Short, sits high
-JUNCTION|Clap Cluster|pallas|Try MEM at 40
-JUNCTION|Lattice Tom|kilnhouse|Tuned to the note
-JUNCTION|Whole Kit|tessel|TYPE locked per step
-JUNCTION|Sag Snare|ostrava|RAIL on REACT
-JUNCTION|Leaky Ride|mirador|DEC past 100
-CONTOUR|Orbit Bass|tessel|SINE surface, small orbit
-CONTOUR|Torn Map|kilnhouse|WARP on the mod wheel
-CONTOUR|Lissajous Pad|pallas|Slow DRFT
-CONTOUR|Growl 7|ostrava|FDBK under 30
-CONTOUR|Edge Lead|halfstep|Mono, with portamento
-SPALL|Geiger|mirador|MEM up for a loop
-SPALL|Needle Drop|fernglass|One click per trig
-SPALL|Frost Dust|lowtide|Send it to the plate
-SPALL|Chip Rain|tessel|SPRD moves everything
-SPALL|Quiet Room|pallas|Mostly silence
-STRATA|Settling|lowtide|Chaos into a chord
-STRATA|Bell Field|mirador|New SEED each trig
-STRATA|Slow Birth|pallas|3 second attack
-STRATA|Crumble|kilnhouse|EROD at 80
-STRATA|Odd Glass|fernglass|SCAN between two materials`.split("\n").map((l,i)=>{const[m,n,u,t]=l.split("|");return{id:i,m,n,u,t,h:3+(i*37%41)*6,l:(i*29%47)+1}});
+/* The Digitone II's own preset messages (read in OS 1.11: 0x400e43ae checks them, 0x400e41f8 writes them). */
+const SND = (() => {
+  const HEAD = [0xF0, 0x00, 0x20, 0x3C, 0x15, 0x00], ASK = 0x6B, SOUND = 0x5B, BYTES = 364, TYPE = 5 + 244;
+  function pack(d) { const o = []; for (let i = 0; i < d.length; i += 7) { const g = Array.from(d.slice(i, i + 7)); let h = 0; g.forEach((b, k) => { if (b & 128) h |= 1 << (6 - k); }); o.push(h, ...g.map(b => b & 127)); } return o; }
+  function unpack(d) { const o = []; for (let i = 0; i < d.length; i += 8) for (let k = 1; k < 8 && i + k < d.length; k++) o.push(d[i + k] | ((d[i] << k) & 128)); return o; }
+  function frame(kind, track, data) { const p = pack(data), s = p.reduce((a, b) => a + b, 0) & 0x3FFF, n = p.length + 5; return Uint8Array.from([...HEAD, kind, 1, 1, track, ...p, s >> 7, s & 127, (n >> 7) & 127, n & 127, 0xF7]); }
+  const good = d => d.length === BYTES && [0, 0, 0, 3, 0].every((b, i) => d[i] === b) && [0xBE, 0xEF, 0xBA, 0xCE].every((b, i) => d[5 + i] === b) && [0xBA, 0xCE, 0xF0, 0x0C].every((b, i) => d[BYTES - 4 + i] === b);
+  function parse(m) {
+    m = Array.from(m); const n = m.length;
+    if (n < 20 || HEAD.some((b, i) => m[i] !== b) || m[6] !== SOUND || m[7] !== 1 || m[8] !== 1 || m[n - 1] !== 0xF7) return null;
+    const p = m.slice(10, n - 5), s = p.reduce((a, b) => a + b, 0) & 0x3FFF; if (((m[n - 5] << 7) | m[n - 4]) !== s || ((m[n - 3] << 7) | m[n - 2]) !== p.length + 5) return null;
+    return { track: m[9], data: Uint8Array.from(unpack(p)) };
+  }
+  return { ask: t => frame(ASK, t, []), load: (t, d) => { if (!good(d) || !(t >= 0 && t < 16)) throw new Error("not a preset"); return frame(SOUND, t, d); }, parse, good, type: d => d[TYPE], BYTES };
+})();
+
+const API=location.hostname==="localhost"&&new URLSearchParams(location.search).get("api")||"https://mycel.de-pattern.workers.dev/v1/patches";
+const FW={rift:"RIFT",mk2:"DN2 mk2"},STOCK={0:["FM TONE","FM"],1:["WAVETONE","Two wavetable oscillators"],2:["FM DRUM","FM percussion"],3:["SWARMER","A main voice and its swarm"]};
+const KINDS={rift:{...STOCK,18:["FASCIA","Struck, bowed and blown bodies"],19:["ORGAN","Pipe organ"],20:["SILT","Material synthesis"],22:["JUNCTION","Drums from circuits"],25:["CONTOUR","Wave terrain"],26:["SPALL","Clicks, dust and tiny tones"],29:["STRATA","Twelve moving partials"]},
+  mk2:{...STOCK,5:["PERC","The Machinedrum's drums"],6:["SID 6581","The Monomachine's SID"],7:["DPRO WAVE","DigiPRO wavetables"],14:["DPRO DDRW","Two DigiPRO waves, mixed"],15:["DPRO DENS","Four stacked DigiPRO pitches"],16:["VO-6","Speech and formants"],18:["FM+ STAT","Two-operator FM"],19:["FM+ PAR","Three operators side by side"],20:["FM+ DYN","FM with free ratios"]}};
+const FILES={PERC:"perc","SID 6581":"sid","DPRO WAVE":"wave","DPRO DDRW":"ddrw","DPRO DENS":"dens","VO-6":"vo-6","FM+ STAT":"stat","FM+ PAR":"par","FM+ DYN":"dyn"};for(const k in FILES)IC[k]="icons/machines/"+FILES[k]+".png";
+const BASE=Object.values(KINDS.rift).slice(4).map(k=>k[0]);
+let S=[];
 const $=i=>document.getElementById(i),cv=$("c"),x=cv.getContext("2d"),card=$("card"),still=matchMedia("(prefers-reduced-motion:reduce)").matches;
 const store={get(k){try{return localStorage.getItem(k)}catch{return null}},set(k,v){try{localStorage.setItem(k,v)}catch{}}};
-let me=store.get("pool-name")||"",g="m",q="",W,H,D,yaw=1.15,pit=-.3,zoom=1,tz=1,ty=null,tp=null,T=[0,0,0],TT=[0,0,0],sel=null,hov=null,trk=1,dtrk=1,held=null,spin=!still,hubs=[],dirty=true;
+let key=store.get("mycel-key")||"";if(!/^[0-9a-f]{64}$/.test(key)){key=[...crypto.getRandomValues(new Uint8Array(32))].map(b=>b.toString(16).padStart(2,"0")).join("");store.set("mycel-key",key)}
+let mine=new Set(JSON.parse(store.get("mycel-mine")||"[]")),me=store.get("pool-name")||"",g="m",q="",W,H,D,yaw=1.15,pit=-.3,zoom=1,tz=1,ty=null,tp=null,T=[0,0,0],TT=[0,0,0],sel=null,hov=null,trk=1,dtrk=1,held=new Map,spin=!still,hubs=[],busy=false,hear=store.get("mycel-hear")==="1",dirty=true;
 const img={};for(const k in IC){img[k]=new Image;img[k].onload=()=>dirty=true;img[k].src=IC[k]}
 const rnd=s=>{const v=Math.sin(s*127.1+11.7)*43758.5453;return v-Math.floor(v)};
 const ago=h=>h<1?"just now":h<24?h+" h ago":Math.round(h/24)+" d ago";
 function layout(){
-  const keys=[...new Set(S.map(p=>g==="m"?p.m:p.u))];
+  const keys=[...new Set([...(g==="m"?BASE:[]),...S.map(p=>g==="m"?p.m:p.u)])];
   hubs=keys.map((k,i)=>{const n=keys.length,y=1-2*(i+.5)/n,r=Math.sqrt(1-y*y),a=i*2.39996;const d=[Math.cos(a)*r,y*.82,Math.sin(a)*r];return{k,d,g:d.map(v=>v*215),p:[0,0,0]}});
   for(const h of hubs){const L=S.filter(p=>(g==="m"?p.m:p.u)===h.k),up=Math.abs(h.d[1])>.8?[1,0,0]:[0,1,0];
     let a=cr(h.d,up);const al=Math.hypot(...a);a=a.map(v=>v/al);const b=cr(h.d,a);
-    L.forEach((p,i)=>{const t=i*2.39996+rnd(h.k.length),s=26+78*Math.sqrt((i+.6)/L.length),o=62+rnd(p.id)*62;p.g=h.g.map((v,j)=>v+h.d[j]*o+a[j]*Math.cos(t)*s+b[j]*Math.sin(t)*s);p.hub=h;p.p=p.p||[0,0,0]})}
+    L.forEach((p,i)=>{const t=i*2.39996+rnd(h.k.length),s=26+78*Math.sqrt((i+.6)/L.length),o=62+rnd(p.r0)*62;p.g=h.g.map((v,j)=>v+h.d[j]*o+a[j]*Math.cos(t)*s+b[j]*Math.sin(t)*s);p.hub=h;p.p=p.p||[0,0,0]})}
 }
 const cr=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
 function pr(p){const X=p[0]-T[0],Y=p[1]-T[1],Z=p[2]-T[2],c=Math.cos(yaw),s=Math.sin(yaw),x1=X*c-Z*s,z1=X*s+Z*c,cp=Math.cos(pit),sp=Math.sin(pit),y1=Y*cp-z1*sp,z2=Y*sp+z1*cp,f=Math.min(W,H*1.15)*1.02*zoom,k=f/(760+z2);return{x:cx()+x1*k,y:cy()+y1*k,k,z:z2,on:760+z2>60}}
@@ -107,7 +90,7 @@ function draw(){
   for(const p of S){p.s=pr(p.p);const f=fog(p.s.z),a=ok(p)?1:.12,on=p===sel||p===hov;branch(p.hub.p,p.p,(on?1:.34)*f*a,on?1.8:.9,on);items.push(p)}
   items.sort((a,b)=>b.s.z-a.s.z);const boxes=[];
   for(const p of items){if(!p.s.on)continue;const f=fog(p.s.z),a=ok(p)?1:.14,on=p===sel||p===hov,r=Math.max(2.4,4.6*p.s.k)*(on?1.5:1),age=.45+.55*Math.max(0,1-p.h/260);p.r=r;
-    x.globalAlpha=f*a;x.beginPath();x.arc(p.s.x,p.s.y,r,0,7);x.fillStyle="#0a0b0c";x.fill();x.globalAlpha=f*a*(on?1:age);x.fillStyle=p===sel?"#ecebe7":p.u===me?"#d5627c":"#5cc2ba";x.fill();
+    x.globalAlpha=f*a;x.beginPath();x.arc(p.s.x,p.s.y,r,0,7);x.fillStyle="#0a0b0c";x.fill();x.globalAlpha=f*a*(on?1:age);x.fillStyle=p===sel?"#ecebe7":mine.has(p.id)?"#d5627c":"#5cc2ba";x.fill();
     if(p===sel){x.globalAlpha=1;x.strokeStyle="#ecebe7";x.lineWidth=1;x.beginPath();x.arc(p.s.x,p.s.y,r+7,0,7);x.stroke()}}
   x.globalAlpha=1;x.fillStyle="#ecebe7";x.fillRect(o.x-4,o.y-4,8,8);
   x.textBaseline="middle";
@@ -140,30 +123,75 @@ cv.onkeydown=e=>{const k={ArrowLeft:[.12,0],ArrowRight:[-.12,0],ArrowUp:[0,-.12]
 const face=v=>{ty=Math.atan2(v[0],v[2])+Math.PI;tp=Math.max(-.6,Math.min(.6,Math.atan2(v[1],Math.hypot(v[0],v[2]))*.6))};
 const el=(t,c,s)=>{const e=document.createElement(t);if(c)e.className=c;if(s!=null)e.textContent=s;return e};
 const tracks=(box,get,set)=>{box.replaceChildren(...Array.from({length:16},(_,i)=>{const b=el("button","",i+1);b.type="button";b.setAttribute("aria-label","Track "+(i+1));b.setAttribute("aria-pressed",get()===i+1);b.onclick=()=>{set(i+1);tracks(box,get,set);box.children[i].focus()};return b}))};
-function pick(p){sel=p;spin=false;tz=Math.max(tz,2.1);face(p.g);show();dirty=true}
-function close(){sel=null;card.hidden=true;dirty=true}
-function show(msg){const p=sel;card.hidden=false;const X=el("button","x","×");X.setAttribute("aria-label","Close");X.onclick=close;
-  const mc=el("div","mc"),im=el("img");im.src=IC[p.m];im.alt="";const d=el("div");d.append(el("b","",p.m),el("span","",M[p.m]));mc.append(im,d);
-  const tr=el("div","tr"),ld=el("button","pri f","Load into track "+trk),two=el("div","two"),bk=el("button","","Put mine back"),sv=el("button","","Save a copy"),say=el("p","",msg||"");say.id="say";
+function pick(p){if(busy)return;sel=p;spin=false;tz=Math.max(tz,2.1);face(p.g);show();dirty=true;if(hear&&!(dev&&dev.fw!==p.fw))act(()=>listen(p,trk))}
+function close(){if(busy)return;sel=null;card.hidden=true;dirty=true}
+const kind=p=>(KINDS[p.fw]||{})[p.type];
+function show(msg,bad){const p=sel;if(!p)return;card.hidden=false;const X=el("button","x","×");X.setAttribute("aria-label","Close");X.onclick=close;
+  const mc=el("div","mc"),d=el("div");if(IC[p.m]){const im=el("img");im.src=IC[p.m];im.alt="";mc.append(im)}d.append(el("b","",p.m),el("span","",kind(p)[1]+". From "+FW[p.fw]+"."));mc.append(d);
+  const other=dev&&dev.fw!==p.fw,tr=el("div","tr"),ld=el("button","pri f","Load into track "+trk),two=el("div","two"),ls=el("button","","Listen"),bk=el("button","","Put mine back"),say=el("p",bad?"bad":"",msg||(other?"Your Digitone runs "+FW[dev.fw]+". This patch only works on "+FW[p.fw]+".":""));say.id="say";if(other&&!msg)say.className="bad";
   tracks(tr,()=>trk,v=>{trk=v;show()});
-  ld.onclick=()=>{held={t:trk};p.l++;show("Track "+trk+" now plays "+p.n+". Not saved: it's gone if you reload the kit.")};
-  bk.disabled=!held;bk.onclick=()=>{const t=held.t;held=null;show("Your own sound is back on track "+t+".")};
-  sv.onclick=()=>show("Saved to your patches on this device.");two.append(bk,sv);
+  ld.disabled=ls.disabled=busy||!!other;ld.onclick=()=>act(()=>loadPatch(p,trk));ls.onclick=()=>act(()=>listen(p,trk));
+  bk.disabled=busy||!held.has(trk);bk.onclick=()=>act(()=>putBack(trk));two.append(ls,bk);
   card.replaceChildren(X,el("h2","",p.n),el("div","by","by "+p.u+", "+ago(p.h)+", loaded "+p.l+(p.l===1?" time":" times")),mc,...(p.t?[el("p","",p.t)]:[]),el("div","by","Track"),tr,ld,two,say);
-  if(p.u===me){const r=el("button","f","Remove from Mycel");r.style.width="100%";r.style.marginTop="8px";r.onclick=()=>{S.splice(S.indexOf(p),1);close();layout()};two.after(r)}}
+  if(mine.has(p.id)){const r=el("button","","Remove from Mycel");r.style.width="100%";r.style.marginTop="8px";r.disabled=busy;r.onclick=()=>act(async()=>{await api("DELETE","/"+p.id);mine.delete(p.id);keep();S.splice(S.indexOf(p),1);sel=null;card.hidden=true;layout();dirty=true});two.after(r)}}
+const keep=()=>store.set("mycel-mine",JSON.stringify([...mine]));
+async function act(f){if(busy)return;busy=true;show("Working...");let m="",bad=false;try{m=await f()||""}catch(e){m=String(e.message||e);bad=true}busy=false;if(sel)show(m,bad)}
+/* ---- the shared store ---- */
+async function api(method,path="",body){let r;try{r=await fetch(API+path,{method,headers:method==="GET"?{}:{"x-key":key,"content-type":"application/json"},body:body&&JSON.stringify(body)})}catch{throw new Error("Can't reach Mycel. Check your connection.")}
+  const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||"Mycel had a problem.");return j}
+const take=r=>({id:r.id,r0:parseInt(r.id.slice(0,6),16)%997,m:(KINDS[r.fw]||{})[r.type][0],n:r.name,u:r.player,t:r.note,fw:r.fw,type:r.type,h:Math.max(0,Math.floor((Date.now()-r.at)/36e5)),l:r.loads,p:[0,0,0]});
+async function fetchAll(){try{const L=(await api("GET")).patches.filter(r=>(KINDS[r.fw]||{})[r.type]);S=L.map(take);foot(S.length?"":"Nothing here yet. Be the first to drop a patch.")}catch(e){foot(String(e.message))}layout();dirty=true}
+const foot=t=>{$("foot").textContent=(t?t+" ":S.length+(S.length===1?" patch. ":" patches. "))+"Drag to turn, click the map to zoom with the wheel, tap a node."};
+/* ---- the instrument: its own preset messages, one question at a time ---- */
+let midi=null,dev=null,wait=null;const nap=ms=>new Promise(r=>setTimeout(r,ms));
+const dn=ports=>[...ports.values()].filter(p=>/digitone/i.test(p.name||"")&&p.state!=="disconnected");
+const question=(out,bytes,test,ms,why)=>new Promise((ok,no)=>{const t=setTimeout(()=>{wait=null;no(new Error(why))},ms);wait=m=>{const r=test(m);if(r!=null){clearTimeout(t);wait=null;ok(r)}};try{out.send(bytes)}catch(e){clearTimeout(t);wait=null;no(e)}});
+const pack7=d=>{const o=[];for(let i=0;i<d.length;i+=7){const g=d.slice(i,i+7);let h=0;g.forEach((b,k)=>{if(b&128)h|=1<<(6-k)});o.push(h,...g.map(b=>b&127))}return o};
+function transfers(){try{const d=parent.document;return parent!==window&&d.getElementById("connState").textContent==="connected"&&d.getElementById("diagBtn").disabled}catch{return false}}
+async function connect(){
+  if(transfers())throw new Error("Sample Import is still sending. Wait until it's done.");
+  if(dev&&dev.out.state!=="disconnected")return dev;dev=null;
+  if(!navigator.requestMIDIAccess)throw new Error("This browser can't talk to instruments. Use Chrome or Edge on a computer.");
+  if(!midi){try{midi=await navigator.requestMIDIAccess({sysex:true})}catch{throw new Error("Allow MIDI for this page, then try again.")}midi.onstatechange=()=>{if(dev&&!dn(midi.outputs).includes(dev.out)){dev=null;held.clear();status()}}}
+  const outs=dn(midi.outputs),ins=dn(midi.inputs);if(!outs.length||!ins.length)throw new Error("No Digitone II found. Connect it by USB and set USB CONFIG to USB MIDI or Overbridge.");
+  for(const i of ins)i.onmidimessage=e=>{if(wait&&e.data[0]===0xF0)wait(e.data)};
+  const H=[0xF0,0,0x20,0x3C,0x7D,1];let proto=0,out=null;
+  for(const o of outs){try{proto=await question(o,Uint8Array.from([...H,...pack7([0x55,0x01,1]),0xF7]),m=>{if(H.some((b,i)=>m[i]!==b))return null;const u=[];for(let i=6;i<m.length-1;i+=8)for(let k=1;k<8&&i+k<m.length-1;k++)u.push(m[i+k]|((m[i]<<k)&128));return u[0]===0x55&&u[1]===1&&u[2]===0x81?(u[4]<<8|u[5]):null},1200,"none");out=o;break}catch{}}
+  if(!out)throw new Error("Your Digitone didn't answer. Mycel needs RIFT or DN2 mk2 on it, with USB CONFIG set to USB MIDI or Overbridge.");
+  if(proto<10)throw new Error("Update your firmware first: Mycel needs RIFT v0.59 or DN2 mk2 v0.83, or later.");
+  dev={out,fw:proto>=12?"rift":"mk2"};status();return dev}
+const status=()=>{$("st").textContent=dev?FW[dev.fw]+" connected":"Connect";$("st").className=dev?"on":"";if(sel&&!busy)show()};
+const read=t=>question(dev.out,SND.ask(t-1),m=>{const r=SND.parse(m);return r&&r.track===t-1&&SND.good(r.data)?r.data:null},1500,"Track "+t+" didn't answer. Leave the SYSEX DUMP screen on the Digitone, then try again.");
+const same=(a,b)=>SND.type(a)===SND.type(b)&&a.slice(17,33).every((v,i)=>v===b[17+i]);
+const title=d=>{let s="";for(const c of d.slice(17,33)){if(!c)break;if(c>31&&c<127)s+=String.fromCharCode(c)}return s.trim()};
+const bytes=async p=>{if(!p.d){const r=await api("GET","/"+p.id),d=Uint8Array.from(atob(r.data),c=>c.charCodeAt(0));if(!SND.good(d)||r.fw!==p.fw||SND.type(d)!==p.type)throw new Error("That patch is damaged, so it wasn't sent.");p.d=d}return p.d};
+async function ready(p){await connect();if(dev.fw!==p.fw)throw new Error("Your Digitone runs "+FW[dev.fw]+". This patch only works on "+FW[p.fw]+".");return bytes(p)}
+async function put(t,d){dev.out.send(SND.load(t-1,d));await nap(160);return read(t)}
+async function own(t){const now=await read(t),h=held.get(t);return h&&same(now,h.ours)?h.mine:now}
+async function loadPatch(p,t){const d=await ready(p),mineD=await own(t),got=await put(t,d);
+  if(SND.type(got)!==p.type){await put(t,mineD);throw new Error("Track "+t+" didn't take the patch, so your own sound is back on it.")}
+  held.set(t,{mine:mineD,ours:got});p.l++;api("POST","/"+p.id+"/loaded").catch(()=>{});return"Track "+t+" now plays "+p.n+". It isn't saved: save it on the Digitone if you want to keep it."}
+async function putBack(t){await connect();const h=held.get(t);if(!same(await read(t),h.ours)){held.delete(t);throw new Error("Track "+t+" has a different sound on it now, so it was left alone.")}await put(t,h.mine);held.delete(t);return"Your own sound is back on track "+t+"."}
+async function listen(p,t){const d=await ready(p),was=await read(t),ch=t-1;try{const got=await put(t,d);if(SND.type(got)!==p.type)throw new Error("Track "+t+" didn't take the patch.");show("Playing on track "+t+"...");dev.out.send([0x90|ch,60,100]);await nap(1100);dev.out.send([0x80|ch,60,0]);await nap(1300)}finally{await put(t,was)}
+  return"That was "+p.n+". Track "+t+" has its own sound back. No sound? Track "+t+" has to listen to MIDI channel "+t+"."}
 document.querySelectorAll("[data-g]").forEach(b=>b.onclick=()=>{g=b.dataset.g;document.querySelectorAll("[data-g]").forEach(c=>c.setAttribute("aria-pressed",c===b));home();layout()});
 document.querySelectorAll("[data-z]").forEach(b=>b.onclick=()=>zm(+b.dataset.z));
 const home=()=>{close();TT=[0,0,0];tz=1;dirty=true};$("home").onclick=home;
 $("q").oninput=e=>{q=e.target.value.trim().toLowerCase();if(sel)close();TT=[0,0,0];tz=1;dirty=true};
 $("q").onkeydown=e=>{if(e.key==="Enter"&&q){const p=S.find(ok);if(p)pick(p)}};
-const name=()=>{$("me").textContent=me?me:"Choose a name"};let after=null;
-$("me").onclick=()=>{$("nm").value=me;$("dn").showModal()};
-$("dn").onclose=()=>{const v=$("nm").value.trim();if($("dn").returnValue==="ok"&&v){for(const p of S)if(p.u===me&&p.mine)p.u=v;me=v;store.set("pool-name",v);name();layout();dirty=true;if(after){const f=after;after=null;f()}}else after=null;$("dn").returnValue=""};
-const drop=()=>{$("pn").value="";$("nt").value="";tracks($("dt"),()=>dtrk,v=>dtrk=v);$("dd").showModal()};
-$("drop").onclick=()=>{if(me)drop();else{after=drop;$("nm").value="";$("dn").showModal()}};$("dx").onclick=()=>$("dd").close("");
-$("dd").onclose=()=>{const n=$("pn").value.trim();if($("dd").returnValue==="ok"&&n){const k=Object.keys(M),p={id:S.length+100,m:k[(dtrk-1)%k.length],n,u:me,t:$("nt").value.trim(),h:0,l:0,mine:1,p:[0,0,0]};S.push(p);q=$("q").value="";layout();pick(p)}$("dd").returnValue=""};
+$("nm").value=me;$("nm").onchange=()=>{me=$("nm").value.trim().slice(0,18);store.set("pool-name",me)};
+$("hr").checked=hear;$("hr").onchange=()=>{hear=$("hr").checked;store.set("mycel-hear",hear?"1":"0")};
+$("st").onclick=async()=>{if(busy||dev)return;busy=true;$("st").textContent="Connecting...";try{await connect()}catch(e){foot(String(e.message))}busy=false;status()};
+let got=null,asked=0;const dsay=(t,bad)=>{$("ds").textContent=t;$("ds").className=bad?"bad":""};
+async function peek(){const n=++asked;got=null;$("dg").disabled=true;dsay("Reading track "+dtrk+"...");while(busy)await nap(60);if(n!==asked)return;busy=true;try{await connect();const d=await read(dtrk),k=KINDS[dev.fw][SND.type(d)];if(n===asked){if(!k)throw new Error("Track "+dtrk+"'s machine can't be shared yet. Sample machines, MIDI, LIGATURE and the FX machines are left out.");got=d;$("dg").disabled=false;if(!$("pn").dataset.own)$("pn").value=title(d);dsay("Track "+dtrk+": "+k[0]+(title(d)?", "+title(d):""))}}catch(e){if(n===asked)dsay(String(e.message),true)}busy=false}
+$("pn").oninput=()=>$("pn").dataset.own=1;
+const drop=()=>{$("pn").value="";delete $("pn").dataset.own;$("nt").value="";$("du").value=me;const pickT=v=>{dtrk=v;peek()};tracks($("dt"),()=>dtrk,pickT);$("dd").showModal();peek()};
+$("drop").onclick=()=>{if(!busy)drop()};$("dx").onclick=()=>$("dd").close();
+$("df").onsubmit=async e=>{e.preventDefault();if(!got||busy)return;const n=$("pn").value.trim(),u=$("du").value.trim();if(!n||!u)return dsay(u?"Give the patch a name.":"Type your name first.",true);
+  busy=true;$("dg").disabled=true;dsay("Sending...");try{const r=await api("POST","",{name:n,player:u,note:$("nt").value.trim(),fw:dev.fw,data:btoa(String.fromCharCode(...got))});me=u;$("nm").value=u;store.set("pool-name",u);mine.add(r.id);keep();const p=take(r);S.unshift(p);q=$("q").value="";busy=false;layout();foot("");$("dd").close();const h0=hear;hear=false;pick(p);hear=h0;show("It's in Mycel. Everyone can load it now.")}catch(x){busy=false;$("dg").disabled=false;dsay(String(x.message),true)}};
+addEventListener("message",e=>{if(e.origin===location.origin&&e.data==="mycel-drop"&&!busy&&!$("dd").open)drop()});
 addEventListener("keydown",e=>{if(e.key==="Escape"&&!document.querySelector("dialog[open]"))close()});
 addEventListener("resize",size);document.fonts&&document.fonts.ready.then(()=>dirty=true);
-name();layout();size();tick();
+layout();size();tick();fetchAll();
 }
 </script></body></html>
