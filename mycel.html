@@ -159,7 +159,7 @@ async function connect(){
   for(const o of outs){try{proto=await question(o,Uint8Array.from([...H,...pack7([0x55,0x01,1]),0xF7]),m=>{if(H.some((b,i)=>m[i]!==b))return null;const u=[];for(let i=6;i<m.length-1;i+=8)for(let k=1;k<8&&i+k<m.length-1;k++)u.push(m[i+k]|((m[i]<<k)&128));return u[0]===0x55&&u[1]===1&&u[2]===0x81?(u[4]<<8|u[5]):null},1200,"none");out=o;break}catch{}}
   if(!out)throw new Error("Your Digitone didn't answer. Mycel needs RIFT or DN2 mk2 on it, with USB CONFIG set to USB MIDI or Overbridge.");
   if(proto<10)throw new Error("Update your firmware first: Mycel needs RIFT v0.59 or DN2 mk2 v0.83, or later.");
-  dev={out,fw:proto>=12?"rift":"mk2"};status();return dev}
+  dev={out,fw:proto>=12&&proto<100?"rift":"mk2"};status();return dev}
 const status=()=>{$("st").textContent=dev?FW[dev.fw]+" connected":"Connect";$("st").className=dev?"on":"";if(sel&&!busy)show()};
 const read=t=>question(dev.out,SND.ask(t-1),m=>{const r=SND.parse(m);return r&&r.track===t-1&&SND.good(r.data)?r.data:null},1500,"Track "+t+" didn't answer. Leave the SYSEX DUMP screen on the Digitone, then try again.");
 const same=(a,b)=>SND.type(a)===SND.type(b)&&a.slice(17,33).every((v,i)=>v===b[17+i]);
@@ -169,7 +169,7 @@ async function ready(p){await connect();if(dev.fw!==p.fw)throw new Error("Your D
 async function put(t,d){dev.out.send(SND.load(t-1,d));await nap(160);return read(t)}
 async function own(t){const now=await read(t),h=held.get(t);return h&&same(now,h.ours)?h.mine:now}
 async function loadPatch(p,t){const d=await ready(p),mineD=await own(t),got=await put(t,d);
-  if(SND.type(got)!==p.type){await put(t,mineD);throw new Error("Track "+t+" didn't take the patch, so your own sound is back on it.")}
+  if(SND.type(got)!==p.type){await put(t,mineD);throw new Error("Track "+t+" didn't take the patch, so your own sound is back on it. It may need a newer "+FW[p.fw]+" than yours.")}
   held.set(t,{mine:mineD,ours:got});p.l++;api("POST","/"+p.id+"/loaded").catch(()=>{});return"Track "+t+" now plays "+p.n+". It isn't saved: save it on the Digitone if you want to keep it."}
 async function putBack(t){await connect();const h=held.get(t);if(!same(await read(t),h.ours)){held.delete(t);throw new Error("Track "+t+" has a different sound on it now, so it was left alone.")}await put(t,h.mine);held.delete(t);return"Your own sound is back on track "+t+"."}
 async function listen(p,t){const d=await ready(p),was=await read(t),ch=t-1;try{const got=await put(t,d);if(SND.type(got)!==p.type)throw new Error("Track "+t+" didn't take the patch.");show("Playing on track "+t+"...");dev.out.send([0x90|ch,60,100]);await nap(1100);dev.out.send([0x80|ch,60,0]);await nap(1300)}finally{await put(t,was)}
