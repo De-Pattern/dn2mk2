@@ -1,5 +1,20 @@
 [
  {
+  "version": "1.17-t1",
+  "name": "STEREOUSB",
+  "sha256": "0d6ae7bd14ab1d8d6c469bfaa678c43e969d1ad0214a10baa04a038398335ea9",
+  "zip": "dnfw-v1.17-t1.zip",
+  "inputs": [
+   "dn2",
+   "dt2",
+   "md",
+   "mnm"
+  ],
+  "zip_sha256": "d26ea7f62bd07902bab07339ab74932d843b79942c050ba65a96cd5da867203d",
+  "file": "DN2mod_v1.17-t1_STEREOUSB_OS1.11.syx",
+  "test": true
+ },
+ {
   "version": "1.16",
   "name": "VOWELS",
   "sha256": "de031df44a9d7a08bc7d8e0e822d4fce951a5393c51f0ae72dd306a363a3712a",
