@@ -1,5 +1,20 @@
 [
  {
+  "version": "0.62-t15",
+  "name": "ROOMTOPLAY",
+  "sha256": "25a41da7b45dd7e4ea4747dfcf6da33c4282aa307b314cbba2cf623626b77fd0",
+  "zip": "dnfw-v0.62-t15.zip",
+  "inputs": [
+   "dn2",
+   "dt2",
+   "md",
+   "mnm"
+  ],
+  "zip_sha256": "707589c95dc1e0e24b90aa3938e14c16cf611003d49a706f4469b12a8ab69da4",
+  "file": "RIFT_v0.62-t15_ROOMTOPLAY_OS1.11.syx",
+  "test": true
+ },
+ {
   "version": "0.62-t13",
   "name": "NEWENGINES",
   "sha256": "5da04fc700ade1f0d911fb74520fe5251b44dc9a86fb4e0e4773b7ea0294e96b",
