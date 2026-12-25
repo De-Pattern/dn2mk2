@@ -29,14 +29,10 @@ MK2_F=[("The Monomachine in chords","The original plays one note a track. Here a
 ("DSP load meter","Hold [FUNC] on a PERC or Monomachine page."),
 ("Stereo samples","On every sample machine.",T),
 ("USB MULTI","Every track, the main mix, the send effects and the inputs as 42 USB audio channels, with no driver and no Overbridge. Not yet confirmed on a real unit: turn your speakers down first.",T)]
-RIFT_F=[("Five analog-modelled filters","SVF, Ladder, OTA, Diode and MS-20 styles on every machine's FLTR page, each two filters in series with their own envelope and key tracking."),
-("Track routing","Send any track through a CHORUS track, so you hear it through the effect. ROUTE AUDIO TO, in SETUP"),
-("MSTR DRIVE TAPE","The master overdrive knob drives a tape saturation and soft clipper instead of the stock overdrive. Chosen per project."),
+RIFT_F=[("MSTR DRIVE TAPE","The master overdrive knob drives a tape saturation and soft clipper instead of the stock overdrive. Chosen per project."),
 ("FLEX records a bus","SRC BUS records the sum of any tracks you pick with the [TRIG] keys."),
 ("+Drive export","Copy samples and whole folders from the +Drive back to your computer as WAV files."),
-("RIFT SETTINGS","A menu of its own: how strictly the DSP guard works, the master drive, and live DSP timing when you hold [FUNC]."),
-("Animated controls","Every control on RIFT's machines has an icon that moves as you turn it."),
-("TUNE as on the stock machines","The same semitones, fine steps and [FUNC] jumps on FASCIA, CONTOUR, STRATA, SPALL and JUNCTION.",T)]
+("RIFT SETTINGS","A menu of its own: how strictly the DSP guard works, the master drive, and live DSP timing when you hold [FUNC].")]
 BOTH=[("Sampling",[("The Digitakt II's sample machines","ONESHOT, STRETCH, REPITCH, GRID and SLICE, with its own sample engine."),
 ("A +Drive sample library","Up to 16,384 samples in folders, folders inside folders. Rename, move, preview and delete on the instrument."),
 ("400 MB of project RAM","Each project has its own list of samples, loaded when you open it."),
