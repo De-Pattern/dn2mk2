@@ -74,7 +74,11 @@
       const p = await this.link.turn(() => this.link.raw(C.CMD.HELLO, [], 2000, 2));
       this.proto = (p.payload[0] << 8) | p.payload[1]; return this.proto;
     }
-    get canExport() { return this.proto >= 12; }
+    /* which firmware, by HELLO's number (agreed 2026-12-25): 10, 11 and 100 up are DN2 mk2, 12 to 99 RIFT; under 10 either. Commands are looked for by firmware and number. */
+    get fw() { return this.proto >= 100 ? "mk2" : this.proto >= 12 ? "rift" : this.proto >= 10 ? "mk2" : ""; }
+    has(rift, mk2) { return this.fw === "rift" ? this.proto >= rift : this.fw === "mk2" && this.proto >= mk2; }
+    get canExport() { return this.has(12, 100); }          // READ 38, ENTRY 39
+    get canRename() { return Drive.RENAME && this.has(14, Infinity); }     // RENAME 41, 42: RIFT 0.62-t15 on; DN2 mk2 has none yet
     get canMove() { return this.proto >= 8; }
     async read(progress) {
       const ask = (c, p) => this.link.ask(c, p), ip = await ask(L.INFO), iw = o => (ip[o] | ip[o + 1] << 8 | ip[o + 2] << 16 | ip[o + 3] << 24) >>> 0;
@@ -104,6 +108,7 @@
       this.nf = nf; this.folders = folders; this.parents = parents.slice(0, nf); this.rows = rows;
       this.space = iw(12) > iw(16) ? (iw(12) - iw(16)) * 512 : null;
     }
+    static RENAME = false;                                 // off until a rename has run on a real Digitone
     static size(e) { return Math.ceil(e.frames * 2 / 512) * 512; }
     get free() { if (this.space == null) return null; let u = 0; for (const e of this.rows.values()) u += Drive.size(e); return Math.max(0, this.space - u); }
     named(f) { return f >= 0 && !!this.folders[f]; }
@@ -129,11 +134,22 @@
     async removeFolder(f, step) {
       for (const g of this.tree(f).reverse()) { for (const e of this.inside(g)) { step && step(e.name); await this.removeSample(e.k); } if (g >= 2) await this.dropFolder(g); }
     }
-    /* today's link has no rename: a new folder, everything moved into it, the old one dropped */
+    /* in place, one sector written: an answer lost is asked again (the name it already has: done) */
+    async renamed(cmd, head, name) {
+      await this.link.ask(cmd, [...head, ...bytesOf(name, 35)], { timeout: 10000 }).catch(e => { if (!(e instanceof Refused)) throw e;
+        throw new Error({ 1: "it is no longer on the +Drive: press F5", 3: "the +Drive refused the change, so the old name stays", 4: `${name} is already there`, 5: "INCOMING and RECORDED keep their names", 6: "that name can't be used" }[e.status] || e.message); });
+    }
+    async renameSample(k, name) {
+      const nm = String.fromCharCode(...bytesOf(name.trim(), 35)); if (!nm) throw new Error("a sample needs a name");
+      await this.renamed(41, u16(k), nm); this.rows.get(k).name = nm;
+    }
+    /* before RENAME: a new folder, everything moved into it, the old one dropped */
     async renameFolder(f, name) {
       const nm = String.fromCharCode(...bytesOf(name.replace(/\//g, " ").trim(), this.parents[f] < 0 ? 31 : 30)), at = this.parents[f];
       if (nm === this.folders[f]) return f;
+      if (!nm) throw new Error("a folder needs a name");
       if (this.kids(at).some(g => this.folders[g] === nm)) throw new Error(`${nm} is already there`);
+      if (this.canRename) { await this.renamed(42, [f], nm); this.folders[f] = nm; return f; }
       const to = await this.makeFolder(at, nm);
       for (const g of this.kids(f)) await this.moveFolder(g, to);
       for (const e of this.inside(f)) await this.moveSample(e.k, to);

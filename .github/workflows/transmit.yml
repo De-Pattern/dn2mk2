@@ -1,14 +1,20 @@
-# Transmit's release: a new version in transmit/package.json on main is tested on Windows, built and put on this repository's releases page.
+# Transmit's release: a new version in transmit/package.json on main is tested and built on Windows and on a Mac, and both files go on this
+# repository's releases page together. A push to the branch transmit-try builds and tests the same way and releases nothing.
 name: transmit
 on:
   push:
-    branches: [main]
-    paths: ["transmit/package.json"]
+    branches: [main, transmit-try]
+    paths: ["transmit/package.json", ".github/workflows/transmit.yml"]
 permissions: { contents: write }
 jobs:
-  release:
-    runs-on: windows-latest
-    timeout-minutes: 40
+  build:
+    strategy:
+      matrix:
+        include:
+          - { os: windows-latest, target: "--win portable --x64", file: "dist/Transmit-*.exe" }
+          - { os: macos-latest, target: "--mac dmg --universal", file: "dist/Transmit-*-mac.dmg" }
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
     defaults: { run: { working-directory: transmit, shell: bash } }
     steps:
       - uses: actions/checkout@v4
@@ -18,9 +24,33 @@ jobs:
         with: { python-version: "3.12" }
       - run: npm ci && node node_modules/electron/install.js && npm test
       - run: pip install playwright && mkdir -p shots && PYTHONIOENCODING=utf-8 python test/drive_app.py shots
-      - run: npx electron-builder --win portable --x64 --publish never
+      - run: npx electron-builder ${{ matrix.target }} --publish never
         env: { CSC_IDENTITY_AUTO_DISCOVERY: "false" }
+      - name: The Mac file, opened and driven
+        if: runner.os == 'macOS'
+        run: |
+          hdiutil attach dist/Transmit-*-mac.dmg -nobrowse -mountpoint /tmp/tm
+          cp -R /tmp/tm/Transmit.app /tmp/Transmit.app && hdiutil detach /tmp/tm
+          codesign --verify --deep --strict --verbose=2 /tmp/Transmit.app
+          lipo -archs /tmp/Transmit.app/Contents/MacOS/Transmit
+          /usr/libexec/PlistBuddy -c "Print :LSMinimumSystemVersion" /tmp/Transmit.app/Contents/Info.plist
+          mkdir -p shots/built && TRANSMIT_APP=/tmp/Transmit.app/Contents/MacOS/Transmit python test/drive_app.py shots/built
+          (/tmp/Transmit.app/Contents/MacOS/Transmit --demo & sleep 12; screencapture -x shots/screen.png; pkill -f /tmp/Transmit.app) || true
+      - uses: actions/upload-artifact@v4
+        with: { name: "app-${{ runner.os }}", path: "transmit/${{ matrix.file }}", if-no-files-found: error }
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: "shots-${{ runner.os }}", path: transmit/shots }
+  release:
+    needs: build
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { pattern: "app-*", merge-multiple: true, path: out }
       - run: |
-          V=$(node -p "require('./package.json').version")
-          gh release create "transmit-v$V" "dist/Transmit-$V.exe" --title "Transmit $V" --notes-file RELEASE.md --latest
+          V=$(node -p "require('./transmit/package.json').version")
+          if gh release view "transmit-v$V" >/dev/null 2>&1; then echo "$V is out already"; exit 0; fi
+          gh release create "transmit-v$V" out/Transmit-* --title "Transmit $V" --notes-file transmit/RELEASE.md --latest
         env: { GH_TOKEN: "${{ github.token }}" }

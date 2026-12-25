@@ -8,6 +8,7 @@ button:hover:not(:disabled), select:hover { border-color: var(--edge); } button:
 :focus-visible { outline: 2px solid #f4f1e9; outline-offset: 1px; } .pane:focus, .rows:focus { outline: none; }
 .ink { background: url(art/strip.jpg) left center / 1100px 100%; -webkit-background-clip: text; background-clip: text; color: transparent; }
 header { display: flex; align-items: center; gap: 14px; -webkit-app-region: drag; padding-right: 148px; margin: 0 -16px; padding-left: 20px; background: linear-gradient(rgba(5,6,7,.9), rgba(5,6,7,.72)); border-bottom: 1px solid #000; }
+.mac header { padding-left: 92px; padding-right: 20px; }
 header > button, header > select { -webkit-app-region: no-drag; height: 28px; }
 h1 { font: 700 21px/1 G; letter-spacing: .24em; margin: 0; background-size: 330px 100%; } .tag { font: 400 10.5px/1 M; letter-spacing: .2em; color: #c9c8c3; }
 .state { margin-left: auto; display: flex; align-items: center; gap: 9px; font: 400 12px/1.2 M; color: #dcdbd6; } .state i { width: 8px; height: 8px; background: #6b6e74; transform: rotate(45deg); } .state.on i { background: var(--teal); } .state.wait i { background: #e07a3c; animation: b 1s steps(2) infinite; } .state.bad i { background: var(--bad); } @keyframes b { 50% { opacity: .2; } }

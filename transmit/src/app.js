@@ -2,6 +2,9 @@
 (async () => {
   const { Link, Drive, Lost, Refused, Cancelled, sleep, bytesOf } = LINK, C = DN2.C, $ = s => document.querySelector(s);
   const DEMO = new URLSearchParams(location.search).has("demo");
+  /* a Mac: Command picks several, Control + click is the right click, the Delete key is Backspace */
+  const MAC = /Mac/.test(navigator.platform), several = e => MAC ? !!e.metaKey : !!(e.ctrlKey || e.metaKey), right = e => e.button === 2 || (MAC && e.ctrlKey);
+  if (MAC) { document.documentElement.classList.add("mac"); document.querySelector(".tag").textContent = "MAC / DIGITONE II"; }
   const size = b => b >= 1 << 30 ? (b / 2 ** 30).toFixed(2) + " GB" : b >= 1 << 20 ? (b / 2 ** 20).toFixed(1) + " MB" : Math.max(1, Math.round(b / 1024)) + " KB";
   const some = (n, w) => `${n} ${w}${n === 1 ? "" : "s"}`, by = (a, b) => a.name.localeCompare(b.name, undefined, { numeric: true, sensitivity: "base" });
   const log = t => { const l = $("#log"); l.append(`${new Date().toTimeString().slice(0, 8)}  ${t}\n`); l.scrollTop = l.scrollHeight; };
@@ -71,14 +74,14 @@
       if (!all.length) { const v = el("div", "void"), m = this.empty(); v.append(el("b", "", this.q ? "Nothing by that name here" : m[0]), this.q ? "" : m[1]); this.box.replaceChildren(v); }
       else this.box.replaceChildren(...all.map((it, n) => {
         const r = el("div", "row" + (it.dir ? " dir" : "")); r.innerHTML = it.dir ? ICON.dir : ICON.file; r.append(el("b", "", it.name), el("small", "", it.note || "")); r.title = it.name; r.draggable = true; r.role = "option";
-        r.onmousedown = e => { if (e.button === 2) { if (!this.sel.has(it.id)) this.pick(n, {}); return; } if (e.ctrlKey || e.metaKey || e.shiftKey || !this.sel.has(it.id)) this.pick(n, e); else r.late = true; };
-        r.onclick = e => { if (r.late && !e.ctrlKey && !e.shiftKey) this.pick(n, {}); r.late = false; }; r.ondblclick = guard(() => this.open(it));
+        r.onmousedown = e => { if (right(e)) { if (!this.sel.has(it.id)) this.pick(n, {}); return; } if (several(e) || e.shiftKey || !this.sel.has(it.id)) this.pick(n, e); else r.late = true; };
+        r.onclick = e => { if (r.late && !several(e) && !e.shiftKey) this.pick(n, {}); r.late = false; }; r.ondblclick = guard(() => this.open(it));
         r.ondragstart = e => { r.late = false; drag = { from: this, items: this.picked }; e.dataTransfer.setData("text/plain", drag.items.map(i => i.name).join("\n")); e.dataTransfer.effectAllowed = "copyMove"; }; r.ondragend = () => { drag = null; };
         if (it.dir) this.dropOn(r, () => it.id); return r;
       }));
       this.mark();
     }
-    pick(n, e) { const id = this.view[n].id; if (e.shiftKey && this.cur >= 0) { const [a, b] = [Math.min(this.cur, n), Math.max(this.cur, n)]; if (!e.ctrlKey) this.sel.clear(); for (let i = a; i <= b; i++) this.sel.add(this.view[i].id); } else { if (e.ctrlKey || e.metaKey) this.sel.has(id) ? this.sel.delete(id) : this.sel.add(id); else { this.sel.clear(); this.sel.add(id); } this.cur = n; } this.mark(); }
+    pick(n, e) { const id = this.view[n].id; if (e.shiftKey && this.cur >= 0) { const [a, b] = [Math.min(this.cur, n), Math.max(this.cur, n)]; if (!several(e)) this.sel.clear(); for (let i = a; i <= b; i++) this.sel.add(this.view[i].id); } else { if (several(e)) this.sel.has(id) ? this.sel.delete(id) : this.sel.add(id); else { this.sel.clear(); this.sel.add(id); } this.cur = n; } this.mark(); }
     mark() { [...this.box.children].forEach((r, n) => { const it = this.view[n]; if (!it) return; const s = this.sel.has(it.id); r.classList.toggle("sel", s); r.classList.toggle("cur", n === this.cur); r.ariaSelected = String(s); }); const p = this.picked, f = p.filter(i => !i.dir); this.el.querySelector(".sum").textContent = p.length ? `${p.length} selected${f.length ? " · " + size(f.reduce((a, i) => a + i.size, 0)) : ""}` : this.total(); buttons(); }
     total() { const d = this.items.filter(i => i.dir).length, f = this.items.length - d; return [d ? some(d, "folder") : "", f ? some(f, "sample") : ""].filter(Boolean).join(" · "); }
     crumbs(parts) { const c = this.el.querySelector(".crumbs"); c.replaceChildren(...parts.flatMap(([n, id], i) => { const b = el("button", "", n); b.onclick = guard(() => this.go(id)); b.title = n; this.dropOn(b, () => id); return i ? [el("span", "", "/"), b] : [b]; })); }
@@ -91,9 +94,9 @@
     key(e) {
       if (e.target.tagName === "INPUT" || e.target.tagName === "SELECT") { if (e.key === "Escape") { e.target.value = ""; this.q = ""; this.draw(); } return; }
       const go = f => { e.preventDefault(); guard(f)(); };
-      if (e.key === "F2") go(() => this.rename()); else if (e.key === "Delete") go(() => this.remove()); else if (e.key === "Backspace") go(() => this.up()); else if (e.key === "F5") go(() => this.again());
+      if (e.key === "F2") go(() => this.rename()); else if (e.key === "Delete" || (MAC && e.metaKey && e.key === "Backspace")) go(() => this.remove()); else if (e.key === "Backspace") go(() => this.up()); else if (e.key === "F5") go(() => this.again());
       else if (e.key === "Enter" && e.target.tagName !== "BUTTON") go(async () => { const p = this.picked; if (p.length === 1) await this.open(p[0]); }); else if (e.key === " " && e.target.tagName !== "BUTTON") go(async () => { const p = this.picked[0]; if (p && !p.dir) await this.open(p); });
-      else if (e.ctrlKey && e.key === "a") { e.preventDefault(); this.view.forEach(i => this.sel.add(i.id)); this.mark(); }
+      else if (several(e) && e.key === "a") { e.preventDefault(); this.view.forEach(i => this.sel.add(i.id)); this.mark(); }
       else if ((e.key === "ArrowDown" || e.key === "ArrowUp") && this.view.length) { e.preventDefault(); const n = Math.max(0, Math.min(this.view.length - 1, this.cur + (e.key === "ArrowDown" ? 1 : -1))); if (e.shiftKey) { this.sel.add(this.view[n].id); this.cur = n; this.mark(); } else this.pick(n, {}); this.box.children[n].scrollIntoView({ block: "nearest" }); }
     }
     menu(x, y) {
@@ -112,7 +115,7 @@
     async open(i) { if (i.dir) await this.go(i.path); else await play(i); }
     async create() { const n = await ask({ title: "New folder", value: "", buttons: [["Cancel", null], ["Make it", "ok"]] }); if (n) { await pc.mkdir(this.dir, n); await this.again(); } }
     async rename() { const i = this.picked[0]; if (!i || this.sel.size > 1) return; const n = await ask({ title: `Rename ${i.name}`, value: i.name, max: 120, buttons: [["Cancel", null], ["Rename", "ok"]] }); if (n && n !== i.name) { const p = await pc.rename(i.path, n); this.sel = new Set([p]); await this.again(); } }
-    async remove() { const p = this.picked; if (!p.length) return; if (await ask({ title: `Delete ${p.length === 1 ? p[0].name : some(p.length, "item")}?`, text: "It goes to the Recycle Bin.", buttons: [["Cancel", null], ["Delete", "ok"]] })) { try { await pc.trash(p.map(i => i.path)); } finally { this.sel.clear(); await this.again(); } } }
+    async remove() { const p = this.picked; if (!p.length) return; if (await ask({ title: `Delete ${p.length === 1 ? p[0].name : some(p.length, "item")}?`, text: `It goes to the ${MAC ? "Trash" : "Recycle Bin"}.`, buttons: [["Cancel", null], ["Delete", "ok"]] })) { try { await pc.trash(p.map(i => i.path)); } finally { this.sel.clear(); await this.again(); } } }
     takes(d, to) { return d.from === this ? !d.items.some(i => i.path === to) : d.from === R ? on && drive.canExport : true; }
     async take(d, to) { if (d.from === this) { await pc.move(d.items.map(i => i.path), to); this.sel.clear(); await this.again(); } else if (d.from === R) await exportTo(d.items, to); else if (d.paths.length) { await pc.copy(d.paths, to); await this.again(); } }
     actions(p) { return [["Send to the Digitone", () => sendTo(p.map(i => i.path), R.at), !on || !p.length], [p[0] && p[0].dir ? "Open" : "Play", () => this.open(p[0]), p.length !== 1], ["Rename", () => this.rename(), p.length !== 1], ["Delete", () => this.remove(), !p.length], ["New folder", () => this.create()], ["Show in Explorer", () => pc.show((p[0] || { path: this.dir }).path)]]; }
@@ -134,9 +137,10 @@
     async rename() {
       const i = this.picked[0]; if (!i || this.sel.size > 1) return; if (i.dir && i.f < 2) return tell(`${i.name} keeps its name`, "The Digitone puts new samples and recordings there.");
       if (!i.dir && !drive.canExport) return tell("Not on this firmware", "Renaming a sample needs RIFT v0.59 or later.");
-      const n = await ask({ title: `Rename ${i.name}`, value: i.name, max: i.dir ? (this.at < 0 ? 31 : 30) : 35, text: i.dir ? "" : `This firmware cannot rename a sample in place yet. Transmit copies it off, puts it back under the new name, checks it, and only then deletes the old one (${size(i.size)} each way). Projects keep the copies they have loaded.`, buttons: [["Cancel", null], ["Rename", "ok"]] });
+      const n = await ask({ title: `Rename ${i.name}`, value: i.name, max: i.dir ? (this.at < 0 ? 31 : 30) : 35, text: i.dir || drive.canRename ? "" : `This firmware cannot rename a sample in place yet. Transmit copies it off, puts it back under the new name, checks it, and only then deletes the old one (${size(i.size)} each way). Projects keep the copies they have loaded.`, buttons: [["Cancel", null], ["Rename", "ok"]] });
       if (!n || String.fromCharCode(...bytesOf(n, 35)) === i.name) return;
       if (i.dir) return alone(async () => { const f = await drive.renameFolder(i.f, n); this.sel = new Set(["f" + f]); });
+      if (drive.canRename) return alone(() => drive.renameSample(i.k, n));
       queue([{ way: "both", name: i.name, to: n.toUpperCase(), total: 2 * i.size, run: async j => { const e = await drive.entry(i.k, j.cancel); j.total = 2 * e.bytes; const body = await fetchAll(e, i.name, j, 0); const f = drive.rows.get(i.k).folder; await drive.push({ data: body, frames: e.frames, rate: e.rate, fmt: e.fmt || 1, name: n, folder: f }, { cancel: j.cancel, progress: a => step(j, e.bytes + a) }); await drive.removeSample(i.k); await done(e, i.name); await this.show(); } }]);
     }
     async remove() {
@@ -178,7 +182,7 @@
   function cancel(js) { js = js.filter(live); for (const j of js) if (j.st === "wait") { j.st = "bad"; j.say = "cancelled"; } for (const j of js) if (j.st === "run") j.cancel.now = true; paint(); }
   function markJobs() { for (const j of jobs) if (j.row) { j.row.classList.toggle("sel", jsel.has(j)); j.row.ariaSelected = String(jsel.has(j)); } const n = [...jsel].filter(live).length, b = $("#jcancel"); b.disabled = !n; b.textContent = n > 1 ? `Cancel ${n} selected` : "Cancel selected"; }
   function pickJob(j, e) {
-    const many = e.ctrlKey || e.metaKey;
+    const many = several(e);
     if (e.shiftKey && jcur) { const [a, b] = [jobs.indexOf(jcur), jobs.indexOf(j)].sort((x, y) => x - y); if (!many) jsel.clear(); for (let i = a; i <= b; i++) jsel.add(jobs[i]); }
     else { if (many) jsel.has(j) ? jsel.delete(j) : jsel.add(j); else { jsel.clear(); jsel.add(j); } jcur = j; }
     markJobs();
@@ -220,7 +224,7 @@
   $("#toDn").onclick = guard(() => sendTo(L.picked.map(i => i.path), R.at)); $("#toPc").onclick = guard(() => exportTo(R.picked, L.dir));
   $("#jstop").onclick = () => cancel(jobs); $("#jcancel").onclick = () => cancel([...jsel]); $("#jlist").oncontextmenu = jobMenu;
   $("#jlist").addEventListener("mousedown", e => { if (e.target === $("#jlist") && e.button === 0) { jsel.clear(); markJobs(); } });
-  $("#jlist").addEventListener("keydown", e => { if (e.target.tagName === "BUTTON") return; if (e.key === "Delete") { e.preventDefault(); cancel([...jsel]); } else if (e.key === "Escape") { jsel.clear(); markJobs(); } else if (e.ctrlKey && e.key === "a") { e.preventDefault(); jobs.forEach(j => jsel.add(j)); markJobs(); } });
+  $("#jlist").addEventListener("keydown", e => { if (e.target.tagName === "BUTTON") return; if (e.key === "Delete" || (MAC && e.key === "Backspace")) { e.preventDefault(); cancel([...jsel]); } else if (e.key === "Escape") { jsel.clear(); markJobs(); } else if (several(e) && e.key === "a") { e.preventDefault(); jobs.forEach(j => jsel.add(j)); markJobs(); } });
   $("#jclear").onclick = () => { for (let i = jobs.length; i--;) if (jobs[i].st === "ok" || jobs[i].st === "bad") jobs.splice(i, 1); paint(); };
   $("#jlog").onclick = () => { $("#logbox").hidden = !$("#logbox").hidden; }; $("#copylog").onclick = () => { const r = document.createRange(); r.selectNodeContents($("#log")); const s = getSelection(); s.removeAllRanges(); s.addRange(r); document.execCommand("copy"); s.removeAllRanges(); $("#copylog").textContent = "Copied"; setTimeout(() => { $("#copylog").textContent = "Copy log"; }, 1200); };
   $("#connect").onclick = join; pc.onClosing(async () => { if (await ask({ title: "Transfers are still running", text: "Exports go on from where they were next time. A sample being sent starts over.", buttons: [["Keep going", null], ["Stop and close", "ok"]] })) { cancel(jobs); for (let i = 0; i < 30 && working; i++) await sleep(100); await pc.quit(); } });
