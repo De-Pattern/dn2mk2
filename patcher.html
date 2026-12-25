@@ -215,6 +215,7 @@ input[type=file] { display: none; }
 .flist .key, .mach .key, .fchg .key { white-space: nowrap; }
 .tst { display: inline-block; font: 600 10.5px/1 var(--mono); letter-spacing: .06em; color: var(--warn); border: 1px solid var(--warn); border-radius: 999px; padding: 3px 7px; margin-left: 4px; vertical-align: 1px; white-space: nowrap; }
 .fcol .btn-o { margin-top: 8px; }
+.fhead { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px 16px; } .fhead .btn-o { flex: none; margin-top: 0; }
 .fgrps { columns: 3; column-gap: 28px; margin-top: 18px; }
 .fgrp { break-inside: avoid; padding-bottom: 8px; } .fgrp h4 { margin-top: 0; }
 .fboth > summary { cursor: pointer; font: 700 22px/1.1 var(--sans); letter-spacing: .03em; margin: 0 0 4px; } .fboth > summary:focus-visible { outline: 2px solid var(--text); outline-offset: 4px; }
@@ -404,8 +405,9 @@ html.icur #icur.show { display: block; }
     <p>Everything the stock Digitone II does is still there: its own machines, sequencer, projects and presets, except for the few changes listed at the end. This is what each firmware adds. <span class="tst">TEST build</span> marks what is only in the newest test build, not the main release yet.</p>
     <div class="fcols">
       <div class="fcol mk">
-        <h3>DN2 mk2</h3>
-        <p class="fsub">The Machinedrum and the Monomachine inside the Digitone II.</p>
+        <div class="fhead"><div><h3>DN2 mk2</h3>
+        <p class="fsub">The Machinedrum and the Monomachine inside the Digitone II.</p></div>
+        <a class="btn-o" href="#mod">Build DN2 mk2 <span aria-hidden="true">↓</span></a></div>
         <h4>Machines you only get here</h4>
         <ul class="mach">
           <li><img src="icons/machines/perc.png" width="46" height="32" alt="" loading="lazy"><div><b>PERC</b><span>The Machinedrum: 34 of its TRX, EFM, GND and P-I machines in one, with its track effects. TYPE can be p-locked, so every step can be a different drum.</span></div></li>
@@ -432,8 +434,9 @@ html.icur #icur.show { display: block; }
         <a class="btn-o" href="#mod">Build DN2 mk2 <span aria-hidden="true">↓</span></a>
       </div>
       <div class="fcol rf">
-        <h3>RIFT</h3>
-        <p class="fsub">New engines made for this instrument.</p>
+        <div class="fhead"><div><h3>RIFT</h3>
+        <p class="fsub">New engines made for this instrument.</p></div>
+        <a class="btn-o" href="#rift">Build RIFT <span aria-hidden="true">↓</span></a></div>
         <h4>Machines you only get here</h4>
         <ul class="mach">
           <li><img src="icons/machines/fascia.png" width="46" height="32" alt="" loading="lazy"><div><b>FASCIA</b><span>Struck, bowed and blown bodies: skins, plates, bars, bells, glass, tubes and strings. The newest test build has it rewritten from scratch.</span></div></li>

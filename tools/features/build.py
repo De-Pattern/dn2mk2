@@ -8,8 +8,9 @@ tag='<span class="tst">TEST build</span>'
 def tile(m): i,n,d=m; return f'<li><img src="icons/machines/{i}.png" width="46" height="32" alt="" loading="lazy"><div><b>{e(n)}</b><span>{tx(d)}</span></div></li>'
 def li(f): return f'<li><b>{e(f[0])}</b>{" "+tag if len(f)>2 else ""}<span>{tx(f[1])}</span></li>'
 def card(c,name,href,sub,M,F): return f'''      <div class="fcol {c}">
-        <h3>{name}</h3>
-        <p class="fsub">{sub}</p>
+        <div class="fhead"><div><h3>{name}</h3>
+        <p class="fsub">{sub}</p></div>
+        <a class="btn-o" href="{href}">Build {name} <span aria-hidden="true">↓</span></a></div>
         <h4>Machines you only get here</h4>
         <ul class="mach">
           {chr(10).join("          "+tile(m) for m in M).strip()}
@@ -72,6 +73,7 @@ CSS='''/* features: what each firmware adds over stock (owner, 2026-12-25) */
 .flist .key, .mach .key, .fchg .key { white-space: nowrap; }
 .tst { display: inline-block; font: 600 10.5px/1 var(--mono); letter-spacing: .06em; color: var(--warn); border: 1px solid var(--warn); border-radius: 999px; padding: 3px 7px; margin-left: 4px; vertical-align: 1px; white-space: nowrap; }
 .fcol .btn-o { margin-top: 8px; }
+.fhead { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px 16px; } .fhead .btn-o { flex: none; margin-top: 0; }
 .fgrps { columns: 3; column-gap: 28px; margin-top: 18px; }
 .fgrp { break-inside: avoid; padding-bottom: 8px; } .fgrp h4 { margin-top: 0; }
 .fboth > summary { cursor: pointer; font: 700 22px/1.1 var(--sans); letter-spacing: .03em; margin: 0 0 4px; } .fboth > summary:focus-visible { outline: 2px solid var(--text); outline-offset: 4px; }
