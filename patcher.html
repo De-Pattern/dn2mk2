@@ -421,10 +421,10 @@ html.icur #icur.show { display: block; }
         </ul>
         <h4>Features you only get here</h4>
         <ul class="flist">
+          <li><b>The Monomachine in chords</b><span>The original plays one note a track. Here all eight of its machines are polyphonic, on pages drawn like the Monomachine&#x27;s, with its moving controls.</span></li>
           <li><b>PERFORM macros</b><span>Eight macros, after the Analog Four MKII. Each moves up to five parameters on any tracks, on top of their LFOs and p-locks. <span class="key">MOD</span> + <span class="key">FX</span></span></li>
-          <li><b>Four sample banks</b><span>508 sample slots a project (A to D). RIFT has one bank.</span></li>
+          <li><b>Four sample banks</b><span>508 sample slots a project (A to D).</span></li>
           <li><b>AUTO-PREVIEW</b><span>Samples play as you move through the browser.</span></li>
-          <li><b>DSP LIMIT</b><span>MACHINE SEL refuses a machine that would take the kit past what the DSP can run, instead of letting notes drop.</span></li>
           <li><b>DSP load meter</b><span>Hold <span class="key">FUNC</span> on a PERC or Monomachine page.</span></li>
           <li><b>Stereo samples</b> <span class="tst">TEST build</span><span>On every sample machine.</span></li>
           <li><b>USB MULTI</b> <span class="tst">TEST build</span><span>Every track, the main mix, the send effects and the inputs as 42 USB audio channels, with no driver and no Overbridge. Not yet confirmed on a real unit: turn your speakers down first.</span></li>
@@ -482,13 +482,13 @@ html.icur #icur.show { display: block; }
             <li><b>Up to 64 slices</b><span>From the WAV&#x27;s cue points, a grid, or detected hits.</span></li>
             <li><b>A slice editor</b><span>Edits play live, with zero-crossing snap, split and zoom.</span></li>
             <li><b>Slices on the keys</b><span>The <span class="key">TRIG</span> keys play slices in KEYBOARD mode.</span></li>
-            <li><b>ALLOCATE SLICE</b><span>Locks slices onto the track&#x27;s trigs, in order or at random.</span></li>
+            <li><b>ALLOCATE SLICE</b><span>On a GRID track: locks slices onto its trigs, in order or at random.</span></li>
           </ul>
         </div>
         <div class="fgrp">
           <h4>Recording</h4>
           <ul class="flist">
-            <li><b>A sample recorder</b><span>Records the inputs, the main mix or any track, with a threshold, input monitoring, trim, name and assign. <span class="key">FUNC</span> + <span class="key">UNISON</span></span></li>
+            <li><b>A sample recorder</b><span>Records the inputs, the main mix or any track, with a threshold, input monitoring, trim, name and assign. Each take is copied to the +Drive too. <span class="key">FUNC</span> + <span class="key">UNISON</span>, the key that opens VOICE SETUP</span></li>
             <li><b>FLEX live buffers</b><span>Eight buffers, after the Octatrack. Recorder trigs on the sequencer record a track, the inputs or the mix while the pattern plays.</span></li>
             <li><b>Takes in every sample machine</b><span>Any sample machine can play a FLEX buffer: slice it, stretch it, reverse it.</span></li>
             <li><b>MUTE SRC</b><span>Takes the source track out of the mix while its take plays.</span></li>
@@ -498,7 +498,7 @@ html.icur #icur.show { display: block; }
           <h4>Sequencer</h4>
           <ul class="flist">
             <li><b>Parameter slides</b><span>P-locks that glide to their value, for a set length or until the next trig. TRIG page 2</span></li>
-            <li><b>Direct Jump</b><span>A new pattern starts at once, from the same position. Hold <span class="key">PTN</span>, then <span class="key">YES</span></span></li>
+            <li><b>Direct Jump</b><span>The pattern you cue takes over on the next step and carries on from the same position. Hold <span class="key">PTN</span>, then <span class="key">YES</span></span></li>
             <li><b>The arpeggiator on MIDI tracks</b><span>Its notes go out over MIDI.</span></li>
             <li><b>Arp offsets in key</b><span>Offsets count steps of the scale, not semitones.</span></li>
             <li><b>In-key transpose</b><span>Move a track by steps of its scale. <span class="key">KEYBOARD</span> + <span class="key">FUNC</span> + <span class="key">+</span> / <span class="key">-</span></span></li>
@@ -529,8 +529,10 @@ html.icur #icur.show { display: block; }
         <li>Both are built on <b>OS 1.11</b>, so OS 1.12&#x27;s main-output routing (Outbox 8) isn&#x27;t there.</li>
         <li>The plate <b>replaces</b> the stock reverb: every project&#x27;s reverb sounds different.</li>
         <li><b><span class="key">PTN</span> + <span class="key">KEYBOARD</span></b> is HOLD and <b><span class="key">FUNC</span> + <span class="key">UNISON</span></b> opens the recorder, in place of what stock does with them.</li>
-        <li>Tracks on the added machines need this firmware: stock can&#x27;t play them.</li>
-        <li>RIFT has no Machinedrum or Monomachine machines, no PERFORM and one sample bank instead of four. From DN2 mk2, those tracks open as FM Tone.</li>
+        <li><b>DN2 mk2:</b> Tracks on the added machines need this firmware: stock can&#x27;t play them.</li>
+        <li><b>DN2 mk2:</b> PERC, SLICE and the Monomachine machines start on one voice, to leave DSP time for the other tracks. Raise VOICES in VOICE SETUP for chords.</li>
+        <li><b>DN2 mk2:</b> The added machines need more DSP time than the stock ones, so MACHINE SEL won&#x27;t add one that takes the kit past the limit (DSP LIMIT).</li>
+        <li><b>RIFT:</b> RIFT has no Machinedrum or Monomachine machines, no PERFORM and one sample bank instead of four. From DN2 mk2, those tracks open as FM Tone.</li>
       </ul>
     </div>
   </section>

@@ -45,7 +45,7 @@ S=f'''  <!-- features: start (what each firmware adds over stock; the same list 
     <div class="fchg">
       <h3>What changes from stock</h3>
       <ul>
-{chr(10).join("        <li>"+tx(c)+"</li>" for c in CHG_BOTH+[CHG_MK2,CHG_RIFT])}
+{chr(10).join("        <li>"+tx(c)+"</li>" for c in CHG_BOTH+["**DN2 mk2:** "+c for c in CHG_MK2]+["**RIFT:** "+c for c in CHG_RIFT])}
       </ul>
     </div>
   </section>
@@ -89,7 +89,7 @@ def md(which):
     o=["**Machines**\n","| | machine | what it is |","|---|---|---|"]+[f'| <img src="https://de-pattern.github.io/dn2mk2/icons/machines/{i}.png" width="46" height="32" alt=""> | **{n}** | {d} |' for i,n,d in M]
     o+=["","**Only in this firmware**\n"]+[row(f) for f in F]
     for g,L in BOTH: o+=["",f"**{g}**\n"]+[row(f) for f in L]
-    o+=["","**What changes from stock**\n"]+["- "+c for c in CHG_BOTH+[chg]]
+    o+=["","**What changes from stock**\n"]+["- "+c for c in [c.replace("Both are built","Built",1) for c in CHG_BOTH]+chg]
     return "\n".join(o)
 
 
