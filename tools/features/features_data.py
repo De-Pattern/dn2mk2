@@ -32,7 +32,9 @@ MK2_F=[("The Monomachine in chords","The original plays one note a track. Here a
 RIFT_F=[("MSTR DRIVE TAPE","The master overdrive knob drives a tape saturation and soft clipper instead of the stock overdrive. Chosen per project."),
 ("FLEX records a bus","SRC BUS records the sum of any tracks you pick with the [TRIG] keys."),
 ("+Drive export","Copy samples and whole folders from the +Drive back to your computer as WAV files."),
-("RIFT SETTINGS","A menu of its own: how strictly the DSP guard works, the master drive, and live DSP timing when you hold [FUNC].")]
+("RIFT SETTINGS","A menu of its own: how strictly the DSP guard works, the master drive, and live DSP timing when you hold [FUNC]."),
+("PARK VOICES","A stock FM TONE voice that has been silent for a second rests until its next note, which leaves more time for the other tracks. On or off in RIFT SETTINGS.","T"),
+("The metronome stays out of recordings","You hear the click, but it is not recorded into a take and does not start a threshold recording.","T")]
 BOTH=[("Sampling",[("The Digitakt II's sample machines","ONESHOT, STRETCH, REPITCH, GRID and SLICE, with its own sample engine."),
 ("A +Drive sample library","Up to 16,384 samples in folders, folders inside folders. Rename, move, preview and delete on the instrument."),
 ("400 MB of project RAM","Each project has its own list of samples, loaded when you open it."),
