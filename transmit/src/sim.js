@@ -61,6 +61,14 @@
           if (this.fold.some((x, g) => x === this.fold[f] && this.par[g] === p) || (p >= 0 && this.fold[f].length > 30)) return [1, []];
           this.par[f] = p; return [0, []];
         }
+        case 41: case 42: {
+          if (this.proto < 14 || this.proto > 99) return [2, []];
+          const dir = cmd === 42, f = a[0], e = dir ? null : this.e.get(k16()), b = a.slice(dir ? 1 : 2), nm = String.fromCharCode(...b); if (dir ? !this.fold[f] : !e) return [1, []];
+          if (dir && f < 2) return [5, []];
+          if (!b.length || b.length > (dir ? (this.par[f] < 0 ? 31 : 30) : 35) || b[0] === 32 || b.some(c => c < 32 || c > 126 || (dir && c === 47))) return [6, []];
+          if (dir ? this.fold.some((x, g) => g !== f && x === nm && this.par[g] === this.par[f]) : [...this.e.values()].some(x => x !== e && x.folder === e.folder && x.name === nm)) return [4, []];
+          this.renames = (this.renames || 0) + 1; if (dir) this.fold[f] = nm; else e.name = nm; return [0, []];
+        }
         case 39: {
           const e = this.e.get(k16()); if (!e || this.proto < 12) return [this.proto < 12 ? 2 : 1, []];
           const b = new Uint8Array(64), d = new DataView(b.buffer); d.setUint32(0, e.sector, true); d.setUint32(4, e.frames, true); d.setFloat32(8, e.ratio, true); b[12] = e.fmt; b[13] = e.folder; d.setUint32(16, e.sum, true); d.setUint32(20, Math.ceil(e.data.length / 512), true);

@@ -1,15 +1,18 @@
-# Transmit's release: a new version in transmit/package.json on main is tested on Windows, built and put on this repository's releases page.
+# Transmit's release: a new version in transmit/package.json on main is tested and built on Windows and on a Mac. Each puts its file on this
+# repository's releases page when it has passed: Windows makes the release, the Mac adds its file and its lines (MAC.md) to it.
+# A push to the branch transmit-try builds and tests the same way and releases nothing.
 name: transmit
 on:
   push:
-    branches: [main]
-    paths: ["transmit/package.json"]
+    branches: [main, transmit-try]
+    paths: ["transmit/package.json", "transmit/MAC.md", ".github/workflows/transmit.yml"]
 permissions: { contents: write }
+defaults: { run: { working-directory: transmit, shell: bash } }
+env: { CSC_IDENTITY_AUTO_DISCOVERY: "false", PYTHONIOENCODING: utf-8, GH_TOKEN: "${{ github.token }}" }
 jobs:
-  release:
+  windows:
     runs-on: windows-latest
     timeout-minutes: 40
-    defaults: { run: { working-directory: transmit, shell: bash } }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -17,10 +20,48 @@ jobs:
       - uses: actions/setup-python@v5
         with: { python-version: "3.12" }
       - run: npm ci && node node_modules/electron/install.js && npm test
-      - run: pip install playwright && mkdir -p shots && PYTHONIOENCODING=utf-8 python test/drive_app.py shots
+      - run: pip install playwright && mkdir -p shots && python test/drive_app.py shots
       - run: npx electron-builder --win portable --x64 --publish never
-        env: { CSC_IDENTITY_AUTO_DISCOVERY: "false" }
-      - run: |
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: shots-windows, path: transmit/shots }
+      - name: Release
+        if: github.ref == 'refs/heads/main'
+        run: |
           V=$(node -p "require('./package.json').version")
+          if gh release view "transmit-v$V" >/dev/null 2>&1; then echo "$V is out already"; exit 0; fi
           gh release create "transmit-v$V" "dist/Transmit-$V.exe" --title "Transmit $V" --notes-file RELEASE.md --latest
-        env: { GH_TOKEN: "${{ github.token }}" }
+  mac:
+    runs-on: macos-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: npm ci && node node_modules/electron/install.js && npm test
+      - run: pip install playwright && mkdir -p shots/built && python test/drive_app.py shots
+      - run: npx electron-builder --mac dmg --universal --publish never
+      - name: The file people get, opened and driven
+        run: |
+          hdiutil attach dist/Transmit-*-mac.dmg -nobrowse -mountpoint /tmp/tm
+          cp -R /tmp/tm/Transmit.app /tmp/Transmit.app && hdiutil detach /tmp/tm
+          codesign --verify --deep --strict --verbose=2 /tmp/Transmit.app
+          lipo -archs /tmp/Transmit.app/Contents/MacOS/Transmit | tee /tmp/archs; grep -q x86_64 /tmp/archs && grep -q arm64 /tmp/archs
+          /usr/libexec/PlistBuddy -c "Print :LSMinimumSystemVersion" /tmp/Transmit.app/Contents/Info.plist | tee /tmp/minos
+          TRANSMIT_APP=/tmp/Transmit.app/Contents/MacOS/Transmit python test/drive_app.py shots/built
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: shots-mac, path: transmit/shots }
+      - name: Release
+        if: github.ref == 'refs/heads/main'
+        run: |
+          V=$(node -p "require('./package.json').version")
+          for i in $(seq 1 60); do gh release view "transmit-v$V" >/dev/null 2>&1 && break; sleep 20; done
+          python - <<'P'
+          m = open("/tmp/minos").read().strip().removesuffix(".0"); s = open("RELEASE.md", encoding="utf8").read(); k = "- **Mac:** coming soon."
+          assert k in s; open("notes.md", "w", encoding="utf8").write(s.replace(k, open("MAC.md", encoding="utf8").read().strip().replace("@MINOS@", m)))
+          P
+          gh release upload "transmit-v$V" dist/Transmit-*-mac.dmg --clobber
+          gh release edit "transmit-v$V" --notes-file notes.md

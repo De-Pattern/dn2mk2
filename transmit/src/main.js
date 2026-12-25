@@ -1,14 +1,15 @@
 "use strict";
-const { app, BrowserWindow, ipcMain, session, shell, powerSaveBlocker } = require("electron");
+const { app, BrowserWindow, Menu, ipcMain, session, shell, powerSaveBlocker } = require("electron");
 const fs = require("fs"), fsp = fs.promises, path = require("path"), crypto = require("crypto");
 const DEMO = process.argv.includes("--demo"), SHOT = (process.argv.find(a => a.startsWith("--shot=")) || "").slice(7);
 if (DEMO || SHOT) app.setPath("userData", path.join(app.getPath("temp"), "transmit-demo"));
 if (!DEMO && !SHOT && !app.requestSingleInstanceLock()) app.quit();
 let win = null, awake = null, busy = false;
 const cfgFile = () => path.join(app.getPath("userData"), "settings.json"), partDir = () => path.join(app.getPath("userData"), "unfinished");
+const MAC = process.platform === "darwin";
 const AUDIO = /\.(wav|aif|aiff|aifc|flac|mp3|ogg|m4a|aac)$/i;
 
-/* a name Windows takes */
+/* a name Windows takes, on a Mac too: the files travel */
 function safe(n) { let s = String(n).replace(/[<>:"/\\|?*\x00-\x1f]/g, "_").replace(/[. ]+$/, "").trim() || "SAMPLE"; if (/^(con|prn|aux|nul|com\d|lpt\d)(\.|$)/i.test(s)) s = "_" + s; return s; }
 const there = p => fsp.access(p).then(() => true, () => false);
 async function free(dir, name) { const e = path.extname(name), b = name.slice(0, name.length - e.length); let p = path.join(dir, name); for (let i = 2; await there(p); i++) p = path.join(dir, `${b} (${i})${e}`); return p; }
@@ -18,7 +19,10 @@ const api = {
   async roots() {
     const out = []; for (const [n, k] of [["Desktop", "desktop"], ["Documents", "documents"], ["Downloads", "downloads"], ["Music", "music"], ["Home", "home"]]) { try { const p = app.getPath(k); if (fs.existsSync(p)) out.push({ name: n, path: p }); } catch (e) { /* not on this machine */ } }
     if (process.platform === "win32") for (let c = 67; c <= 90; c++) { const p = String.fromCharCode(c) + ":\\"; if (await Promise.race([there(p), new Promise(r => setTimeout(r, 400, false))])) out.push({ name: p, path: p, drive: true }); }
-    else out.push({ name: "/", path: "/", drive: true });
+    else {
+      if (MAC) for (const d of await fsp.readdir("/Volumes", { withFileTypes: true }).catch(() => [])) if (d.isDirectory() && !d.name.startsWith(".")) out.push({ name: d.name, path: path.join("/Volumes", d.name), drive: true });   // the start-up disk is a link there
+      out.push({ name: "/", path: "/", drive: true });
+    }
     return out;
   },
   async list(dir) {
@@ -78,12 +82,12 @@ app.whenReady().then(async () => {
   const ok = p => p === "midi" || p === "midiSysex";
   session.defaultSession.setPermissionRequestHandler((w, p, done) => done(ok(p)));
   session.defaultSession.setPermissionCheckHandler((w, p) => ok(p));
-  for (const [k, f] of Object.entries(api)) ipcMain.handle(k, async (e, ...a) => { try { return { ok: await f(...a) }; } catch (x) { return { error: x.code === "EACCES" || x.code === "EPERM" ? "Windows does not allow that here" : x.code === "ENOSPC" ? "this disk is full" : String(x.message || x) }; } });
+  for (const [k, f] of Object.entries(api)) ipcMain.handle(k, async (e, ...a) => { try { return { ok: await f(...a) }; } catch (x) { return { error: x.code === "EACCES" || x.code === "EPERM" ? MAC ? "macOS does not allow that here. Allow Transmit in System Settings, Privacy & Security, Files and Folders" : "Windows does not allow that here" : x.code === "ENOSPC" ? "this disk is full" : String(x.message || x) }; } });
   const c = await api.config();
   win = new BrowserWindow({ width: 1280, height: 820, minWidth: 940, minHeight: 600, ...(SHOT ? {} : c.bounds || {}), title: "TRANSMIT", backgroundColor: "#060708", show: !SHOT, icon: path.join(__dirname, "../build/icon.png"), autoHideMenuBar: true,
-    titleBarStyle: "hidden", titleBarOverlay: { color: "#00000000", symbolColor: "#ecebe7", height: 46 },
+    ...(MAC ? { titleBarStyle: "hidden", trafficLightPosition: { x: 18, y: 16 } } : { titleBarStyle: "hidden", titleBarOverlay: { color: "#00000000", symbolColor: "#ecebe7", height: 46 } }),
     webPreferences: { preload: path.join(__dirname, "preload.js"), contextIsolation: true, nodeIntegration: false, sandbox: true, backgroundThrottling: false, offscreen: false } });
-  win.setMenu(null);
+  if (MAC) Menu.setApplicationMenu(Menu.buildFromTemplate([{ role: "appMenu" }, { role: "editMenu" }, { role: "windowMenu" }])); else win.setMenu(null);   // a Mac takes copy, paste and quit from the menu
   win.webContents.setWindowOpenHandler(() => ({ action: "deny" })); win.webContents.on("will-navigate", e => e.preventDefault());
   let sure = false;
   win.on("close", e => { api.config({ bounds: win.getNormalBounds() }).catch(() => {}); if (busy && !sure) { e.preventDefault(); win.webContents.send("closing"); } });

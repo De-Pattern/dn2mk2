@@ -42,3 +42,12 @@ test("stereo: asked of the firmware once, sent and read back whole; refused by a
   sim.stereo = true; d.st = null; assert.equal(await d.stereo(), true); assert.equal(sim.w, null); assert.equal(sim.e.size, n); const data = noise(8000), k = await d.push({ data, frames: 2000, rate: 48000, fmt: 2, name: "st", folder: f });
   const e = await d.entry(k), b = await d.pull(e, { at: 0, body: new Uint8Array(e.bytes) }); assert.equal(e.bytes, 8000); assert.deepEqual(b, data); const w = DN2.readWav(Drive.wav(e, b).buffer); assert.equal(w.frames.length, 2000); assert.ok(w.L && w.R);
 });
+test("which firmware, and what it can do, by firmware and number", async () => {
+  const { d } = await rig(); d.proto = 14; assert.equal(d.canRename, false, "off until it has run on a unit"); Drive.RENAME = true; for (const [n, fw, out, ren] of [[9, "", false, false], [11, "mk2", false, false], [12, "rift", true, false], [14, "rift", true, true], [99, "rift", true, true], [100, "mk2", true, false]]) { d.proto = n; assert.deepEqual([d.fw, d.canExport, d.canRename], [fw, out, ren], String(n)); } Drive.RENAME = false;
+});
+test("RENAME in place: a sample and a folder, nothing copied, refusals told plainly", async () => {
+  const { d, sim, f } = await rig(); Drive.RENAME = true; sim.proto = d.proto = 14; const k = [...d.rows.keys()][0], n = sim.e.size, data = sim.e.get(k).data;
+  await d.renameSample(k, "new kick"); assert.equal(sim.e.get(k).name, "NEW KICK"); assert.equal(d.rows.get(k).name, "NEW KICK"); assert.equal(sim.e.size, n); assert.equal(sim.e.get(k).data, data);
+  assert.equal(await d.renameFolder(f, "perc"), f); assert.equal(sim.fold[f], "PERC"); assert.equal(d.folders[f], "PERC"); assert.equal(sim.renames, 2);
+  await assert.rejects(d.renameSample(k, "  "), /needs a name/); await assert.rejects(d.renameSample(999, "X"), /no longer/); assert.equal(sim.renames, 2); Drive.RENAME = false;
+});
