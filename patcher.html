@@ -195,6 +195,35 @@ input[type=file] { display: none; }
 .col.warn { border-color: var(--warn); }
 .col.warn h3 { color: var(--warn); }
 
+/* features: what each firmware adds over stock (owner, 2026-12-25) */
+.feats { margin: 0 0 30px; }
+.fcols { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; align-items: start; }
+.fcol, .fboth, .fchg { border: 1px solid var(--line); border-radius: 8px; padding: 18px 20px; background: rgba(20,21,24,.6); min-width: 0; }
+.fcol { border-top: 3px solid #3fa49d; } .fcol.rf { border-top-color: #a33f58; }
+.fboth, .fchg { margin-top: 16px; }
+.feats h3 { font: 700 22px/1.1 var(--sans); letter-spacing: .03em; margin: 0 0 4px; }
+.feats h4 { font: 600 12px/1.3 var(--mono); letter-spacing: .1em; text-transform: uppercase; margin: 18px 0 8px; color: var(--dim); }
+.feats .fsub { margin: 0; color: var(--dim); font-size: 13.5px; }
+.feats ul { margin: 0; padding: 0; list-style: none; }
+.mach { display: grid; gap: 1px; }
+.mach li { display: grid; grid-template-columns: 92px minmax(0, 1fr); gap: 14px; align-items: center; padding: 8px 0; border-top: 1px solid var(--line); }
+.mach li:first-child { border-top: 0; }
+.mach img { width: 92px; height: 64px; background: #050606; border: 1px solid var(--line); border-radius: 4px; image-rendering: pixelated; }
+.mach b, .flist b { font-weight: 600; font-size: 14px; }
+.mach span:not(.key), .flist li > span:not(.tst) { display: block; font-size: 13px; line-height: 1.5; color: #c4c5c6; margin-top: 2px; }
+.flist li { margin: 0 0 11px; }
+.flist .key, .mach .key, .fchg .key { white-space: nowrap; }
+.tst { display: inline-block; font: 600 10.5px/1 var(--mono); letter-spacing: .06em; color: var(--warn); border: 1px solid var(--warn); border-radius: 999px; padding: 3px 7px; margin-left: 4px; vertical-align: 1px; white-space: nowrap; }
+.fcol .btn-o { margin-top: 8px; }
+.fgrps { columns: 3; column-gap: 28px; margin-top: 18px; }
+.fgrp { break-inside: avoid; padding-bottom: 8px; } .fgrp h4 { margin-top: 0; }
+.fboth > summary { cursor: pointer; font: 700 22px/1.1 var(--sans); letter-spacing: .03em; margin: 0 0 4px; } .fboth > summary:focus-visible { outline: 2px solid var(--text); outline-offset: 4px; }
+.fchg li { font-size: 13.5px; margin: 8px 0 0; padding-left: 16px; position: relative; }
+.fchg li::before { content: ""; position: absolute; left: 0; top: .6em; width: 6px; height: 1.5px; background: var(--dim); }
+@media (max-width: 1100px) { .fgrps { columns: 2; } }
+@media (max-width: 860px) { .fcols { grid-template-columns: 1fr; } }
+@media (max-width: 620px) { .fgrps { columns: 1; } .fcol, .fboth, .fchg { padding: 16px 14px; } .mach li { grid-template-columns: 69px minmax(0, 1fr); gap: 12px; } .mach img { width: 69px; height: 48px; } }
+
 /* footer */
 footer { margin-top: 40px; border-top: 1px solid var(--line2); }
 footer .wrap { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 26px; padding-top: 20px; padding-bottom: 28px; font: 500 11px/1.4 var(--mono); letter-spacing: .2em; text-transform: uppercase; color: var(--dim); }
@@ -296,7 +325,7 @@ html.icur #icur.show { display: block; }
       <img src="icons/transmit.jpg?v=3" width="480" height="480" alt=""><span><b>Get the <br>Transmit app</b><small>For Windows</small></span></a>
     <div class="navmid">
     <div class="links">
-      <a href="#top" class="on">Home</a>
+      <a href="#features">Features</a>
       <a href="#mod">MOD</a>
       <a href="#rift">RIFT</a>
       <a href="#readme">Read me</a>
@@ -326,7 +355,7 @@ html.icur #icur.show { display: block; }
       <h1>Digitone II<br>Firmware Patcher</h1>
       <p class="lead">Builds the Digitone II mod firmware here, in this page, from your own copies of Elektron's stock OS files. Nothing is uploaded anywhere.</p>
       <div class="warnbox" style="margin:10px 0 6px"><span class="wt">New here? Start with this</span>
-        <p><b>Which firmware:</b> if you are not sure, start with the <a href="#mod">DN2 mk2 mod</a>: it is the main line, with the most releases and testing behind it. <a href="#rift">RIFT</a> is a second, separate firmware built around its own machines; you can switch between them at any time by flashing the other file.</p>
+        <p><b>Which firmware:</b> <a href="#features">see what each one adds</a>. If you are not sure, start with the <a href="#mod">DN2 mk2 mod</a>: it is the main line, with the most releases and testing behind it. <a href="#rift">RIFT</a> is a second, separate firmware built around its own machines; you can switch between them at any time by flashing the other file.</p>
         <p><b>The stock files you need first</b> (from Elektron's own site, not from here): <b>Digitone II OS 1.11</b> exactly (not 1.10, not 1.12; it is the file that gets patched, whatever OS your instrument runs now), <b>Digitakt II OS 1.17</b>, and for some versions the <b>Machinedrum UW OS 1.63</b>. Step 2 below checks each one.</p>
       </div>
       <p class="sub"><a href="./">← DN2 Sample Import</a> · <a href="index.html" download="DN2-Sample-Import.html" title="One HTML file: open it in Chrome or Edge, no internet needed">Download the Sample Import tool for offline use</a> · <a href="#rift">RIFT, a second firmware ↓</a></p>
@@ -337,6 +366,7 @@ html.icur #icur.show { display: block; }
       <img class="anim" alt="" aria-hidden="true" width="280" height="280">
     </div>
     <ul class="feat">
+      <li><a href="#features"><svg width="20" height="20"><use href="#i-doc"/></svg>What it adds</a></li>
       <li><a href="#mod"><svg width="20" height="20"><use href="#i-bolt"/></svg>DN2 mk2 mod</a></li>
       <li><a href="#rift"><svg width="20" height="20"><use href="#i-layers"/></svg>RIFT firmware</a></li>
       <li><a href="#mod-build"><svg width="20" height="20"><use href="#i-code"/></svg>Build &amp; flash</a></li>
@@ -367,6 +397,144 @@ html.icur #icur.show { display: block; }
       &nbsp; <a class="more" href="#readme">Read me ↓</a>
     </div>
   </section>
+
+  <!-- features: start (what each firmware adds over stock; the same list is in both firmware repositories' READMEs) -->
+  <section class="readme feats" id="features" aria-labelledby="featTitle">
+    <h2 id="featTitle"><svg width="20" height="20"><use href="#i-layers"/></svg>What you get that stock doesn't have</h2>
+    <p>Everything the stock Digitone II does is still there: its own machines, sequencer, projects and presets, except for the few changes listed at the end. This is what each firmware adds. <span class="tst">TEST build</span> marks what is only in the newest test build, not the main release yet.</p>
+    <div class="fcols">
+      <div class="fcol mk">
+        <h3>DN2 mk2</h3>
+        <p class="fsub">The Machinedrum and the Monomachine inside the Digitone II.</p>
+        <h4>Machines you only get here</h4>
+        <ul class="mach">
+          <li><img src="icons/machines/perc.png" width="46" height="32" alt="" loading="lazy"><div><b>PERC</b><span>The Machinedrum: 34 of its TRX, EFM, GND and P-I machines in one, with its track effects. TYPE can be p-locked, so every step can be a different drum.</span></div></li>
+          <li><img src="icons/machines/sid.png" width="46" height="32" alt="" loading="lazy"><div><b>SID 6581</b><span>The Monomachine&#x27;s SID, now polyphonic.</span></div></li>
+          <li><img src="icons/machines/wave.png" width="46" height="32" alt="" loading="lazy"><div><b>DPRO WAVE</b><span>The Monomachine&#x27;s DigiPRO wavetables, polyphonic.</span></div></li>
+          <li><img src="icons/machines/ddrw.png" width="46" height="32" alt="" loading="lazy"><div><b>DPRO DDRW</b><span>Two DigiPRO waves mixed, with a glide between waves of up to about 2 seconds and bit reduction on each.</span></div></li>
+          <li><img src="icons/machines/dens.png" width="46" height="32" alt="" loading="lazy"><div><b>DPRO DENS</b><span>Four stacked DigiPRO pitches with chorus.</span></div></li>
+          <li><img src="icons/machines/vo-6.png" width="46" height="32" alt="" loading="lazy"><div><b>VO-6</b><span>The Monomachine&#x27;s speech and formant voice: vowels and consonants.</span></div></li>
+          <li><img src="icons/machines/stat.png" width="46" height="32" alt="" loading="lazy"><div><b>FM+ STAT</b><span>The Monomachine&#x27;s two-operator FM, with fixed ratios and feedback.</span></div></li>
+          <li><img src="icons/machines/par.png" width="46" height="32" alt="" loading="lazy"><div><b>FM+ PAR</b><span>Three operators side by side, each with its own envelope.</span></div></li>
+          <li><img src="icons/machines/dyn.png" width="46" height="32" alt="" loading="lazy"><div><b>FM+ DYN</b><span>Two operators with continuous ratios and an envelope on the frequency.</span></div></li>
+          <li><img src="icons/machines/dt2.png" width="46" height="32" alt="" loading="lazy"><div><b>WERP</b><span>The Digitakt II&#x27;s WERP: a loop cut into segments and replayed in time.</span></div></li>
+        </ul>
+        <h4>Features you only get here</h4>
+        <ul class="flist">
+          <li><b>PERFORM macros</b><span>Eight macros, after the Analog Four MKII. Each moves up to five parameters on any tracks, on top of their LFOs and p-locks. <span class="key">MOD</span> + <span class="key">FX</span></span></li>
+          <li><b>Four sample banks</b><span>508 sample slots a project (A to D). RIFT has one bank.</span></li>
+          <li><b>AUTO-PREVIEW</b><span>Samples play as you move through the browser.</span></li>
+          <li><b>DSP LIMIT</b><span>MACHINE SEL refuses a machine that would take the kit past what the DSP can run, instead of letting notes drop.</span></li>
+          <li><b>DSP load meter</b><span>Hold <span class="key">FUNC</span> on a PERC or Monomachine page.</span></li>
+          <li><b>Stereo samples</b> <span class="tst">TEST build</span><span>On every sample machine.</span></li>
+          <li><b>USB MULTI</b> <span class="tst">TEST build</span><span>Every track, the main mix, the send effects and the inputs as 42 USB audio channels, with no driver and no Overbridge. Not yet confirmed on a real unit: turn your speakers down first.</span></li>
+        </ul>
+        <a class="btn-o" href="#mod">Build DN2 mk2 <span aria-hidden="true">↓</span></a>
+      </div>
+      <div class="fcol rf">
+        <h3>RIFT</h3>
+        <p class="fsub">New engines made for this instrument.</p>
+        <h4>Machines you only get here</h4>
+        <ul class="mach">
+          <li><img src="icons/machines/fascia.png" width="46" height="32" alt="" loading="lazy"><div><b>FASCIA</b><span>Struck, bowed and blown bodies: skins, plates, bars, bells, glass, tubes and strings. The newest test build has it rewritten from scratch.</span></div></li>
+          <li><img src="icons/machines/organ.png" width="46" height="32" alt="" loading="lazy"><div><b>ORGAN</b><span>A pipe organ: five stops, seven drawbar ranks, wind, chiff, tremulant, a rotor, and breath you can play like a flute.</span></div></li>
+          <li><img src="icons/machines/silt.png" width="46" height="32" alt="" loading="lazy"><div><b>SILT</b><span>Four materials (fiber, silt, skin, fluid) played by ten gestures, from a bow stroke to a quake, by one player or an ensemble.</span></div></li>
+          <li><img src="icons/machines/junction.png" width="46" height="32" alt="" loading="lazy"><div><b>JUNCTION</b><span>Six drums, each a small electrical network struck by a pulse of charge. TYPE can be p-locked: a whole kit on one track.</span></div></li>
+          <li><img src="icons/machines/contour.png" width="46" height="32" alt="" loading="lazy"><div><b>CONTOUR</b><span>Wave terrain synthesis: an orbit over one of eight surfaces, and the height under it is the sound.</span></div></li>
+          <li><img src="icons/machines/spall.png" width="46" height="32" alt="" loading="lazy"><div><b>SPALL</b><span>Clicks, dust, tiny tones and digital chips on a random clock, rung through two resonators.</span></div></li>
+          <li><img src="icons/machines/strata.png" width="46" height="32" alt="" loading="lazy"><div><b>STRATA</b><span>Twelve partials of a material that push on each other, crumble, settle or fall apart.</span></div></li>
+          <li><img src="icons/machines/smear.png" width="46" height="32" alt="" loading="lazy"><div><b>SMEAR</b><span>A granular, time-stretching looper for samples and live takes, after the Qu-Bit Nebulae.</span></div></li>
+          <li><img src="icons/machines/chorus.png" width="46" height="32" alt="" loading="lazy"><div><b>CHORUS</b><span>An FX machine: the Monomachine&#x27;s chorus, on the inputs or on any track.</span></div></li>
+          <li><img src="icons/machines/ligature.png" width="46" height="32" alt="" loading="lazy"><div><b>LIGATURE</b><span>A patchable synth of twelve blocks you wire on screen, 128 patches a project. In v0.61; out of the newest test builds for now.</span></div></li>
+        </ul>
+        <h4>Features you only get here</h4>
+        <ul class="flist">
+          <li><b>Five analog-modelled filters</b><span>SVF, Ladder, OTA, Diode and MS-20 styles on every machine&#x27;s FLTR page, each two filters in series with their own envelope and key tracking.</span></li>
+          <li><b>Track routing</b><span>Send any track through a CHORUS track, so you hear it through the effect. ROUTE AUDIO TO, in SETUP</span></li>
+          <li><b>MSTR DRIVE TAPE</b><span>The master overdrive knob drives a tape saturation and soft clipper instead of the stock overdrive. Chosen per project.</span></li>
+          <li><b>FLEX records a bus</b><span>SRC BUS records the sum of any tracks you pick with the <span class="key">TRIG</span> keys.</span></li>
+          <li><b>+Drive export</b><span>Copy samples and whole folders from the +Drive back to your computer as WAV files.</span></li>
+          <li><b>RIFT SETTINGS</b><span>A menu of its own: how strictly the DSP guard works, the master drive, and live DSP timing when you hold <span class="key">FUNC</span>.</span></li>
+          <li><b>Animated controls</b><span>Every control on RIFT&#x27;s machines has an icon that moves as you turn it.</span></li>
+          <li><b>TUNE as on the stock machines</b> <span class="tst">TEST build</span><span>The same semitones, fine steps and <span class="key">FUNC</span> jumps on FASCIA, CONTOUR, STRATA, SPALL and JUNCTION.</span></li>
+        </ul>
+        <a class="btn-o" href="#rift">Build RIFT <span aria-hidden="true">↓</span></a>
+      </div>
+    </div>
+    <details class="fboth" open>
+      <summary>In both</summary>
+      <p class="fsub">Sampling, live recording and a deeper sequencer, whichever one you pick.</p>
+      <div class="fgrps">
+        <div class="fgrp">
+          <h4>Sampling</h4>
+          <ul class="flist">
+            <li><b>The Digitakt II&#x27;s sample machines</b><span>ONESHOT, STRETCH, REPITCH, GRID and SLICE, with its own sample engine.</span></li>
+            <li><b>A +Drive sample library</b><span>Up to 16,384 samples in folders, folders inside folders. Rename, move, preview and delete on the instrument.</span></li>
+            <li><b>400 MB of project RAM</b><span>Each project has its own list of samples, loaded when you open it.</span></li>
+            <li><b>Your own samples over USB</b><span>Send WAV, AIFF, FLAC, MP3 and more from the browser page or the Transmit app for Windows.</span></li>
+            <li><b>Project sample backup</b><span>Save a project&#x27;s samples to a .zip with their names, folders and slices, and put them back.</span></li>
+            <li><b>P-lock and LFO the sample</b><span>SAMP and SLCE take p-locks and LFOs, so a track can step through your samples.</span></li>
+          </ul>
+        </div>
+        <div class="fgrp">
+          <h4>Slicing</h4>
+          <ul class="flist">
+            <li><b>Up to 64 slices</b><span>From the WAV&#x27;s cue points, a grid, or detected hits.</span></li>
+            <li><b>A slice editor</b><span>Edits play live, with zero-crossing snap, split and zoom.</span></li>
+            <li><b>Slices on the keys</b><span>The <span class="key">TRIG</span> keys play slices in KEYBOARD mode.</span></li>
+            <li><b>ALLOCATE SLICE</b><span>Locks slices onto the track&#x27;s trigs, in order or at random.</span></li>
+          </ul>
+        </div>
+        <div class="fgrp">
+          <h4>Recording</h4>
+          <ul class="flist">
+            <li><b>A sample recorder</b><span>Records the inputs, the main mix or any track, with a threshold, input monitoring, trim, name and assign. <span class="key">FUNC</span> + <span class="key">UNISON</span></span></li>
+            <li><b>FLEX live buffers</b><span>Eight buffers, after the Octatrack. Recorder trigs on the sequencer record a track, the inputs or the mix while the pattern plays.</span></li>
+            <li><b>Takes in every sample machine</b><span>Any sample machine can play a FLEX buffer: slice it, stretch it, reverse it.</span></li>
+            <li><b>MUTE SRC</b><span>Takes the source track out of the mix while its take plays.</span></li>
+          </ul>
+        </div>
+        <div class="fgrp">
+          <h4>Sequencer</h4>
+          <ul class="flist">
+            <li><b>Parameter slides</b><span>P-locks that glide to their value, for a set length or until the next trig. TRIG page 2</span></li>
+            <li><b>Direct Jump</b><span>A new pattern starts at once, from the same position. Hold <span class="key">PTN</span>, then <span class="key">YES</span></span></li>
+            <li><b>The arpeggiator on MIDI tracks</b><span>Its notes go out over MIDI.</span></li>
+            <li><b>Arp offsets in key</b><span>Offsets count steps of the scale, not semitones.</span></li>
+            <li><b>In-key transpose</b><span>Move a track by steps of its scale. <span class="key">KEYBOARD</span> + <span class="key">FUNC</span> + <span class="key">+</span> / <span class="key">-</span></span></li>
+          </ul>
+        </div>
+        <div class="fgrp">
+          <h4>Keys and tuning</h4>
+          <ul class="flist">
+            <li><b>Microtuning</b><span>11 factory tunings and 8 of your own, on or off for each track.</span></li>
+            <li><b>Keyboard HOLD</b><span>A sustain pedal for every track; held notes latch. <span class="key">PTN</span> + <span class="key">KEYBOARD</span></span></li>
+          </ul>
+        </div>
+        <div class="fgrp">
+          <h4>Sound and system</h4>
+          <ul class="flist">
+            <li><b>A stereo plate reverb</b><span>On the stock REVERB page, in place of the stock reverb.</span></li>
+            <li><b>A DSP guard</b><span>When there is more to play than time to play it, a voice sits out for a moment instead of the audio breaking up.</span></li>
+            <li><b>Its own start-up animation</b><span>So you always know which firmware you are on.</span></li>
+            <li><b>ERASE MOD DATA</b><span>Clears everything the firmware keeps on the +Drive, before going back to stock.</span></li>
+          </ul>
+        </div>
+      </div>
+    </details>
+    <script>if (innerWidth < 700) document.querySelector(".fboth").open = false;</script>
+    <div class="fchg">
+      <h3>What changes from stock</h3>
+      <ul>
+        <li>Both are built on <b>OS 1.11</b>, so OS 1.12&#x27;s main-output routing (Outbox 8) isn&#x27;t there.</li>
+        <li>The plate <b>replaces</b> the stock reverb: every project&#x27;s reverb sounds different.</li>
+        <li><b><span class="key">PTN</span> + <span class="key">KEYBOARD</span></b> is HOLD and <b><span class="key">FUNC</span> + <span class="key">UNISON</span></b> opens the recorder, in place of what stock does with them.</li>
+        <li>Tracks on the added machines need this firmware: stock can&#x27;t play them.</li>
+        <li>RIFT has no Machinedrum or Monomachine machines, no PERFORM and one sample bank instead of four. From DN2 mk2, those tracks open as FM Tone.</li>
+      </ul>
+    </div>
+  </section>
+  <!-- features: end -->
 
   <main class="cards">
     <div class="lcol">

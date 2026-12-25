@@ -6,6 +6,10 @@ Browser tools for the Digitone II mod (sample machines, recorder, Machinedrum PE
 
 **Open it:** https://de-pattern.github.io/dn2mk2/
 
+**What the two firmwares add over the stock Digitone II**, machine by machine and feature by feature:
+https://de-pattern.github.io/dn2mk2/patcher.html#features (the list is `tools/features/features_data.py`; after a change run
+`python3 tools/features/build.py`)
+
 ## DN2 Sample Import
 
 Send WAV files to the Digitone II's sampler mod over USB, from Chrome or Edge (Web MIDI).
