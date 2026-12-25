@@ -156,7 +156,7 @@
     actions(p) { return [["Export to this computer", () => exportTo(p, L.dir), !on || !p.length || !drive.canExport], ["Open", () => this.open(p[0]), p.length !== 1 || !p[0].dir], ["Rename", () => this.rename(), p.length !== 1], ["Delete", () => this.remove(), !p.length], ["New folder", () => this.create(), !on]]; }
   }
   const L = new Computer("#left"), R = new Plus("#right");
-  function buttons() { const off = (p, c, v) => { p.el.querySelector(c).disabled = v; }; for (const p of [L, R]) { const no = p === R && (!on || changing || working); off(p, ".new", no); off(p, ".ren", no || p.sel.size !== 1); off(p, ".del", no || !p.sel.size); off(p, ".again", p === R && (joining || changing || working)); off(p, ".up", p === L ? !L.parent : !on || R.at < 0); } $("#toDn").disabled = !on || !L.sel.size; $("#toPc").disabled = !on || !drive.canExport || !R.sel.size; $("#toPc").title = on && !drive.canExport ? "Exporting from the +Drive needs RIFT v0.59 or later" : "Export the selection to this computer"; $("#connect").hidden = on; }
+  function buttons() { tellMy(); const off = (p, c, v) => { p.el.querySelector(c).disabled = v; }; for (const p of [L, R]) { const no = p === R && (!on || changing || working); off(p, ".new", no); off(p, ".ren", no || p.sel.size !== 1); off(p, ".del", no || !p.sel.size); off(p, ".again", p === R && (joining || changing || working)); off(p, ".up", p === L ? !L.parent : !on || R.at < 0); } $("#toDn").disabled = !on || !L.sel.size; $("#toPc").disabled = !on || !drive.canExport || !R.sel.size; $("#toPc").title = on && !drive.canExport ? "Exporting from the +Drive needs RIFT v0.59 or later" : "Export the selection to this computer"; $("#connect").hidden = on; }
   /* a change to the +Drive, by itself; a lost answer: read the library again, since it may have been done */
   async function alone(f) { if (changing || working) throw new Error("wait for the transfers to finish, or stop them first"); changing = true; buttons(); try { await f(); } catch (e) { if (e instanceof Lost) { log("an answer was lost: reading the +Drive again"); await link.turn(() => link.back()); await drive.read(); throw new Error("An answer was lost on the way. The +Drive was read again: look whether it was done."); } throw e; } finally { changing = false; if (on) state("on", name()); await R.show(); } }
 
@@ -194,7 +194,7 @@
   }
   function queue(js) { js.forEach(j => jobs.push(Object.assign(j, { st: "wait", at: 0, cancel: { now: false } }))); paint(); run(); }
   async function run() {
-    if (working) return; working = true; await pc.working(true);
+    if (working) return; working = true; tellMy(); await pc.working(true);
     for (let j; (j = jobs.find(x => x.st === "wait"));) {
       j.st = "run"; paint(); if (!jsel.size && !$("#jlist").matches(":hover")) j.row.scrollIntoView({ block: "nearest" });
       try { while (changing) await sleep(100); if (!on) throw new Error("the Digitone is not connected"); await j.run(j); j.st = "ok"; j.at = j.total; log(`${j.name} → ${j.to}: done`); }
@@ -227,6 +227,16 @@
   $("#jlist").addEventListener("keydown", e => { if (e.target.tagName === "BUTTON") return; if (e.key === "Delete" || (MAC && e.key === "Backspace")) { e.preventDefault(); cancel([...jsel]); } else if (e.key === "Escape") { jsel.clear(); markJobs(); } else if (several(e) && e.key === "a") { e.preventDefault(); jobs.forEach(j => jsel.add(j)); markJobs(); } });
   $("#jclear").onclick = () => { for (let i = jobs.length; i--;) if (jobs[i].st === "ok" || jobs[i].st === "bad") jobs.splice(i, 1); paint(); };
   $("#jlog").onclick = () => { $("#logbox").hidden = !$("#logbox").hidden; }; $("#copylog").onclick = () => { const r = document.createRange(); r.selectNodeContents($("#log")); const s = getSelection(); s.removeAllRanges(); s.addRange(r); document.execCommand("copy"); s.removeAllRanges(); $("#copylog").textContent = "Copied"; setTimeout(() => { $("#copylog").textContent = "Copy log"; }, 1200); };
+  /* Mycel: the site's own page in a frame, so it is always the current one. Told when samples are moving, so the two never talk at once. */
+  const MY = "https://de-pattern.github.io"; var my = null, myOk = false, myT = 0;   // var: buttons() asks before this line has run
+  function mycel() {
+    if (my) my.remove(); myOk = false; const w = $("#mywait"); w.hidden = false; w.replaceChildren(el("b", "", "Opening Mycel...")); my = el("iframe"); my.title = "Mycel, the shared patch map"; my.allow = `midi ${MY}`; my.style.visibility = "hidden"; my.src = MY + "/dn2mk2/mycel.html?embed"; $("#mybox").append(my); clearTimeout(myT);
+    myT = setTimeout(() => { if (myOk) return; const b = el("button", "", "Try again"); b.onclick = mycel; w.replaceChildren(el("b", "", "Mycel didn't open"), "It needs the internet. Your samples work without it.", el("br"), b); }, 15000);
+  }
+  function tellMy() { if (myOk) my.contentWindow.postMessage(working || changing ? "mycel-busy" : "mycel-free", MY); }
+  addEventListener("message", e => { if (my && e.source === my.contentWindow && e.origin === MY && e.data === "mycel-ready") { myOk = true; $("#mywait").hidden = true; my.style.visibility = ""; tellMy(); } });
+  $("#toMycel").onclick = () => { if (!myOk) mycel(); $("#mycel").scrollIntoView({ behavior: "smooth" }); }; $("#toTop").onclick = () => $("#page").scrollTo({ top: 0, behavior: "smooth" });
+  addEventListener("online", () => { if (!myOk) mycel(); }); setTimeout(mycel, 1500);
   $("#connect").onclick = join; pc.onClosing(async () => { if (await ask({ title: "Transfers are still running", text: "Exports go on from where they were next time. A sample being sent starts over.", buttons: [["Keep going", null], ["Stop and close", "ok"]] })) { cancel(jobs); for (let i = 0; i < 30 && working; i++) await sleep(100); await pc.quit(); } });
 
   /* ---- start ---- */

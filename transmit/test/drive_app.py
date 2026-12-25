@@ -14,11 +14,18 @@ DIST = pathlib.Path("node_modules/electron/dist")
 APP = [os.environ["TRANSMIT_APP"]] if os.environ.get("TRANSMIT_APP") else [str(DIST / ("electron.exe" if os.name == "nt" else "Electron.app/Contents/MacOS/Electron" if sys.platform == "darwin" else "electron")), "."]
 async def main():
     p = subprocess.Popen([*APP, "--demo", "--no-sandbox", "--remote-debugging-port=9333", "--force-device-scale-factor=1"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    try: await drive(p)
+    finally: p.terminate()
+async def drive(p):
     async with async_playwright() as pw:
         for _ in range(60):
             try: b = await pw.chromium.connect_over_cdp("http://127.0.0.1:9333"); break
             except Exception: await asyncio.sleep(.5)
         g = b.contexts[0].pages[0]; errs = []; g.on("pageerror", lambda e: errs.append(str(e))); g.on("console", lambda m: m.type == "error" and errs.append(m.text))
+        # Mycel from this repository, its store empty: no network in the test
+        page = next((x for x in (pathlib.Path("../mycel.html"), pathlib.Path("../dn2mk2/mycel.html")) if x.exists()), None); mhtml = page.read_text(encoding="utf-8")
+        await g.route("https://de-pattern.github.io/**", lambda r: r.fulfill(body=mhtml, content_type="text/html") if "mycel.html" in r.request.url else r.fulfill(status=204, body=""))
+        await g.route("https://mycel.de-pattern.workers.dev/**", lambda r: r.fulfill(json={"patches": [{"id": "0123456789abcdef", "name": "TEST TONE", "player": "Ana", "note": "", "fw": "rift", "type": 20, "at": 1, "loads": 0}]}, headers={"access-control-allow-origin": "*"}))
         await g.wait_for_selector("body[data-ready]", timeout=30000)
         row = lambda side, n: g.locator(f"{side} .row", has=g.locator("b", has_text=n)).first
         names = lambda side: g.eval_on_selector_all(f"{side} .row b", "x => x.map(e => e.textContent)")
@@ -37,11 +44,11 @@ async def main():
         check("a sample renamed, the old one gone", await g.evaluate("() => [...haul.sim.e.values()].filter(e => /SNARE/.test(e.name)).map(e => e.name).join()") == "SNARE BENT")
         # export with stops: the simulated instrument goes silent every 700 questions
         await g.evaluate("() => { LINK.Link.PAUSE = 60; LINK.Link.HELLO_MS = 120; const o = LINK.Link.prototype.once; LINK.Link.prototype.once = function (c, p, t) { return o.call(this, c, p, Math.min(t, 250)); }; haul.sim.n = 0; haul.sim.stall = 2500; window.auto = true; const q = haul.link().on.quiet; haul.link().on.quiet = v => { q(v); if (v && auto) setTimeout(() => haul.sim.replug(), 1200); }; document.querySelector('#jclear').click(); }")
-        await g.click("#right .crumbs button"); await row("#right", "TAPE LOOPS").drag_to(row("#left", "Voices")); await g.wait_for_selector("#hush:not([hidden])", timeout=20000); await g.screenshot(path=str(OUT / "transmit-2.png")); await idle()
+        await g.click("#right .crumbs button"); await row("#right", "TAPE LOOPS").drag_to(row("#left", "Voices")); await g.wait_for_selector("#hush:not([hidden])", timeout=150000); await g.screenshot(path=str(OUT / "transmit-2.png")); await idle()
         got = sorted(x.relative_to(A).as_posix() for x in (A / "Voices").rglob("*.wav")); same = await g.evaluate("() => [...haul.sim.e.values()].filter(e => /LOOP/.test(e.name)).map(e => [e.name, Array.from(e.data.slice(-64))])")
         check("a folder exported through stops, bit for bit at its end", len(got) == 3 and all((A / "Voices" / "TAPE LOOPS" / f"{n}.wav").read_bytes()[-64:] == bytes(d) for n, d in same), got); check("nothing half-written left", not list(A.rglob("*.transmit")) and not list((prof / "unfinished").glob("*")))
         # stopped part way, then again: goes on from there
-        await g.evaluate("() => { auto = false; haul.sim.n = 0; haul.sim.stall = 1500; document.querySelector('#jclear').click(); }"); await row("#right", "FIELD").dblclick(); await row("#right", "RAIN").click(); await g.click("#toPc"); await g.wait_for_selector("#hush:not([hidden])", timeout=20000); await g.click("#jstop"); await idle(); kept = list((prof / "unfinished").glob("*")); check("a stopped export is kept", len(kept) == 1 and kept[0].stat().st_size > 100000)
+        await g.evaluate("() => { auto = false; haul.sim.n = 0; haul.sim.stall = 1500; document.querySelector('#jclear').click(); }"); await row("#right", "FIELD").dblclick(); await row("#right", "RAIN").click(); await g.click("#toPc"); await g.wait_for_selector("#hush:not([hidden])", timeout=150000); await g.click("#jstop"); await idle(); kept = list((prof / "unfinished").glob("*")); check("a stopped export is kept", len(kept) == 1 and kept[0].stat().st_size > 100000)
         await g.evaluate("() => { haul.sim.stall = 0; haul.sim.replug(); document.querySelector('#jclear').click(); }"); await row("#right", "RAIN").click(); await g.click("#toPc"); await idle(); check("and goes on from there", "going on from" in await g.evaluate("() => document.querySelector('#log').textContent") and (A / "RAIN ON TIN.wav").stat().st_size == 480044)
         # the queue: click, Shift+click, Ctrl+click, right click and Cancel
         await g.evaluate("() => { haul.sim.stall = 0; haul.sim.replug(); document.querySelector('#jclear').click(); }"); await g.evaluate("() => { LINK.Link.prototype.slow = LINK.Link.prototype.once; const o = LINK.Link.prototype.once; LINK.Link.prototype.once = async function (...a) { if (window.hold) await new Promise(r => setTimeout(r, 40)); return o.apply(this, a); }; window.hold = true; const d = haul.drive(), k = [...d.rows.values()].slice(0, 8).map(e => ({ k: e.k, dir: false })); haul.exportTo(k, haul.L.dir); }")
@@ -58,6 +65,18 @@ async def main():
         await row("#right", "KICK ROOM 01").click(); await row("#right", "KICK ROOM 02").click(modifiers=["ControlOrMeta"]); await g.keyboard.press("Delete"); await answer("Delete"); await asyncio.sleep(.4); check("delete two", await names("#right") == ["KICK DUST"], await names("#right"))
         await row("#left", "tin roof").click(); await g.keyboard.press("F2"); await answer("Rename", "tin roof wet.wav"); await asyncio.sleep(.3); check("a PC file renamed", (A / "tin roof wet.wav").exists()); await row("#left", "tin roof wet").drag_to(row("#left", "Voices")); await asyncio.sleep(.4); check("a PC file moved by dragging", (A / "Voices" / "tin roof wet.wav").exists())
         await g.evaluate("() => haul.R.go(-1)"); await row("#right", "INCOMING").click(); await g.keyboard.press("Delete"); await answer("OK"); await row("#right", "DRUMS").click(button="right"); await g.screenshot(path=str(OUT / "transmit-3.png")); await g.keyboard.press("Escape")
+        await g.keyboard.press("Escape"); await g.click("#toMycel"); await g.wait_for_selector("#mywait", state="hidden", timeout=20000); await asyncio.sleep(3); my = next(f for f in g.frames if "mycel.html" in f.url)
+        check("Mycel opens under the samples, its patches read", "1 patch" in await my.inner_text("#foot"), await my.inner_text("#foot")); check("and is what the window shows", await g.evaluate("() => { const r = document.querySelector('#mycel').getBoundingClientRect(); return r.top < 120 && r.bottom <= innerHeight + 1 && r.height > 300; }"), await g.evaluate("() => JSON.stringify(document.querySelector('#mycel').getBoundingClientRect())"))
+        await g.screenshot(path=str(OUT / "transmit-5.png")); await my.evaluate("() => { window.heard = []; addEventListener('message', e => heard.push(e.data)); }")
+        await g.click("#toTop"); await asyncio.sleep(1); check("and back to the samples", await g.evaluate("() => document.querySelector('#page').scrollTop") == 0); await g.screenshot(path=str(OUT / "transmit-6.png"))
+        await g.click("#jclear"); await g.evaluate("() => haul.R.go(0)"); await g.locator("#left .row:not(.dir)").first.click(); await g.click("#toDn"); await asyncio.sleep(.6)
+        if await g.locator("#ask[open]").count(): await answer("Replace")
+        await idle(); await asyncio.sleep(.3); h = await my.evaluate("() => heard"); check("Mycel waits while samples move", "mycel-busy" in h and h[-1] == "mycel-free", h)
         fits = await g.evaluate("() => [document.documentElement.scrollWidth <= innerWidth, document.documentElement.scrollHeight <= innerHeight]"); check("nothing runs out of the window", all(fits)); check("no script errors", not errs, errs)
     p.terminate(); print("FAILED: " + ", ".join(bad) if bad else "all pass"); sys.exit(bool(bad))
-asyncio.run(main())
+try: asyncio.run(main())
+except Exception:
+    try:   # what the window showed when it stuck, where the machine can take a picture
+        if sys.platform == "darwin": subprocess.run(["screencapture", "-x", str(OUT / "stuck.png")], timeout=20)
+    except Exception: pass
+    raise

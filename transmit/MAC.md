@@ -1,0 +1,3 @@
+- **Mac:** download the file ending in **mac.dmg**, open it and drag Transmit into Applications. One file for Apple silicon and Intel Macs, macOS @MINOS@ or later. macOS blocks it the first time because it is not signed by a registered Apple developer: try to open it once, then go to **System Settings, Privacy & Security**, scroll down and press **Open Anyway**.
+- **New in 0.1.6: a Mac version.** On a Mac, Command + click selects several and Command + Delete deletes.
+- **The Mac version is new and has not been tried with a real Digitone yet.** If you have a Mac, please tell us whether it connects and sends.

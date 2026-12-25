@@ -1,8 +1,9 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><title>TRANSMIT</title>
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; media-src blob:">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; media-src blob:; frame-src https://de-pattern.github.io">
 <link rel="stylesheet" href="style.css"></head><body>
 <svg width="0" height="0" aria-hidden="true" style="position:absolute"><filter id="rough" x="-2%" y="-2%" width="104%" height="104%"><feTurbulence type="fractalNoise" baseFrequency=".035" numOctaves="3" seed="4"/><feDisplacementMap in="SourceGraphic" scale="2.6" xChannelSelector="R" yChannelSelector="G"/></filter></svg>
-<header><h1 class="ink">TRANSMIT</h1><span class="tag">PC / DIGITONE II</span><span id="state" class="state" role="status"><i></i><span></span></span><select id="port" aria-label="The Digitone's MIDI port" hidden></select><button id="connect">Connect</button></header>
+<header><h1 class="ink">TRANSMIT</h1><span class="tag">PC / DIGITONE II</span><span id="state" class="state" role="status"><i></i><span></span></span><select id="port" aria-label="The Digitone's MIDI port" hidden></select><button id="toMycel" title="Mycel: the shared map of everybody's patches, below">Patches ↓</button><button id="connect">Connect</button></header>
+<div id="page">
 <main>
   <section class="pane" id="left" tabindex="0" aria-label="This computer"><div class="head"><h2 class="ink">Computer</h2><label class="keep" title="Stereo files keep both channels. Only stereo firmware plays them: on any other, they are sent in mono."><input type="checkbox" id="stereo"> Keep stereo</label><select class="places" aria-label="Places"></select></div>
     <div class="bar"><button class="up" title="Up one folder (Backspace)">↑</button><nav class="crumbs"></nav><input class="find" type="search" placeholder="Find" aria-label="Find in this folder"></div><div class="rows" role="listbox" aria-multiselectable="true"></div>
@@ -13,5 +14,7 @@
     <div class="foot"><button class="new">New folder</button><button class="ren">Rename</button><button class="del">Delete</button><button class="again" title="Read again (F5)">Refresh</button><span class="sum"></span></div></section>
 </main>
 <section id="jobs"><div class="head"><h2 class="ink">Transfers</h2><span id="jsum"></span><button id="jcancel" disabled>Cancel selected</button><button id="jstop">Cancel all</button><button id="jclear">Clear finished</button><button id="jlog">Log</button></div><div id="hush" hidden></div><div id="jlist" tabindex="0" role="listbox" aria-multiselectable="true" aria-label="Transfers"></div><div id="logbox" hidden><button id="copylog">Copy log</button><pre id="log"></pre></div></section>
+<section id="mycel"><div class="head"><h2 class="ink">Mycel</h2><span class="room">everybody's patches, for RIFT and DN2 mk2</span><button id="toTop">Samples ↑</button></div><div id="mybox"><div class="void" id="mywait"><b>Opening Mycel...</b></div></div></section>
+</div>
 <div id="menu" role="menu" hidden></div><dialog id="ask"><form method="dialog"><h3></h3><p></p><input type="text" spellcheck="false" autocomplete="off"><div class="btns"></div></form></dialog>
 <script src="core.js"></script><script src="link.js"></script><script src="sim.js"></script><script src="app.js"></script></body></html>
