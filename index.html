@@ -851,6 +851,7 @@ if (typeof module !== "undefined") module.exports = DN2;
       const p = (await call(C.LIB.FOLDERS, [f0])).payload;
       for (let j = 0; j < 4; j++) { let s = ""; for (let c = 0; c < 24; c++) { const b = p[24 * j + c]; if (!b) break; s += String.fromCharCode(b); } folders.push(s); }
     }
+    folders.length = nf;                          /* four a reply, and 250 is not a multiple of four */
     const rows = [];
     let count = Infinity;
     for (let k0 = 0; k0 < cap && rows.length < count; k0 += 4) {

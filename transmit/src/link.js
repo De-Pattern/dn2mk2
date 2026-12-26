@@ -105,6 +105,7 @@
       }
       for (let f = 0; f < nf && this.proto >= 7; f += 64) parents.push(...DN2.libTree(await ask(L.TREE, [f])).parents);
       while (parents.length < nf) parents.push(-1);
+      folders.length = nf;   // asked for four at a time: 250 is not a multiple of four
       this.nf = nf; this.folders = folders; this.parents = parents.slice(0, nf); this.rows = rows;
       this.space = iw(12) > iw(16) ? (iw(12) - iw(16)) * 512 : null;
     }

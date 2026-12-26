@@ -1,11 +1,11 @@
 /* A simulated Digitone: the +Drive library's side of the sample link, written from csrc/sampler/lib.c (link 12).
  * For the tests and the demo window. stall: goes silent after that many questions, until replug(). lose: drops one answer in n. */
 (function (root, make) { if (typeof module !== "undefined" && module.exports) module.exports = make(require("./core.js")); else root.SIM = make(DN2); })(this, (DN2) => {
-  const NF = 128, CAP = 16384, NAME = 36, FB = 32;
+  const CAP = 16384, NAME = 36, FB = 32;
   return class Sim {
     constructor({ stereo = false, proto = 12, stall = 0, lose = 0, delay = 0, sectors = 0x2000000 } = {}) {
       Object.assign(this, { stereo, proto, stall, lose, delay, sectors, n: 0, dead: false, onmessage: null, reopens: 0 });
-      this.fold = Array(NF).fill(""); this.par = Array(NF).fill(-1); this.fold[0] = "INCOMING"; this.fold[1] = "RECORDED";
+      this.nf = 128; this.fold = Array(this.nf).fill(""); this.par = Array(this.nf).fill(-1); this.fold[0] = "INCOMING"; this.fold[1] = "RECORDED";
       this.e = new Map(); this.w = null; this.next = 4096;
     }
     folder(parent, name) { let f = this.fold.findIndex((x, g) => x === name && this.par[g] === parent); if (f < 0) { f = this.fold.findIndex(x => !x); if (f < 0) return -1; this.fold[f] = name; this.par[f] = parent; } return f; }
@@ -28,10 +28,10 @@
       const s = b => { const z = b.indexOf(0); return String.fromCharCode(...(z < 0 ? b : b.slice(0, z))); };
       switch (cmd) {
         case 1: return [0, [0, this.proto, ...Array(20).fill(0)]];
-        case 16: return [0, [...le(2), ...le(CAP), ...le(this.e.size), ...le(this.sectors), ...le(4096), ...le(NF)]];
+        case 16: return [0, [...le(2), ...le(CAP), ...le(this.e.size), ...le(this.sectors), ...le(4096), ...le(this.nf)]];
         case 23: return [0, [0, 1, 2, 3].flatMap(j => txt(this.fold[a[0] + j] || "", 0, 24))];
         case 35: return [0, [0, 1, 2, 3].flatMap(j => txt(this.fold[a[0] + j] || "", 24, 7))];
-        case 31: return [0, [6, ...Array.from({ length: 64 }, (_, i) => { const f = (a[0] || 0) + i; return f < NF && this.par[f] >= 0 ? this.par[f] : 255; })]];
+        case 31: return [0, [6, ...Array.from({ length: 64 }, (_, i) => { const f = (a[0] || 0) + i; return f < this.nf && this.par[f] >= 0 ? this.par[f] : 255; })]];
         case 21: return [0, [...le(this.e.size), ...[0, 1, 2, 3].flatMap(j => { const k = k16() + j, e = this.e.get(k); return [k & 255, k >> 8, ...le(e ? e.frames : 0), e ? e.folder : 255, ...txt(e ? e.name : "", 0, 24)]; })]];
         case 34: return [0, [...le(this.e.size), ...[0, 1, 2, 3].flatMap(j => { const k = k16() + j, e = this.e.get(k); return [k & 255, k >> 8, ...txt(e ? e.name : "", 24, 12)]; })]];
         case 30: {

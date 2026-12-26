@@ -57,3 +57,10 @@ test("folders counted before a send: needed, left, what fits, and the instrument
   const w = [["PACK", "A"], ["pack", "a"], ["PACK", "B"], ["PACK", "C"], ["PACK"]].map(into => ({ at: f, into })); assert.deepEqual(d.plan(w), { need: 4, left: 3, fits: [true, true, true, false, true] });
   const p = await d.makeFolder(f, "PACK"); await d.makeFolder(p, "A"); await d.makeFolder(p, "B"); await assert.rejects(d.makeFolder(p, "C"), /128 at most/); assert.deepEqual(d.plan(w).fits, [true, true, true, false, true]);
 });
+test("a library of 250 folders: all of them read, filled, counted; the last one works", async () => {
+  const { d, sim } = await rig(); sim.nf = 250; while (sim.fold.length < 250) { sim.fold.push(""); sim.par.push(-1); } await d.read();
+  assert.equal(d.nf, 250); assert.equal(d.folders.length, 250); assert.equal(d.parents.length, 250); const free = sim.fold.filter(x => !x).length;
+  assert.equal(d.plan([]).left, free); for (let i = 0; i < free - 1; i++) await d.makeFolder(-1, `F ${i}`);
+  assert.equal(d.plan([{ at: -1, into: ["TOP", "UNDER"] }]).fits[0], false); const top = await d.makeFolder(-1, "TOP"); assert.equal(top, 249);
+  await assert.rejects(d.makeFolder(top, "UNDER"), /250 at most/); await d.read(); assert.equal(d.folders[249], "TOP"); assert.equal(d.plan([]).left, 0);
+});
