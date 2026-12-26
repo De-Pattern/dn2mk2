@@ -60,7 +60,9 @@
       }
     },
     "dmg": {
-      "title": "Transmit ${version}"
-    }
+      "title": "Transmit ${version}",
+      "writeUpdateInfo": false
+    },
+    "publish": null
   }
 }
