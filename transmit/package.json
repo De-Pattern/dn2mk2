@@ -1,7 +1,7 @@
 {
   "name": "transmit",
   "productName": "Transmit",
-  "version": "0.1.7",
+  "version": "0.1.8",
   "description": "Moves samples and folders between a computer and a Digitone II running RIFT or the DN2 mod",
   "main": "src/main.js",
   "author": "De-Pattern",

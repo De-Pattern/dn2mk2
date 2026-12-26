@@ -38,6 +38,11 @@ async def drive(p):
             await g.click(f"#ask button:text-is('{t}')")
         check("connects by itself", "connected" in await g.inner_text("#state") or "demo" in await g.inner_text("#state")); check("the PC list: folders first, no text files", await names("#left") == ["Metal", "Voices", "KICK DUST.wav", "tin roof.wav"], await names("#left"))
         check("the +Drive's folders", await names("#right") == ["DRUMS", "FIELD RECORDINGS", "INCOMING", "RECORDED", "TAPE LOOPS"], await names("#right"))
+        ear = lambda n: row("#left", n).locator(".hear"); face = lambda n: ear(n).inner_text(); selected = "() => document.querySelectorAll('#left .row.sel').length"
+        check("a play button on each file, none on a folder", await g.locator("#left .hear").count() == 2 and await row("#left", "Metal").locator(".hear").count() == 0 and await g.locator("#right .hear").count() == 0)
+        await ear("tin roof").click(); await g.wait_for_function("() => [...document.querySelectorAll('#left .hear')].some(b => b.textContent === '\u25a0')"); check("it plays, and says so, the file not selected", await face("KICK") == "\u25b6" and await g.evaluate(selected) == 0)
+        await g.screenshot(path=OUT / "listen.png"); await ear("KICK").click(); await g.wait_for_function("() => document.querySelectorAll('#left .hear.on').length === 0"); check("another file takes over, and ends by itself", await face("tin roof") == "\u25b6")
+        await ear("tin roof").click(); await g.wait_for_selector("#left .hear.on"); await ear("tin roof").click(); check("again stops it", await g.locator("#left .hear.on").count() == 0)
         await row("#right", "DRUMS").dblclick(); await row("#left", "Metal").drag_to(g.locator("#right .rows")); await idle()
         await g.wait_for_function("() => [...document.querySelectorAll('#right .row b')].some(b => b.textContent === 'METAL')"); check("a folder dragged across, its folders kept", await g.evaluate("() => { const d = haul.drive(), f = d.folders.indexOf('LONG'); return d.path(f) + ':' + d.inside(f).map(e => e.name + ' ' + e.frames) }") == "DRUMS/METAL/LONG:BRIDGE DRONE 90000")
         await g.screenshot(path=str(OUT / "transmit-1.png"))

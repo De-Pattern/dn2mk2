@@ -77,7 +77,7 @@
         r.onmousedown = e => { if (right(e)) { if (!this.sel.has(it.id)) this.pick(n, {}); return; } if (several(e) || e.shiftKey || !this.sel.has(it.id)) this.pick(n, e); else r.late = true; };
         r.onclick = e => { if (r.late && !several(e) && !e.shiftKey) this.pick(n, {}); r.late = false; }; r.ondblclick = guard(() => this.open(it));
         r.ondragstart = e => { r.late = false; drag = { from: this, items: this.picked }; e.dataTransfer.setData("text/plain", drag.items.map(i => i.name).join("\n")); e.dataTransfer.effectAllowed = "copyMove"; }; r.ondragend = () => { drag = null; };
-        if (it.dir) this.dropOn(r, () => it.id); return r;
+        if (it.dir) this.dropOn(r, () => it.id); else if (this.hear) r.append(this.hear(it)); return r;
       }));
       this.mark();
     }
@@ -113,6 +113,7 @@
     async go(dir) { const r = await pc.list(dir); if (dir !== this.dir) { this.sel.clear(); this.cur = -1; this.q = this.el.querySelector(".find").value = ""; this.box.scrollTop = 0; } this.dir = r.dir; this.parent = r.up; this.items = r.entries.map(e => ({ ...e, id: e.path, note: e.dir ? "" : size(e.size) })).sort((a, b) => b.dir - a.dir || by(a, b)); this.crumbs(r.parts.map(p => [p.name, p.path])); const pl = this.el.querySelector(".places"); pl.value = r.dir; if (pl.selectedIndex < 0) pl.selectedIndex = 0; this.draw(); pc.config({ dir: r.dir }); }
     async again() { await this.go(this.dir); } async up() { if (this.parent) await this.go(this.parent); }
     async open(i) { if (i.dir) await this.go(i.path); else await play(i); }
+    hear(i) { const b = el("button", "hear"); b.dataset.id = i.id; b.tabIndex = -1; hearing(b); b.onmousedown = b.ondblclick = e => e.stopPropagation(); b.onclick = guard(async e => { e.stopPropagation(); await play(i); }); return b; }
     async create() { const n = await ask({ title: "New folder", value: "", buttons: [["Cancel", null], ["Make it", "ok"]] }); if (n) { await pc.mkdir(this.dir, n); await this.again(); } }
     async rename() { const i = this.picked[0]; if (!i || this.sel.size > 1) return; const n = await ask({ title: `Rename ${i.name}`, value: i.name, max: 120, buttons: [["Cancel", null], ["Rename", "ok"]] }); if (n && n !== i.name) { const p = await pc.rename(i.path, n); this.sel = new Set([p]); await this.again(); } }
     async remove() { const p = this.picked; if (!p.length) return; if (await ask({ title: `Delete ${p.length === 1 ? p[0].name : some(p.length, "item")}?`, text: `It goes to the ${MAC ? "Trash" : "Recycle Bin"}.`, buttons: [["Cancel", null], ["Delete", "ok"]] })) { try { await pc.trash(p.map(i => i.path)); } finally { this.sel.clear(); await this.again(); } } }
@@ -164,7 +165,17 @@
   let ctx = null, voice = null;
   async function decode(buf) { const h = String.fromCharCode(...new Uint8Array(buf, 0, Math.min(12, buf.byteLength))); if (h.startsWith("RIFF") && h.slice(8) === "WAVE") return DN2.readWav(buf); if (h.startsWith("FORM") && /AIF[FC]/.test(h.slice(8))) return DN2.readAiff(buf); let ab; try { ab = await new OfflineAudioContext(1, 1, C.DSP_RATE).decodeAudioData(buf); } catch (e) { throw new Error("this file cannot be decoded"); } const n = ab.length, out = new Float32Array(n), two = ab.numberOfChannels === 2; for (let c = 0; c < ab.numberOfChannels; c++) { const x = ab.getChannelData(c); for (let i = 0; i < n; i++) out[i] += x[i] / ab.numberOfChannels; } return { frames: out, rate: ab.sampleRate, ...(two ? { L: ab.getChannelData(0), R: ab.getChannelData(1) } : {}) }; }
   const load = async p => { const b = await pc.read(p); return decode(b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength)); };
-  async function play(i) { if (voice) { voice.src.stop(); const same = voice.id === i.id; voice = null; if (same) return; } const w = await load(i.path); ctx ||= new AudioContext(); const b = ctx.createBuffer(1, w.frames.length, w.rate); b.copyToChannel(w.frames, 0); const src = ctx.createBufferSource(); src.buffer = b; src.connect(ctx.destination); src.start(); const v = voice = { src, id: i.id }; src.onended = () => { if (voice === v) voice = null; }; }
+  /* a file, before it is sent: both sides with "keep stereo" ticked, else the mono mix that would go. Again stops it */
+  let asked = 0;
+  const hearing = b => { const on = !!voice && voice.id === b.dataset.id; b.textContent = on ? "\u25A0" : "\u25B6"; b.title = on ? "Stop" : "Listen before you send it"; b.ariaLabel = b.title; b.classList.toggle("on", on); };
+  const heard = v => { voice = v; document.querySelectorAll(".hear").forEach(hearing); };
+  async function play(i) {
+    const n = ++asked; if (voice) { const same = voice.id === i.id; voice.src.stop(); heard(null); if (same) return; }
+    const w = await load(i.path); if (n !== asked) return;
+    const sides = $("#stereo").checked && w.L && w.R ? [w.L, w.R] : [w.frames]; ctx ||= new AudioContext();
+    const b = ctx.createBuffer(sides.length, w.frames.length, w.rate); sides.forEach((x, c) => b.copyToChannel(x, c));
+    const src = ctx.createBufferSource(); src.buffer = b; src.connect(ctx.destination); src.start(); const v = { src, id: i.id }; heard(v); src.onended = () => { if (voice === v) heard(null); };
+  }
 
   /* ---- transfers ---- */
   const jobs = [], jsel = new Set(); let working = false, jcur = null;
