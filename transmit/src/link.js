@@ -119,6 +119,21 @@
     under(g, f) { return this.chain(g).includes(f); }
     tree(f) { return [f, ...this.kids(f).flatMap(g => this.tree(g))]; }
 
+    /* the folders these files still need, taken in order against the free places. wants: [{ at, into }], -> { need, left, fits: [true or false] } */
+    plan(wants) {
+      let left = this.folders.filter((n, f) => f > 1 && !n).length, need = 0; const room = left, made = new Set(), all = new Set();
+      const fits = wants.map(({ at, into }) => {
+        let f = at, key = String(at), deep = at < 0 ? 0 : this.chain(at).length; const mine = [];
+        for (const n of into) {
+          if (++deep > 6) break;                             // the instrument refuses these: no place taken
+          const nm = String.fromCharCode(...bytesOf(n.replace(/\//g, " ").trim(), deep === 1 ? 31 : 30)), g = f == null ? undefined : this.kids(f).find(x => this.folders[x] === nm);
+          f = g == null ? null : g; key = f == null ? `${key}/${nm}` : String(f); if (f == null) mine.push(key);
+        }
+        mine.forEach(k => all.add(k)); const more = mine.filter(k => !made.has(k)); if (more.length > left) return false;
+        more.forEach(k => made.add(k)); left -= more.length; return true;
+      });
+      need = all.size; return { need, left: room, fits };
+    }
     async makeFolder(parent, name) {
       const b = bytesOf(name.replace(/\//g, " ").trim(), parent < 0 ? 31 : 30);
       if (!b.length) throw new Error("a folder needs a name");

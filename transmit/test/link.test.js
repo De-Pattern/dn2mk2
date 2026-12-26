@@ -51,3 +51,9 @@ test("RENAME in place: a sample and a folder, nothing copied, refusals told plai
   assert.equal(await d.renameFolder(f, "perc"), f); assert.equal(sim.fold[f], "PERC"); assert.equal(d.folders[f], "PERC"); assert.equal(sim.renames, 2);
   await assert.rejects(d.renameSample(k, "  "), /needs a name/); await assert.rejects(d.renameSample(999, "X"), /no longer/); assert.equal(sim.renames, 2); Drive.RENAME = false;
 });
+test("folders counted before a send: needed, left, what fits, and the instrument agrees", async () => {
+  const { d, sim, f, g } = await rig(); while (sim.fold.filter(x => !x).length > 3) sim.folder(-1, `FILL ${sim.fold.filter(x => !x).length}`); await d.read();
+  assert.deepEqual(d.plan([{ at: -1, into: ["drums", "Kicks"] }, { at: g, into: [] }]), { need: 0, left: 3, fits: [true, true] });
+  const w = [["PACK", "A"], ["pack", "a"], ["PACK", "B"], ["PACK", "C"], ["PACK"]].map(into => ({ at: f, into })); assert.deepEqual(d.plan(w), { need: 4, left: 3, fits: [true, true, true, false, true] });
+  const p = await d.makeFolder(f, "PACK"); await d.makeFolder(p, "A"); await d.makeFolder(p, "B"); await assert.rejects(d.makeFolder(p, "C"), /128 at most/); assert.deepEqual(d.plan(w).fits, [true, true, true, false, true]);
+});

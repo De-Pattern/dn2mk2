@@ -1,8 +1,8 @@
 {
   "name": "transmit",
   "productName": "Transmit",
-  "version": "0.1.6",
-  "description": "Moves samples between a computer and a Digitone II running RIFT or the DN2 mod",
+  "version": "0.1.7",
+  "description": "Moves samples and folders between a computer and a Digitone II running RIFT or the DN2 mod",
   "main": "src/main.js",
   "author": "De-Pattern",
   "license": "AGPL-3.0-or-later",
@@ -60,7 +60,9 @@
       }
     },
     "dmg": {
-      "title": "Transmit ${version}"
-    }
+      "title": "Transmit ${version}",
+      "writeUpdateInfo": false
+    },
+    "publish": null
   }
 }

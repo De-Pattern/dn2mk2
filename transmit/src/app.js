@@ -217,7 +217,14 @@
     const twin = f => { const g = find(f.into); return g == null ? null : (g < 0 ? drive.inside(0) : drive.inside(g)).find(e => e.name === nice(f)); };
     const had = files.filter(twin); let swap = false;
     if (had.length) { const a = await ask({ title: `${had.length === 1 ? nice(had[0]) + " is" : some(had.length, "sample") + " are"} already there`, text: "Replace deletes the old one once the new one is in and checked.", buttons: [["Cancel", null], ["Keep both", "both"], ["Replace", "swap"], ["Skip", "skip"]] }); if (!a) return; if (a === "skip") files = files.filter(f => !had.includes(f)); swap = a === "swap"; }
-    queue(files.map(f => ({ way: "up", name: f.name, to: [drive.path(at), ...f.into].join("/") + (at < 0 && !f.into.length ? "/INCOMING" : ""), total: f.size, run: async j => {
+    /* the folders counted before anything is sent, with those that waiting transfers still need */
+    const before = jobs.filter(j => j.want && live(j)).map(j => j.want), plan = drive.plan([...before, ...files.map(f => ({ at, into: f.into }))]), fits = plan.fits.slice(before.length);
+    if (fits.includes(false)) {
+      const out = fits.filter(x => !x).length, all = out === files.length;
+      const a = await ask({ title: "Not enough folders left on the +Drive", text: `This needs ${some(plan.need, "new folder")}${before.length ? ", counting the transfers still waiting" : ""}, and there is room for ${plan.left}. The +Drive holds ${drive.nf} folders, and every subfolder counts. ${all ? "None of these samples can be sent" : `${some(out, "sample")} would be left out`}. To make room, delete or merge folders on the +Drive.`, buttons: all ? [["OK", null]] : [["Cancel", null], ["Send what fits", "fit"]] });
+      if (!a) return; files = files.filter((f, i) => fits[i]);
+    }
+    queue(files.map(f => ({ way: "up", want: { at, into: f.into }, name: f.name, to: [drive.path(at), ...f.into].join("/") + (at < 0 && !f.into.length ? "/INCOMING" : ""), total: f.size, run: async j => {
       const w = await load(f.path), old = swap ? twin(f) : null, want = $("#stereo").checked && !!(w.L && w.R), st = want && await drive.stereo(j.cancel), data = DN2.libSample(st ? { frames: w.frames, L: w.L, R: w.R } : { frames: w.frames }); j.total = data.length; if (want && !st) { j.say = "done, in mono"; log(`${f.name}: sent in mono, this firmware does not play stereo samples`); } let to = at; for (const n of f.into) { const nm = String.fromCharCode(...bytesOf(n.replace(/\//g, " ").trim(), to < 0 ? 31 : 30)), g = drive.kids(to).find(x => drive.folders[x] === nm); to = g != null ? g : await drive.makeFolder(to, nm); } if (to < 0) to = 0;
       await drive.push({ data, frames: w.frames.length, rate: w.rate, fmt: st ? C.FMT_I16S : C.FMT_I16, name: nice(f), folder: to }, { cancel: j.cancel, progress: a => step(j, a) }); if (old && drive.rows.has(old.k)) await drive.removeSample(old.k); await R.show(); } })));
   }

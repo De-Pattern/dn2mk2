@@ -38,7 +38,7 @@ RIFT_F=[("MSTR DRIVE TAPE","The master overdrive knob drives a tape saturation a
 BOTH=[("Sampling",[("The Digitakt II's sample machines","ONESHOT, STRETCH, REPITCH, GRID and SLICE, with its own sample engine."),
 ("A +Drive sample library","Up to 16,384 samples in folders, folders inside folders. Rename, move, preview and delete on the instrument."),
 ("400 MB of project RAM","Each project has its own list of samples, loaded when you open it."),
-("Your own samples over USB","Send WAV, AIFF, FLAC, MP3 and more from the browser page or the Transmit app for Windows."),
+("Your own samples over USB","Send WAV, AIFF, FLAC, MP3 and more from the browser page or the Transmit app for Windows and Mac."),
 ("Project sample backup","Save a project's samples to a .zip with their names, folders and slices, and put them back."),
 ("P-lock and LFO the sample","SAMP and SLCE take p-locks and LFOs, so a track can step through your samples.")]),
 ("Slicing",[("Up to 64 slices","From the WAV's cue points, a grid, or detected hits."),
