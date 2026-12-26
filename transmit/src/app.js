@@ -16,7 +16,7 @@
     const d = $("#ask"), inp = d.querySelector("input"); d.querySelector("h3").textContent = title; d.querySelector("p").textContent = text; d.querySelector("p").hidden = !text; inp.hidden = value == null; inp.maxLength = max; inp.value = value || "";
     return new Promise(done => {
       let out = null; const box = d.querySelector(".btns"); box.replaceChildren(...buttons.map(([t, v], i) => { const b = el("button", i === buttons.length - 1 ? "go" : "", t); b.type = i === buttons.length - 1 ? "submit" : "button"; b.onclick = e => { e.preventDefault(); out = v; d.close(); }; return b; }));
-      d.onclose = () => done(out == null ? null : value == null ? out : inp.value.trim() || null); d.showModal(); if (value != null) { inp.focus(); const dot = /\.\w{2,4}$/.exec(inp.value); inp.setSelectionRange(0, dot ? dot.index : inp.value.length); } else box.lastChild.focus();
+      d.onclose = () => { if (!d.open) done(out == null ? null : value == null ? out : inp.value.trim() || null); };   /* open: the box before this one, told late */ d.showModal(); if (value != null) { inp.focus(); const dot = /\.\w{2,4}$/.exec(inp.value); inp.setSelectionRange(0, dot ? dot.index : inp.value.length); } else box.lastChild.focus();
     });
   }
   const tell = (title, text) => ask({ title, text, buttons: [["OK", "ok"]] });
