@@ -1176,6 +1176,25 @@ if (typeof module !== "undefined") module.exports = DN2;
    * others refuse it: a silent slot), else its mono mix as before */
   const stOn = it => !!($("stereoIn") && $("stereoIn").checked && it.w.L && it.w.R);
   const bpf = it => stOn(it) ? 4 : 2;
+  /* listen to a file before it is sent (a tester's vinyl crackle read as a playback fault): the
+   * samples that will go, both sides or the mono mix, on this computer; again stops it */
+  let heard = null, hearCtx = null, hearSrc = null;
+  function hear(it) {
+    const again = heard === it;
+    if (hearSrc) { hearSrc.onended = null; try { hearSrc.stop(); } catch (e) { /* ended */ } }
+    hearSrc = heard = null;
+    if (!again) {
+      try {
+        hearCtx = hearCtx || new (window.AudioContext || window.webkitAudioContext)(); hearCtx.resume();
+        const ch = stOn(it) ? [it.w.L, it.w.R] : [it.w.frames], b = hearCtx.createBuffer(ch.length, it.w.frames.length, it.w.rate);
+        ch.forEach((x, c) => b.copyToChannel(x, c));
+        hearSrc = hearCtx.createBufferSource(); hearSrc.buffer = b; hearSrc.connect(hearCtx.destination);
+        hearSrc.onended = () => { heard = hearSrc = null; refresh(); };
+        hearSrc.start(); heard = it;
+      } catch (e) { log(`${it.file}: this browser can't play it here (${e.message || e}); it can still be sent`); }
+    }
+    refresh();
+  }
   if ($("stereoIn")) $("stereoIn").onchange = () => refresh();
   function reslice() { items.forEach(it => { it.slices = DN2.slicing($("sliceSel").value, it.w); }); refresh(); }
 
@@ -1220,14 +1239,15 @@ if (typeof module !== "undefined") module.exports = DN2;
       tr.innerHTML = `<td class="ck"><input type="checkbox" class="selIn" ${it.sel ? "checked" : ""} aria-label="Select"></td>${slotCell}<td title="${esc(it.file)}"><input type="text" class="longIn" maxlength="${C.LONG_MAX}" value="${esc(it.long)}" style="text-transform:none"><div class="note slot" style="margin:2px 0 0">${esc(it.name)}${over ? ` <span class="pill warn">${over.rec ? "recording moves" : "replaces " + esc(over.name)}</span>` : ""}</div></td>
         <td><input type="text" class="folderIn" list="folderList" maxlength="${C.PATH_MAX}" value="${esc(it.folder)}" placeholder="${lib ? "INCOMING" : "–"}" style="text-transform:none"></td>
         <td class="num hide-sm">${stOn(it) ? "ST " : ""}${(it.w.frames.length / it.w.rate).toFixed(2)} s</td>
-        <td class="num proj-only hide-sm">${it.slices.length || "–"}</td><td class="num">${fmtMB(lib ? bpf(it) * it.w.frames.length : sz)}</td><td><button class="x" title="Remove from the list">✕</button></td>`;
+        <td class="num proj-only hide-sm">${it.slices.length || "–"}</td><td class="num">${fmtMB(lib ? bpf(it) * it.w.frames.length : sz)}</td><td style="white-space:nowrap"><button class="x hear" title="Listen here first, as it will be sent" aria-label="Listen">${heard === it ? "■" : "▶"}</button><button class="x" title="Remove from the list">✕</button></td>`;
+      tr.querySelector(".hear").onclick = () => hear(it);
       tr.querySelector(".selIn").onchange = e => { it.sel = e.target.checked; refresh(); };
       tr.querySelector(".longIn").oninput = e => { it.long = e.target.value.replace(/[^ -~]/g, "").slice(0, C.LONG_MAX); it.name = DN2.short(it.long); tr.querySelector(".note").textContent = it.name; };
       tr.querySelector(".longIn").onchange = refresh;
       tr.querySelector(".folderIn").onchange = e => { it.folder = e.target.value.replace(/[^ -~]/g, "").trim().slice(0, C.PATH_MAX); refresh(); };
       const si = tr.querySelector(".slotIn");
       if (si) si.onchange = e => { const v = parseInt(e.target.value, 10); it.slot = Number.isFinite(v) ? v - 1 : null; refresh(); };
-      tr.querySelector(".x").onclick = () => { items.splice(k, 1); refresh(); };
+      tr.querySelector(".x:not(.hear)").onclick = () => { if (heard === it) hear(it); items.splice(k, 1); refresh(); };
       if (lib) {                     /* drag onto the instrument: this row, or the ticked ones with it */
         tr.ondragstart = e => {
           if (!it.sel) { items.forEach(x => { x.sel = false; }); it.sel = true; }
