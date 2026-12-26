@@ -1,5 +1,20 @@
 [
  {
+  "version": "0.62-t16",
+  "name": "FORTYTWO",
+  "sha256": "48a5e2f86eb3ca4feca52a4f11cd84242718708d25ad424b74fa46397d89448f",
+  "zip": "dnfw-v0.62-t16.zip",
+  "inputs": [
+   "dn2",
+   "dt2",
+   "md",
+   "mnm"
+  ],
+  "zip_sha256": "b6ace5bef2e806b3bd3f11cc125cbefca299c5c491053c5b56e7abbf1d0bf1e2",
+  "file": "RIFT_v0.62-t16_FORTYTWO_OS1.11.syx",
+  "test": true
+ },
+ {
   "version": "0.62-t15",
   "name": "ROOMTOPLAY",
   "sha256": "25a41da7b45dd7e4ea4747dfcf6da33c4282aa307b314cbba2cf623626b77fd0",
