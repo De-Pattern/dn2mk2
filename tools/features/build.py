@@ -11,7 +11,7 @@ def card(c,name,href,sub,M,F): return f'''      <div class="fcol {c}">
         <div class="fhead"><div><h3>{name}</h3>
         <p class="fsub">{sub}</p></div>
         <a class="btn-o" href="{href}">Build {name} <span aria-hidden="true">↓</span></a></div>
-        <h4>Machines you only get here</h4>
+        <h4>Machines</h4>
         <ul class="mach">
           {chr(10).join("          "+tile(m) for m in M).strip()}
         </ul>
