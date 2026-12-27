@@ -36,7 +36,9 @@ RIFT_F=[("MSTR DRIVE TAPE","The master overdrive knob drives a tape saturation a
 ("PARK VOICES","A stock FM TONE voice that has been silent for a second rests until its next note, which leaves more time for the other tracks. On or off in RIFT SETTINGS.","T"),
 ("The metronome stays out of recordings","You hear the click, but it is not recorded into a take and does not start a threshold recording.","T"),
 ("USB MULTI/MIDI","Every track, the main mix, the send effects and the inputs as 42 USB audio channels, with no driver and no Overbridge. Experimental, and off unless you choose it: turn your speakers down first.","T"),
-("Locked voices go last","When a moment is too full for every note, the notes of tracks with locked voices are the last to give way.","T")]
+("Locked voices go last","When a moment is too full for every note, the notes of tracks with locked voices are the last to give way.","T"),
+("The sample knob turns like a Digitakt II's","A slow turn moves one sample at a time, with a small stop before the FLEX buffers.","T"),
+("Works beside DN2 mk2's samples","RIFT finds the samples in DN2 mk2's banks B, C and D at power-on and never loads or records over them.","T")]
 BOTH=[("Sampling",[("The Digitakt II's sample machines","ONESHOT, STRETCH, REPITCH, GRID and SLICE, with its own sample engine."),
 ("A +Drive sample library","Up to 16,384 samples in folders, folders inside folders. Rename, move, preview and delete on the instrument."),
 ("400 MB of project RAM","Each project has its own list of samples, loaded when you open it."),
