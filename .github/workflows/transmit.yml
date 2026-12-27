@@ -1,11 +1,11 @@
-# Transmit's release: a new version in transmit/package.json on main is tested and built on Windows and on a Mac. Each puts its file on this
-# repository's releases page when it has passed: Windows makes the release, the Mac adds its file and its lines (MAC.md) to it.
-# A push to the branch transmit-try builds and tests the same way and releases nothing.
+# Transmit's release: a new version in transmit/package.json on main is tested and built on Windows, on a Mac and on Linux. Each puts its file on this
+# repository's releases page when it has passed: Windows makes the release, the Mac adds its file and its lines (MAC.md) to it, then Linux
+# its two (LINUX.md). A file that is out is never replaced. A push to the branch transmit-try or transmit-linux builds and tests the same way and releases nothing.
 name: transmit
 on:
   push:
-    branches: [main, transmit-try]
-    paths: ["transmit/package.json", "transmit/MAC.md", ".github/workflows/transmit.yml"]
+    branches: [main, transmit-try, transmit-linux]
+    paths: ["transmit/package.json", "transmit/MAC.md", "transmit/LINUX.md", ".github/workflows/transmit.yml"]
 permissions: { contents: write }
 defaults: { run: { working-directory: transmit, shell: bash } }
 env: { CSC_IDENTITY_AUTO_DISCOVERY: "false", PYTHONIOENCODING: utf-8, GH_TOKEN: "${{ github.token }}" }
@@ -59,9 +59,60 @@ jobs:
         run: |
           V=$(node -p "require('./package.json').version")
           for i in $(seq 1 60); do gh release view "transmit-v$V" >/dev/null 2>&1 && break; sleep 20; done
+          if gh release view "transmit-v$V" --json assets --jq '.assets[].name' | grep -q mac.dmg; then echo "$V for Mac is out already"; exit 0; fi
           python - <<'P'
           m = open("/tmp/minos").read().strip().removesuffix(".0"); s = open("RELEASE.md", encoding="utf8").read(); k = "- **Mac:** coming soon."
           assert k in s; open("notes.md", "w", encoding="utf8").write(s.replace(k, open("MAC.md", encoding="utf8").read().strip().replace("@MINOS@", m)))
           P
           gh release upload "transmit-v$V" dist/Transmit-*-mac.dmg --clobber
+          gh release edit "transmit-v$V" --notes-file notes.md
+  linux:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: npm ci && node node_modules/electron/install.js && npm test
+      - run: pip install playwright && mkdir -p shots/built shots/deb && xvfb-run -a python test/drive_app.py shots
+      - run: npx electron-builder --linux AppImage deb --x64 --publish never && ls -la dist
+      - name: The two files people get, opened and driven
+        run: |
+          chmod +x dist/Transmit-*-linux.AppImage
+          APPIMAGE_EXTRACT_AND_RUN=1 TRANSMIT_APP="$(ls $PWD/dist/Transmit-*-linux.AppImage)" xvfb-run -a python test/drive_app.py shots/built
+          sudo apt-get update -q && sudo apt-get install -yq ./dist/Transmit-*-linux.deb
+          TRANSMIT_APP="$(command -v dn2-transmit)" xvfb-run -a python test/drive_app.py shots/deb
+      - name: Both started as a person starts them, the sandbox on
+        run: |
+          sudo apt-get install -yq libfuse2t64 || sudo apt-get install -yq libfuse2
+          for a in "$(ls $PWD/dist/Transmit-*-linux.AppImage)" "$(command -v dn2-transmit)"; do
+            echo "== $a"; xvfb-run -a "$a" --demo --remote-debugging-port=9444 > /tmp/start.log 2>&1 & sleep 20
+            curl -s http://127.0.0.1:9444/json | grep -q index.html && echo "PASS its window is up" || { echo "FAIL no window"; tail -20 /tmp/start.log; exit 1; }
+            pkill -f remote-debugging-port=9444 || true; sleep 3
+          done
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: shots-linux, path: transmit/shots }
+      - uses: actions/upload-artifact@v4
+        with: { name: files-linux, path: transmit/dist/Transmit-*-linux.* }
+  # (MIDI on Linux is not tested here: GitHub's machines have no sound drivers, 2026-12-27)
+  linux-release:
+    needs: [windows, mac, linux]
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { name: files-linux, path: transmit/dist }
+      - run: |
+          V=$(node -p "require('./package.json').version")
+          if gh release view "transmit-v$V" --json assets --jq '.assets[].name' | grep -q linux; then echo "$V for Linux is out already"; exit 0; fi
+          gh release view "transmit-v$V" --json body --jq .body > body.md
+          python3 - <<'P'
+          s = open("body.md", encoding="utf8").read(); t = open("LINUX.md", encoding="utf8").read().strip(); k = "- **Linux:** coming soon."; at = "- Set USB CONFIG on the Digitone"
+          assert (k in s) or (at in s); open("notes.md", "w", encoding="utf8").write(s.replace(k, t) if k in s else s.replace(at, t + "\n" + at, 1))
+          P
+          gh release upload "transmit-v$V" dist/Transmit-*-linux.AppImage dist/Transmit-*-linux.deb
           gh release edit "transmit-v$V" --notes-file notes.md

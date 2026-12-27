@@ -2,6 +2,7 @@
 
 - **Windows:** download the file ending in **.exe** and run it: no installer. Windows warns about it because it is not signed: **More info**, then **Run anyway**.
 - **Mac:** coming soon.
+- **Linux:** coming soon.
 - Set USB CONFIG on the Digitone to USB MIDI or Overbridge, and close Elektron Transfer and any browser tab that uses it.
 - Copying from the Digitone to the computer needs RIFT v0.59 or later. 
 - **Keep stereo** (next to Places) sends stereo files with both channels. Only the DN2 mk2 mod's stereo test builds play those; on any other firmware the app sends them in mono and says so.
