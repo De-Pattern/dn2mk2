@@ -4,7 +4,11 @@
   "version": "0.1.8",
   "description": "Moves samples and folders between a computer and a Digitone II running RIFT or the DN2 mod",
   "main": "src/main.js",
-  "author": "De-Pattern",
+  "author": {
+    "name": "De-Pattern",
+    "email": "239624238+De-Pattern@users.noreply.github.com"
+  },
+  "homepage": "https://github.com/De-Pattern/dn2mk2",
   "license": "AGPL-3.0-or-later",
   "private": true,
   "scripts": {
@@ -13,7 +17,8 @@
     "test": "node --test test/link.test.js",
     "art": "python3 scripts/art.py 11",
     "win": "electron-builder --win portable --x64",
-    "mac": "electron-builder --mac dmg --universal"
+    "mac": "electron-builder --mac dmg --universal",
+    "linux": "electron-builder --linux AppImage deb --x64"
   },
   "devDependencies": {
     "electron": "45.8.2",
@@ -58,6 +63,20 @@
         "NSRemovableVolumesUsageDescription": "Transmit shows the samples in this folder so you can send them to your Digitone.",
         "NSNetworkVolumesUsageDescription": "Transmit shows the samples in this folder so you can send them to your Digitone."
       }
+    },
+    "linux": {
+      "icon": "build/icon.png",
+      "category": "AudioVideo",
+      "executableName": "dn2-transmit",
+      "synopsis": "Samples and folders between a computer and a Digitone II",
+      "target": [
+        "AppImage",
+        "deb"
+      ],
+      "artifactName": "Transmit-${version}-linux.${ext}"
+    },
+    "deb": {
+      "packageName": "dn2-transmit"
     },
     "dmg": {
       "title": "Transmit ${version}",

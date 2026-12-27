@@ -1,12 +1,12 @@
 "use strict";
 const { app, BrowserWindow, Menu, ipcMain, session, shell, powerSaveBlocker } = require("electron");
-const fs = require("fs"), fsp = fs.promises, path = require("path"), crypto = require("crypto");
+const fs = require("fs"), fsp = fs.promises, path = require("path"), crypto = require("crypto"), os = require("os");
 const DEMO = process.argv.includes("--demo"), SHOT = (process.argv.find(a => a.startsWith("--shot=")) || "").slice(7);
 if (DEMO || SHOT) app.setPath("userData", path.join(app.getPath("temp"), "transmit-demo"));
 if (!DEMO && !SHOT && !app.requestSingleInstanceLock()) app.quit();
 let win = null, awake = null, busy = false;
 const cfgFile = () => path.join(app.getPath("userData"), "settings.json"), partDir = () => path.join(app.getPath("userData"), "unfinished");
-const MAC = process.platform === "darwin";
+const MAC = process.platform === "darwin", LINUX = process.platform === "linux";
 const AUDIO = /\.(wav|aif|aiff|aifc|flac|mp3|ogg|m4a|aac)$/i;
 
 /* a name Windows takes, on a Mac too: the files travel */
@@ -21,6 +21,8 @@ const api = {
     if (process.platform === "win32") for (let c = 67; c <= 90; c++) { const p = String.fromCharCode(c) + ":\\"; if (await Promise.race([there(p), new Promise(r => setTimeout(r, 400, false))])) out.push({ name: p, path: p, drive: true }); }
     else {
       if (MAC) for (const d of await fsp.readdir("/Volumes", { withFileTypes: true }).catch(() => [])) if (d.isDirectory() && !d.name.startsWith(".")) out.push({ name: d.name, path: path.join("/Volumes", d.name), drive: true });   // the start-up disk is a link there
+      if (LINUX) for (const top of [path.join("/media", os.userInfo().username), path.join("/run/media", os.userInfo().username), "/mnt"])   // sticks and cards, where a desktop mounts them
+        for (const d of await fsp.readdir(top, { withFileTypes: true }).catch(() => [])) if (d.isDirectory() && !d.name.startsWith(".")) out.push({ name: d.name, path: path.join(top, d.name), drive: true });
       out.push({ name: "/", path: "/", drive: true });
     }
     return out;
@@ -82,7 +84,7 @@ app.whenReady().then(async () => {
   const ok = p => p === "midi" || p === "midiSysex";
   session.defaultSession.setPermissionRequestHandler((w, p, done) => done(ok(p)));
   session.defaultSession.setPermissionCheckHandler((w, p) => ok(p));
-  for (const [k, f] of Object.entries(api)) ipcMain.handle(k, async (e, ...a) => { try { return { ok: await f(...a) }; } catch (x) { return { error: x.code === "EACCES" || x.code === "EPERM" ? MAC ? "macOS does not allow that here. Allow Transmit in System Settings, Privacy & Security, Files and Folders" : "Windows does not allow that here" : x.code === "ENOSPC" ? "this disk is full" : String(x.message || x) }; } });
+  for (const [k, f] of Object.entries(api)) ipcMain.handle(k, async (e, ...a) => { try { return { ok: await f(...a) }; } catch (x) { return { error: x.code === "EACCES" || x.code === "EPERM" ? MAC ? "macOS does not allow that here. Allow Transmit in System Settings, Privacy & Security, Files and Folders" : LINUX ? "you do not have permission for that here" : "Windows does not allow that here" : x.code === "ENOSPC" ? "this disk is full" : String(x.message || x) }; } });
   const c = await api.config();
   win = new BrowserWindow({ width: 1280, height: 820, minWidth: 940, minHeight: 600, ...(SHOT ? {} : c.bounds || {}), title: "TRANSMIT", backgroundColor: "#060708", show: !SHOT, icon: path.join(__dirname, "../build/icon.png"), autoHideMenuBar: true,
     ...(MAC ? { titleBarStyle: "hidden", trafficLightPosition: { x: 18, y: 16 } } : { titleBarStyle: "hidden", titleBarOverlay: { color: "#00000000", symbolColor: "#ecebe7", height: 46 } }),

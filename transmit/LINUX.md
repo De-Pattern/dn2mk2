@@ -1,0 +1,2 @@
+- **Linux** (64-bit Intel or AMD): on Ubuntu, Debian, Mint or Pop!_OS download the file ending in **linux.deb** and install it. On anything else take the **linux.AppImage**: allow it to run as a program (its Properties, or `chmod +x`), then open it. If it says FUSE is missing, install your distribution's **libfuse2**.
+- **The Linux version is new and has not been tried with a real Digitone yet.** If you use Linux, please tell us your distribution and whether it connects and sends.
