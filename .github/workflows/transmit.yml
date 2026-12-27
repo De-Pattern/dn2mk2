@@ -109,8 +109,9 @@ jobs:
       - run: npm ci && node node_modules/electron/install.js
       - run: |
           uname -r; sudo apt-get update -q; apt-cache search linux-modules-extra | grep azure | tail -5 || true
-          sudo apt-get install -yq "linux-modules-extra-$(uname -r)" alsa-utils; sudo modprobe snd-virmidi midi_devs=2 || sudo modprobe snd-virmidi
-          sudo chmod a+rw /dev/snd/*; aconnect -l; xvfb-run -a node_modules/electron/dist/electron --no-sandbox test/midi_linux.js
+          sudo apt-get install -yq "linux-modules-extra-$(uname -r)" alsa-utils libasound2-dev; find /lib/modules/$(uname -r) -name "snd-seq*" | head; sudo modprobe snd-seq
+          sudo chmod a+rw /dev/snd/*; pip install python-rtmidi; python3 test/midi_echo.py & sleep 3; aconnect -l
+          xvfb-run -a node_modules/electron/dist/electron --no-sandbox test/midi_linux.js
   linux-release:
     needs: [windows, mac, linux]
     if: github.ref == 'refs/heads/main'
