@@ -1,5 +1,20 @@
 [
  {
+  "version": "0.62-t17",
+  "name": "ROLLCALL",
+  "sha256": "9a5daaf99c6657ff9dde564cac176d209fc931e88c9894fb6614ae03cb83a018",
+  "zip": "dnfw-v0.62-t17.zip",
+  "inputs": [
+   "dn2",
+   "dt2",
+   "md",
+   "mnm"
+  ],
+  "zip_sha256": "953a0c3e8ae87a1be24fc16baaf5fc8e25cdc36b93c51ec012124ae59d5d30ac",
+  "file": "RIFT_v0.62-t17_ROLLCALL_OS1.11.syx",
+  "test": true
+ },
+ {
   "version": "0.62-t16",
   "name": "FORTYTWO",
   "sha256": "48a5e2f86eb3ca4feca52a4f11cd84242718708d25ad424b74fa46397d89448f",
