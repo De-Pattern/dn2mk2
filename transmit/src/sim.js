@@ -11,12 +11,35 @@
     folder(parent, name) { let f = this.fold.findIndex((x, g) => x === name && this.par[g] === parent); if (f < 0) { f = this.fold.findIndex(x => !x); if (f < 0) return -1; this.fold[f] = name; this.par[f] = parent; } return f; }
     add(folder, name, data, ratio = 1, fmt = 1) { let k = 0; while (this.e.has(k)) k++; const frames = data.length / (fmt === 2 ? 4 : 2); this.e.set(k, { frames, folder, name, data, ratio, fmt, sum: DN2.adler(data), sector: this.next }); this.next += Math.ceil(data.length / 512); return k; }
     depth(f) { let d = 0; for (let g = f; g >= 0; g = this.par[g]) d++; return d; }
+    /* the instrument's own store, as Elektron Transfer sees it. cut: an answer to a list loses its end; flip: one read in two differs */
+    fillStore() {
+      const obj = (n, seed) => { const b = new Uint8Array(31 + n + 12), v = new DataView(b.buffer); v.setUint32(0, 0xAC11D303); b[4] = 2; v.setUint32(25, n); b[29] = 1; b[30] = 12; for (let i = 0; i < n; i++) b[31 + i] = (i * seed + (i >> 6)) & 255; v.setUint32(31 + n, DN2.crc32(b.subarray(31, 31 + n))); v.setUint32(35 + n, 12); v.setUint32(39 + n, 0xAAA1DAAA); return b; };
+      this.st = { "/projects": new Map([[1, ["FIRST LIGHT", obj(90000, 7)]], [2, ["TAPE ROOM", obj(41000, 11)]], [17, ["LIVE SET", obj(8161, 13)]]]) };
+      for (const [r, per, n] of [["/soundbanks", 24, 330], ["/kits", 3, 10752]]) for (const [x, b] of [..."ABCDEFGH"].entries()) this.st[`${r}/${b}`] = new Map(Array.from({ length: x > 2 ? 0 : per - 5 * x > 0 ? per - 5 * x : 0 }, (_, i) => [i + 1 + (i > 3 ? 2 : 0), [`${r[1] === "s" ? "PATCH" : "KIT"} ${b}${i + 1}`, obj(n + i, 5 + i)]]));
+      this.job = null; this.jobs = 0; return this;
+    }
+    stock(u) {
+      const b32 = v => [v >>> 24, v >>> 16 & 255, v >>> 8 & 255, v & 255], rd = o => (u[o] << 24 | u[o + 1] << 16 | u[o + 2] << 8 | u[o + 3]) >>> 0, z = s => [...s].map(c => c.charCodeAt(0)).concat(0), path = () => { let s = "", o = 5; for (; u[o]; o++) s += String.fromCharCode(u[o]); return [s, o + 1]; };
+      const no = t => [0, ...z(t)];
+      switch (u[4]) {
+        case 0x02: return [1, ...z("0051").slice(0, 4), ...z("1.11")];
+        case 0x53: {
+          const [p] = path(), m = this.st && this.st[p]; if (p === "/soundbanks" || p === "/kits") return [1, ...Array(12).fill(0), ...[..."ABCDEFGH"].flatMap(b => [...z(b), 1, 1, ...b32(this.st[`${p}/${b}`].size)])];
+          if (!m) return no("Error: Could not resolve path"); const out = [1, ...Array(12).fill(0), ...[...m].flatMap(([k, [n, d]]) => [...z(n), 0, 2, ...b32(k), ...b32(p === "/projects" ? 16777216 : 1024), 0, 0x7E, 1, 1])]; return this.cut ? out.slice(0, -5) : out;
+        }
+        case 0x54: { const [p, o] = path(), at = p.lastIndexOf("/"), e = this.st && this.st[p.slice(0, at)]?.get(+p.slice(at + 1)); if (!e) return no("Error: Could not resolve path"); this.job = { id: ++this.jobs, d: e[1].slice(), form: u[o + 4] }; if (this.flip && this.jobs % 2) this.job.d[40] ^= 1; if (this.noend) this.job.d[this.job.d.length - 1] ^= 1; return [1, ...b32(this.job.id), ...b32(8192), 1]; }
+        case 0x55: { const j = this.job, n = rd(9); if (!j || rd(5) !== j.id) return no("no job"); const d = j.d.subarray(n * 8192, n * 8192 + 8192), last = (n + 1) * 8192 >= j.d.length; return [1, ...b32(j.id), ...b32(n), ...b32(Math.floor(1000 * Math.min(j.d.length, (n + 1) * 8192) / j.d.length)), last ? 1 : 0, ...b32(DN2.crc32(d)), ...b32(d.length), ...d]; }
+        case 0x56: { const j = this.job; if (!j) return no("no job"); this.job = null; return [1, ...b32(j.id), ...b32(j.d.length)]; }
+        default: this.wrote = true; return no("not here");
+      }
+    }
     replug() { this.dead = false; this.n = 0; }
     async reopen() { this.reopens++; return true; }
     send(sx) {
-      const u = DN2.unpack7(Array.from(sx).slice(6, -1)), cmd = u[2];
+      const u = DN2.unpack7(Array.from(sx).slice(6, -1)), cmd = u[2], own = sx[4] === 0x10;
       if (this.stall && ++this.n > this.stall) this.dead = true;
       if (this.dead) return;
+      if (own) { const a = this.stock(u); if (this.lose && Math.floor(Math.random() * this.lose) === 0) return; const r = Uint8Array.from([0xF0, 0, 0x20, 0x3C, 0x10, 0, ...DN2.pack7([9, 9, u[0], u[1], u[4] | 0x80, ...a]), 0xF7]); return void queueMicrotask(() => this.onmessage && this.onmessage(r)); }
       const [st, pay] = this.answer(cmd, u.slice(3));
       if (this.lose && Math.floor(Math.random() * this.lose) === 0) return;
       const out = Uint8Array.from([...DN2.C.HEADER, ...DN2.pack7([u[0], u[1], cmd | 0x80, st, ...pay]), 0xF7]);

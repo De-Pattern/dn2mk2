@@ -7,6 +7,7 @@ if (!DEMO && !SHOT && !app.requestSingleInstanceLock()) app.quit();
 let win = null, awake = null, busy = false;
 const cfgFile = () => path.join(app.getPath("userData"), "settings.json"), partDir = () => path.join(app.getPath("userData"), "unfinished");
 const MAC = process.platform === "darwin", LINUX = process.platform === "linux";
+const SAVED = /\.(dn2prj|dn2pst|dn2kit)$/i;   // a backup's own files: listed, not sent as samples
 const AUDIO = /\.(wav|aif|aiff|aifc|flac|mp3|ogg|m4a|aac)$/i;
 
 /* a name Windows takes, on a Mac too: the files travel */
@@ -32,9 +33,9 @@ const api = {
     for (const d of await fsp.readdir(dir, { withFileTypes: true })) {
       if (d.name.startsWith(".") || d.name.startsWith("$")) continue;
       const p = path.join(dir, d.name); let isDir = d.isDirectory(), size = 0;
-      if (!isDir && !AUDIO.test(d.name) && !d.isSymbolicLink()) continue;
+      if (!isDir && !AUDIO.test(d.name) && !SAVED.test(d.name) && !d.isSymbolicLink()) continue;
       try { const s = await fsp.stat(p); isDir = s.isDirectory(); size = s.size; } catch (e) { continue; }
-      if (isDir || AUDIO.test(d.name)) out.push({ name: d.name, path: p, dir: isDir, size });
+      if (isDir || AUDIO.test(d.name) || SAVED.test(d.name)) out.push({ name: d.name, path: p, dir: isDir, size, saved: !isDir && SAVED.test(d.name) });
     }
     return { dir, up: path.dirname(dir) === dir ? null : path.dirname(dir), parts: crumbs(dir), entries: out };
   },
@@ -63,9 +64,10 @@ const api = {
   },
   async read(p) { return fsp.readFile(await whole(p)); },
   /* written beside its place and moved in, so a half-written file never carries the name */
-  async write(dir, into, name, bytes) {
+  async write(dir, into, name, bytes) { return api.save(dir, into, name.replace(/\.wav$/i, "") + ".wav", bytes).then(r => r.path); },
+  async save(dir, into, name, bytes) {
     dir = await whole(dir); for (const q of into) dir = path.join(dir, safe(q)); await fsp.mkdir(dir, { recursive: true });
-    const to = await free(dir, safe(name.replace(/\.wav$/i, "")) + ".wav"), tmp = to + ".transmit"; try { await fsp.writeFile(tmp, bytes); await fsp.rename(tmp, to); } catch (e) { await fsp.rm(tmp, { force: true }); throw e; } return to;
+    const e = path.extname(name), to = await free(dir, safe(name.slice(0, name.length - e.length)) + e), tmp = to + ".transmit"; try { await fsp.writeFile(tmp, bytes); await fsp.rename(tmp, to); } catch (e) { await fsp.rm(tmp, { force: true }); throw e; } return { path: to, name: path.basename(to), sha256: crypto.createHash("sha256").update(bytes).digest("hex") };
   },
   async keep(key, at, bytes) { await fsp.mkdir(partDir(), { recursive: true }); const h = Buffer.alloc(8); h.writeUInt32LE(at, 0); h.writeUInt32LE(bytes.length, 4); const f = part(key); await fsp.writeFile(f + ".new", Buffer.concat([h, Buffer.from(bytes.subarray(0, at))])); await fsp.rename(f + ".new", f); },
   async kept(key) { try { const b = await fsp.readFile(part(key)), at = b.readUInt32LE(0); return b.length === 8 + at ? { at, bytes: b.subarray(8) } : null; } catch (e) { return null; } },

@@ -12,7 +12,9 @@
     constructor(io, on = {}) {
       this.io = io; this.on = on; this.seq = 0x300; this.waiting = null; this.chain = Promise.resolve();
       this.gentle = false; this.quiet = false; this.stops = 0;
+      this.stock = null;                                     // the instrument's own answers go to store.js
       io.onmessage = data => {
+        if (data[4] === 0x10) { if (this.stock) this.stock(data); return; }
         const r = DN2.parse(data), w = this.waiting;
         if (r && w && r.seq === w.seq && r.cmd === (w.cmd | 0x80)) { this.waiting = null; clearTimeout(w.timer); w.resolve(r); }
       };
