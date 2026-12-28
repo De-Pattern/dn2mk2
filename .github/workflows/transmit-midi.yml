@@ -9,14 +9,19 @@ env: { CSC_IDENTITY_AUTO_DISCOVERY: "false" }
 jobs:
   mac:
     runs-on: macos-latest
-    timeout-minutes: 45
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
       - run: npm ci && node node_modules/electron/install.js && npm i --no-save @julusian/midi playwright-core && sw_vers
-      - name: From the source
-        run: node test/midi_mac.js node_modules/electron/dist/Electron.app/Contents/MacOS/Electron .
+      - name: 0.1.9, to see what fails there
+        continue-on-error: true
+        run: |
+          git fetch -q --depth 1 origin 9c75b51acaa55336c252991843cf53810834442e && mkdir -p old && git -C .. archive 9c75b51 transmit | tar x -C old
+          node test/midi_mac.js "$PWD/node_modules/electron/dist/Electron.app/Contents/MacOS/Electron" "$PWD/old/transmit"
+      - name: This source
+        run: node test/midi_mac.js "$PWD/node_modules/electron/dist/Electron.app/Contents/MacOS/Electron" "$PWD"
       - name: The program people get
         if: always()
         run: |
