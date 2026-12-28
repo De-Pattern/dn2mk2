@@ -35,9 +35,10 @@
       return [like.length ? like : ins, o];
     }
     async reopen() { try { await Promise.all(this.in.map(i => i.close())); if (this.out) await this.out.close(); } catch (e) { /* gone with the cable */ } return this.open(); }
-    async open() { const [ins, o] = this.find(); if (!ins.length || !o) return false; this.in = ins; this.out = o; for (const i of ins) { i.onmidimessage = e => { if (e.data[0] === 0xF0 && this.onmessage) this.onmessage(e.data); }; await i.open(); } await o.open(); return true; }
+    async open() { await Ports.closing; const [ins, o] = this.find(); if (!ins.length || !o) return false; this.in = ins; this.out = o; for (const i of ins) { i.onmidimessage = e => { if (e.data[0] === 0xF0 && this.onmessage) this.onmessage(e.data); }; await i.open(); } await o.open(); return true; }
     send(b) { if (!this.out || this.out.state !== "connected") throw new Error("the Digitone is not plugged in"); this.out.send(b); }
-    drop() { this.onmessage = null; this.in.forEach(i => { i.onmidimessage = null; i.close(); }); if (this.out) this.out.close(); }
+    /* closing takes a moment, and one that ends after the next open shuts the same port again: open() waits for it */
+    drop() { this.onmessage = null; this.in.forEach(i => { i.onmidimessage = null; }); Ports.closing = Promise.allSettled([Ports.closing, ...this.in.map(i => i.close()), this.out && this.out.close()]); }
   }
   function state(cls, t) { const s = $("#state"); s.className = "state " + cls; s.lastElementChild.textContent = t; }
   function ports() {
