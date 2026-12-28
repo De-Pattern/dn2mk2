@@ -1,5 +1,20 @@
 [
  {
+  "version": "0.62-t18",
+  "name": "CLEANSWITCH",
+  "sha256": "1477e0296723bec357d5e24c42843dc95c1178ca0217f896f72c10ca33cf11b4",
+  "zip": "dnfw-v0.62-t18.zip",
+  "inputs": [
+   "dn2",
+   "dt2",
+   "md",
+   "mnm"
+  ],
+  "zip_sha256": "1da333e3a6afdffc83823f3fe4c794e7b025f14ede97c46833861e315923f8f3",
+  "file": "RIFT_v0.62-t18_CLEANSWITCH_OS1.11.syx",
+  "test": true
+ },
+ {
   "version": "0.62-t17",
   "name": "ROLLCALL",
   "sha256": "9a5daaf99c6657ff9dde564cac176d209fc931e88c9894fb6614ae03cb83a018",
