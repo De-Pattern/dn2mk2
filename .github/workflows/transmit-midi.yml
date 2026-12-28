@@ -1,0 +1,24 @@
+# Transmit against a pretend Digitone on a Mac's own MIDI (transmit/test/midi_mac.js). By hand, or a push to the branch transmit-midi. Releases nothing.
+name: transmit-midi
+on:
+  workflow_dispatch:
+  push: { branches: [transmit-midi] }
+permissions: { contents: read }
+defaults: { run: { working-directory: transmit, shell: bash } }
+env: { CSC_IDENTITY_AUTO_DISCOVERY: "false" }
+jobs:
+  mac:
+    runs-on: macos-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: npm ci && node node_modules/electron/install.js && npm i --no-save @julusian/midi playwright-core && sw_vers
+      - name: From the source
+        run: node test/midi_mac.js node_modules/electron/dist/Electron.app/Contents/MacOS/Electron .
+      - name: The program people get
+        if: always()
+        run: |
+          npx electron-builder --mac dir --publish never > /tmp/b.log 2>&1 || { tail -30 /tmp/b.log; exit 1; }
+          node test/midi_mac.js "$(ls -d $PWD/dist/mac*/Transmit.app | head -1)/Contents/MacOS/Transmit"
