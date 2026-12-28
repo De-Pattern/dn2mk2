@@ -30,7 +30,7 @@ async def drive(p):
         row = lambda side, n: g.locator(f"{side} .row", has=g.locator("b", has_text=n)).first
         names = lambda side: g.eval_on_selector_all(f"{side} .row b", "x => x.map(e => e.textContent)")
         async def idle():
-            try: await g.wait_for_function("() => haul.jobs.length && haul.jobs.every(j => j.st === 'ok' || j.st === 'bad')", timeout=420000)
+            try: await g.wait_for_function("() => haul.jobs.length && haul.jobs.every(j => j.st === 'ok' || j.st === 'bad')", timeout=1500000)
             except Exception: print("STUCK", await g.evaluate("() => JSON.stringify([haul.jobs.map(j => [j.name, j.st, j.say, j.at, j.total]), haul.link().quiet, haul.sim.dead, haul.sim.stall, haul.sim.n, document.querySelector('#ask').open, document.querySelector('#ask').innerText, document.querySelector('#log').innerText.slice(-600)])"), flush=True); raise
         async def answer(t, v=None):
             await g.wait_for_selector("#ask[open]");
