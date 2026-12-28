@@ -1,12 +1,13 @@
 "use strict";
 const { app, BrowserWindow, Menu, ipcMain, session, shell, powerSaveBlocker } = require("electron");
-const fs = require("fs"), fsp = fs.promises, path = require("path"), crypto = require("crypto");
+const fs = require("fs"), fsp = fs.promises, path = require("path"), crypto = require("crypto"), os = require("os");
 const DEMO = process.argv.includes("--demo"), SHOT = (process.argv.find(a => a.startsWith("--shot=")) || "").slice(7);
 if (DEMO || SHOT) app.setPath("userData", path.join(app.getPath("temp"), "transmit-demo"));
 if (!DEMO && !SHOT && !app.requestSingleInstanceLock()) app.quit();
 let win = null, awake = null, busy = false;
 const cfgFile = () => path.join(app.getPath("userData"), "settings.json"), partDir = () => path.join(app.getPath("userData"), "unfinished");
-const MAC = process.platform === "darwin";
+const MAC = process.platform === "darwin", LINUX = process.platform === "linux";
+const SAVED = /\.(dn2prj|dn2pst|dn2kit)$/i;   // a backup's own files: listed, not sent as samples
 const AUDIO = /\.(wav|aif|aiff|aifc|flac|mp3|ogg|m4a|aac)$/i;
 
 /* a name Windows takes, on a Mac too: the files travel */
@@ -21,6 +22,8 @@ const api = {
     if (process.platform === "win32") for (let c = 67; c <= 90; c++) { const p = String.fromCharCode(c) + ":\\"; if (await Promise.race([there(p), new Promise(r => setTimeout(r, 400, false))])) out.push({ name: p, path: p, drive: true }); }
     else {
       if (MAC) for (const d of await fsp.readdir("/Volumes", { withFileTypes: true }).catch(() => [])) if (d.isDirectory() && !d.name.startsWith(".")) out.push({ name: d.name, path: path.join("/Volumes", d.name), drive: true });   // the start-up disk is a link there
+      if (LINUX) for (const top of [path.join("/media", os.userInfo().username), path.join("/run/media", os.userInfo().username), "/mnt"])   // sticks and cards, where a desktop mounts them
+        for (const d of await fsp.readdir(top, { withFileTypes: true }).catch(() => [])) if (d.isDirectory() && !d.name.startsWith(".")) out.push({ name: d.name, path: path.join(top, d.name), drive: true });
       out.push({ name: "/", path: "/", drive: true });
     }
     return out;
@@ -30,9 +33,9 @@ const api = {
     for (const d of await fsp.readdir(dir, { withFileTypes: true })) {
       if (d.name.startsWith(".") || d.name.startsWith("$")) continue;
       const p = path.join(dir, d.name); let isDir = d.isDirectory(), size = 0;
-      if (!isDir && !AUDIO.test(d.name) && !d.isSymbolicLink()) continue;
+      if (!isDir && !AUDIO.test(d.name) && !SAVED.test(d.name) && !d.isSymbolicLink()) continue;
       try { const s = await fsp.stat(p); isDir = s.isDirectory(); size = s.size; } catch (e) { continue; }
-      if (isDir || AUDIO.test(d.name)) out.push({ name: d.name, path: p, dir: isDir, size });
+      if (isDir || AUDIO.test(d.name) || SAVED.test(d.name)) out.push({ name: d.name, path: p, dir: isDir, size, saved: !isDir && SAVED.test(d.name) });
     }
     return { dir, up: path.dirname(dir) === dir ? null : path.dirname(dir), parts: crumbs(dir), entries: out };
   },
@@ -61,9 +64,10 @@ const api = {
   },
   async read(p) { return fsp.readFile(await whole(p)); },
   /* written beside its place and moved in, so a half-written file never carries the name */
-  async write(dir, into, name, bytes) {
+  async write(dir, into, name, bytes) { return api.save(dir, into, name.replace(/\.wav$/i, "") + ".wav", bytes).then(r => r.path); },
+  async save(dir, into, name, bytes) {
     dir = await whole(dir); for (const q of into) dir = path.join(dir, safe(q)); await fsp.mkdir(dir, { recursive: true });
-    const to = await free(dir, safe(name.replace(/\.wav$/i, "")) + ".wav"), tmp = to + ".transmit"; try { await fsp.writeFile(tmp, bytes); await fsp.rename(tmp, to); } catch (e) { await fsp.rm(tmp, { force: true }); throw e; } return to;
+    const e = path.extname(name), to = await free(dir, safe(name.slice(0, name.length - e.length)) + e), tmp = to + ".transmit"; try { await fsp.writeFile(tmp, bytes); await fsp.rename(tmp, to); } catch (e) { await fsp.rm(tmp, { force: true }); throw e; } return { path: to, name: path.basename(to), sha256: crypto.createHash("sha256").update(bytes).digest("hex") };
   },
   async keep(key, at, bytes) { await fsp.mkdir(partDir(), { recursive: true }); const h = Buffer.alloc(8); h.writeUInt32LE(at, 0); h.writeUInt32LE(bytes.length, 4); const f = part(key); await fsp.writeFile(f + ".new", Buffer.concat([h, Buffer.from(bytes.subarray(0, at))])); await fsp.rename(f + ".new", f); },
   async kept(key) { try { const b = await fsp.readFile(part(key)), at = b.readUInt32LE(0); return b.length === 8 + at ? { at, bytes: b.subarray(8) } : null; } catch (e) { return null; } },
@@ -82,7 +86,7 @@ app.whenReady().then(async () => {
   const ok = p => p === "midi" || p === "midiSysex";
   session.defaultSession.setPermissionRequestHandler((w, p, done) => done(ok(p)));
   session.defaultSession.setPermissionCheckHandler((w, p) => ok(p));
-  for (const [k, f] of Object.entries(api)) ipcMain.handle(k, async (e, ...a) => { try { return { ok: await f(...a) }; } catch (x) { return { error: x.code === "EACCES" || x.code === "EPERM" ? MAC ? "macOS does not allow that here. Allow Transmit in System Settings, Privacy & Security, Files and Folders" : "Windows does not allow that here" : x.code === "ENOSPC" ? "this disk is full" : String(x.message || x) }; } });
+  for (const [k, f] of Object.entries(api)) ipcMain.handle(k, async (e, ...a) => { try { return { ok: await f(...a) }; } catch (x) { return { error: x.code === "EACCES" || x.code === "EPERM" ? MAC ? "macOS does not allow that here. Allow Transmit in System Settings, Privacy & Security, Files and Folders" : LINUX ? "you do not have permission for that here" : "Windows does not allow that here" : x.code === "ENOSPC" ? "this disk is full" : String(x.message || x) }; } });
   const c = await api.config();
   win = new BrowserWindow({ width: 1280, height: 820, minWidth: 940, minHeight: 600, ...(SHOT ? {} : c.bounds || {}), title: "TRANSMIT", backgroundColor: "#060708", show: !SHOT, icon: path.join(__dirname, "../build/icon.png"), autoHideMenuBar: true,
     ...(MAC ? { titleBarStyle: "hidden", trafficLightPosition: { x: 18, y: 16 } } : { titleBarStyle: "hidden", titleBarOverlay: { color: "#00000000", symbolColor: "#ecebe7", height: 46 } }),

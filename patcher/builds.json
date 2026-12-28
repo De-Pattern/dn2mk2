@@ -1,5 +1,35 @@
 [
  {
+  "version": "1.20-t1",
+  "name": "SMEAR",
+  "sha256": "9e480138477617b808e32dd147ca70cf43590af46b3b77315c26b4bec4e8a01c",
+  "zip": "dnfw-v1.20-t1.zip",
+  "inputs": [
+   "dn2",
+   "dt2",
+   "md",
+   "mnm"
+  ],
+  "zip_sha256": "9afda48ca15207b498823e17f144b0149d5dc675fd365af9b32b572ee1c5e1cf",
+  "file": "DN2mod_v1.20-t1_SMEAR_OS1.11.syx",
+  "test": true
+ },
+ {
+  "version": "1.19-t1",
+  "name": "LIGHTDRUMS",
+  "sha256": "f23304eeb96d88f3402afedec8356346cbd2919ee7e8cd27c7f50591f400c4d2",
+  "zip": "dnfw-v1.19-t1.zip",
+  "inputs": [
+   "dn2",
+   "dt2",
+   "md",
+   "mnm"
+  ],
+  "zip_sha256": "1f5267021875aa224e036ac8245f1e765312663a4fa2331f1e8c2f7c436d462d",
+  "file": "DN2mod_v1.19-t1_LIGHTDRUMS_OS1.11.syx",
+  "test": true
+ },
+ {
   "version": "1.17-t1",
   "name": "STEREOUSB",
   "sha256": "0d6ae7bd14ab1d8d6c469bfaa678c43e969d1ad0214a10baa04a038398335ea9",
