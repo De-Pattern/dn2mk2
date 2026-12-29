@@ -17,7 +17,7 @@ header{position:fixed;z-index:2;left:0;right:0;top:0;display:flex;gap:10px 14px;
 h1{font:600 15px/1 var(--mono);margin:0 6px 0 0}
 .sr{flex:0 1 230px}.sp{flex:1}
 .seg{display:flex}.seg button{border-radius:0;margin-left:-1px;color:var(--dim)}.seg button:first-child{border-radius:7px 0 0 7px;margin:0}.seg button:last-child{border-radius:0 7px 7px 0}.seg [aria-pressed=true]{color:var(--ink);background:#25282d}
-#foot{position:fixed;z-index:1;left:18px;bottom:14px;max-width:min(60vw,460px);font-size:13px;color:var(--dim);pointer-events:none}
+#foot{position:fixed;z-index:1;left:18px;bottom:14px;max-width:min(66vw,720px);font-size:13px;color:var(--dim);pointer-events:none}
 #zoom{position:fixed;z-index:2;right:18px;bottom:16px;display:flex;gap:6px}#zoom button{width:44px;padding:0;font:500 18px var(--mono)}#zoom .w{width:auto;padding:0 12px;font:500 14px var(--sans)}
 #card{position:fixed;z-index:3;right:18px;top:78px;width:340px;max-height:calc(100% - 156px);overflow:auto;background:rgba(14,15,17,.97);border:1px solid var(--line2);border-radius:12px;padding:18px}
 #card[hidden]{display:none}#card h2{font:700 24px/1.1 var(--sans);margin:0 40px 4px 0;overflow-wrap:anywhere}#card p{margin:10px 0}
@@ -26,12 +26,12 @@ h1{font:600 15px/1 var(--mono);margin:0 6px 0 0}
 .tr{display:grid;grid-template-columns:repeat(8,1fr);gap:4px;margin:8px 0 14px}.tr button{padding:0;min-height:36px;font:500 13px var(--mono)}.tr [aria-pressed=true]{background:var(--ink);color:#0a0b0c}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:8px}.pri.f{width:100%;margin-bottom:8px}#say{min-height:21px;font-size:14px;color:var(--teal);margin:10px 0 0}
 dialog{background:var(--panel);color:var(--ink);border:1px solid var(--line2);border-radius:12px;padding:22px;width:min(420px,calc(100vw - 32px))}dialog::backdrop{background:rgba(4,5,6,.72)}dialog h2{margin:0 0 6px;font-size:22px}dialog p{color:var(--dim);margin:0 0 14px;font-size:14px}label{display:block;font-size:14px;margin:12px 0 5px}
-@media(max-width:700px){header{padding:10px 12px;gap:8px}.sp{display:none}.sr{flex:1 1 120px}h1{width:100%}#foot{left:12px;bottom:70px}#zoom{right:12px;left:12px;bottom:12px}#card{left:0;right:0;top:auto;bottom:0;width:auto;max-height:64%;border-radius:14px 14px 0 0}}
+@media(max-width:700px){header{padding:10px 12px;gap:8px}.sp{display:none}.sr{flex:1 1 120px}h1{width:100%}#foot{left:12px;bottom:68px;max-width:calc(100vw - 24px)}#zoom{right:12px;left:12px;bottom:12px}#card{left:0;right:0;top:auto;bottom:0;width:auto;max-height:64%;border-radius:14px 14px 0 0}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
-.who{display:flex;align-items:center;gap:8px;margin:0;color:var(--dim)}.who input{width:150px}#st.on{color:var(--teal);border-color:var(--teal)}.bad{color:#ef8a7a!important}#ds{font-size:14px;color:var(--teal);min-height:21px}dialog .sm{margin:10px 0 14px;font-size:13px}#hl{position:fixed;z-index:2;left:18px;bottom:62px;display:flex;align-items:center;gap:9px;margin:0;cursor:pointer;min-height:30px}#hl input{width:18px;height:18px;min-height:0;padding:0;accent-color:#ecebe7}dialog{max-height:calc(100vh - 20px);overflow:auto}@media(max-width:700px){#hl{left:12px;bottom:118px}.who{flex:1 1 100%}.who input{flex:1}}#ll{position:fixed;z-index:2;left:18px;bottom:96px;display:flex;align-items:center;gap:9px;margin:0}#ll select{font:inherit;color:inherit;background:#111214;border:1px solid #45484e;border-radius:6px;min-height:32px;padding:2px 8px}.ln{background:none;border:0;padding:0;min-height:0;color:inherit;text-decoration:underline;cursor:pointer;font:inherit}@media(max-width:700px){#ll{left:12px;bottom:152px}}.em body{background:none}.em h1{display:none}.em canvas{touch-action:pan-y}</style><script>if(new URLSearchParams(location.search).has("embed"))document.documentElement.className="em"</script></head><body>
+.who{display:flex;align-items:center;gap:8px;margin:0;color:var(--dim)}.who input{width:150px}#st.on{color:var(--teal);border-color:var(--teal)}.bad{color:#ef8a7a!important}#ds{font-size:14px;color:var(--teal);min-height:21px}dialog .sm{margin:10px 0 14px;font-size:13px}#hl{position:fixed;z-index:2;left:18px;bottom:44px;display:flex;align-items:center;gap:9px;margin:0;cursor:pointer;min-height:30px}#hl input{width:18px;height:18px;min-height:0;padding:0;accent-color:#ecebe7}dialog{max-height:calc(100vh - 20px);overflow:auto}@media(max-width:700px){#hl{left:12px;bottom:128px}.who{flex:1 1 100%}.who input{flex:1}}#ll{position:fixed;z-index:2;left:290px;bottom:44px;display:flex;align-items:center;gap:9px;margin:0}#ll select{font:inherit;color:inherit;background:#111214;border:1px solid #45484e;border-radius:6px;min-height:32px;padding:2px 8px}.ln{background:none;border:0;padding:0;min-height:0;color:inherit;text-decoration:underline;cursor:pointer;font:inherit}@media(max-width:700px){#ll{left:12px;bottom:164px}}.em body{background:none}.em h1{display:none}.em canvas{touch-action:pan-y}</style><script>if(new URLSearchParams(location.search).has("embed"))document.documentElement.className="em"</script></head><body>
 <canvas id="c" tabindex="0" role="img" aria-label="3D map of shared patches. Arrow keys turn it, plus and minus zoom. Use search to reach a patch by name."></canvas>
 <header><h1>Mycel</h1><input class="sr" id="q" type="search" placeholder="Search patches" aria-label="Search patches">
-<div class="seg" role="group" aria-label="Group by"><button data-g="m" aria-pressed="true">Machine</button><button data-g="u" aria-pressed="false">Player</button></div><span class="sp"></span>
+<div class="seg" role="group" aria-label="Firmware"><button data-f="rift" aria-pressed="true">RIFT</button><button data-f="mk2" aria-pressed="false">DN2 mk2</button></div><div class="seg" role="group" aria-label="Group by"><button data-g="m" aria-pressed="true">Machine</button><button data-g="u" aria-pressed="false">Player</button></div><span class="sp"></span>
 <label class="who">Your name<input id="nm" maxlength="18" autocomplete="off" spellcheck="false"></label><button id="st">Connect</button><button class="pri" id="drop">Drop a patch</button></header>
 <div id="foot">Loading...</div>
 <label id="hl"><input type="checkbox" id="hr">Hear a patch when I click it</label><label id="ll">Listen plays on<select id="lc"><option value="0">the track's own MIDI channel</option></select></label><div id="zoom"><button aria-label="Zoom in" data-z="1.25">+</button><button aria-label="Zoom out" data-z=".8">−</button><button class="w" id="home">Whole map</button></div>
@@ -62,17 +62,19 @@ const FW={rift:"RIFT",mk2:"DN2 mk2"},STOCK={0:["FM TONE","FM"],1:["WAVETONE","Tw
 const KINDS={rift:{...STOCK,18:["FASCIA","Struck, bowed and blown bodies"],19:["ORGAN","Pipe organ"],20:["SILT","Material synthesis"],22:["JUNCTION","Drums from circuits"],25:["CONTOUR","Wave terrain"],26:["SPALL","Clicks, dust and tiny tones"],29:["STRATA","Twelve moving partials"]},
   mk2:{...STOCK,5:["PERC","The Machinedrum's drums"],6:["SID 6581","The Monomachine's SID"],7:["DPRO WAVE","DigiPRO wavetables"],14:["DPRO DDRW","Two DigiPRO waves, mixed"],15:["DPRO DENS","Four stacked DigiPRO pitches"],16:["VO-6","Speech and formants"],18:["FM+ STAT","Two-operator FM"],19:["FM+ PAR","Three operators side by side"],20:["FM+ DYN","FM with free ratios"]}};
 const FILES={PERC:"perc","SID 6581":"sid","DPRO WAVE":"wave","DPRO DDRW":"ddrw","DPRO DENS":"dens","VO-6":"vo-6","FM+ STAT":"stat","FM+ PAR":"par","FM+ DYN":"dyn"};for(const k in FILES)IC[k]="icons/machines/"+FILES[k]+".png";
-const BASE=Object.values(KINDS.rift).slice(4).map(k=>k[0]);
-let S=[];
+/* one firmware at a time: ALL is what the store has, S what the map shows */
+const BASE=f=>{const own=Object.entries(KINDS[f]);return[...own.filter(([t])=>!STOCK[t]),...own.filter(([t])=>STOCK[t])].map(([,k])=>k[0])};
+let ALL=[],S=[],F="rift";const cut=()=>{S=ALL.filter(p=>p.fw===F)};
 const $=i=>document.getElementById(i),cv=$("c"),x=cv.getContext("2d"),card=$("card"),still=matchMedia("(prefers-reduced-motion:reduce)").matches;
 const store={get(k){try{return localStorage.getItem(k)}catch{return null}},set(k,v){try{localStorage.setItem(k,v)}catch{}}};
 let key=store.get("mycel-key")||"";if(!/^[0-9a-f]{64}$/.test(key)){key=[...crypto.getRandomValues(new Uint8Array(32))].map(b=>b.toString(16).padStart(2,"0")).join("");store.set("mycel-key",key)}
 let mine=new Set(JSON.parse(store.get("mycel-mine")||"[]")),me=store.get("pool-name")||"",g="m",q="",W,H,D,yaw=1.15,pit=-.3,zoom=1,tz=1,ty=null,tp=null,T=[0,0,0],TT=[0,0,0],sel=null,hov=null,trk=1,dtrk=1,held=new Map,spin=!still,hubs=[],busy=false,hear=store.get("mycel-hear")==="1",lch=Math.min(16,Math.max(0,+store.get("mycel-listen")||0)),dirty=true;
+if(store.get("mycel-fw")==="mk2")F="mk2";
 const img={};for(const k in IC){img[k]=new Image;img[k].onload=()=>dirty=true;img[k].src=IC[k]}
 const rnd=s=>{const v=Math.sin(s*127.1+11.7)*43758.5453;return v-Math.floor(v)};
 const ago=h=>h<1?"just now":h<24?h+" h ago":Math.round(h/24)+" d ago";
 function layout(){
-  const keys=[...new Set([...(g==="m"?BASE:[]),...S.map(p=>g==="m"?p.m:p.u)])];
+  const keys=[...new Set([...(g==="m"?BASE(F):[]),...S.map(p=>g==="m"?p.m:p.u)])];
   hubs=keys.map((k,i)=>{const n=keys.length,y=1-2*(i+.5)/n,r=Math.sqrt(1-y*y),a=i*2.39996;const d=[Math.cos(a)*r,y*.82,Math.sin(a)*r];return{k,d,g:d.map(v=>v*215),p:[0,0,0]}});
   for(const h of hubs){const L=S.filter(p=>(g==="m"?p.m:p.u)===h.k),up=Math.abs(h.d[1])>.8?[1,0,0]:[0,1,0];
     let a=cr(h.d,up);const al=Math.hypot(...a);a=a.map(v=>v/al);const b=cr(h.d,a);
@@ -80,9 +82,9 @@ function layout(){
 }
 const cr=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
 function pr(p){const X=p[0]-T[0],Y=p[1]-T[1],Z=p[2]-T[2],c=Math.cos(yaw),s=Math.sin(yaw),x1=X*c-Z*s,z1=X*s+Z*c,cp=Math.cos(pit),sp=Math.sin(pit),y1=Y*cp-z1*sp,z2=Y*sp+z1*cp,f=Math.min(W,H*1.15)*1.02*zoom,k=f/(760+z2);return{x:cx()+x1*k,y:cy()+y1*k,k,z:z2,on:760+z2>60}}
-const cx=()=>W/2-(!card.hidden&&W>900?150:0),cy=()=>H/2+(!card.hidden&&W<=700?-H*.2:14);
+const cx=()=>W/2-(!card.hidden&&W>900?150:0),cy=()=>H/2+(!card.hidden&&W<=700?-H*.2:W>700?-4:14);
 const ok=p=>!q||(p.n+" "+p.u+" "+p.m+" "+p.t).toLowerCase().includes(q);
-function size(){W=innerWidth;H=innerHeight;D=Math.min(devicePixelRatio||1,2);cv.width=W*D;cv.height=H*D;dirty=true}
+function size(){W=innerWidth;H=innerHeight;D=Math.min(devicePixelRatio||1,2);cv.width=W*D;cv.height=H*D;card.style.top=W>700?document.querySelector("header").offsetHeight+6+"px":"";dirty=true}
 function draw(){
   x.setTransform(D,0,0,D,0,0);x.clearRect(0,0,W,H);
   const o=pr([0,0,0]),fog=z=>Math.max(.16,Math.min(1,1-(z+120)/620));
@@ -134,7 +136,7 @@ function show(msg,bad){const p=sel;if(!p)return;card.hidden=false;const X=el("bu
   ld.disabled=ls.disabled=busy||!!other;ld.onclick=()=>act(()=>loadPatch(p,trk));ls.onclick=()=>act(()=>listen(p,trk));
   bk.disabled=busy||!held.has(trk);bk.onclick=()=>act(()=>putBack(trk));two.append(ls,bk);
   card.replaceChildren(X,el("h2","",p.n),el("div","by","by "+p.u+", "+ago(p.h)+", loaded "+p.l+(p.l===1?" time":" times")),mc,...(p.t?[el("p","",p.t)]:[]),el("div","by","Track"),tr,ld,two,say);
-  if(mine.has(p.id)||p.u===me){const r=el("button","","Remove from Mycel");r.style.width="100%";r.style.marginTop="8px";r.disabled=busy;r.onclick=()=>act(async()=>{await gone(p.id);mine.delete(p.id);keep();S.splice(S.indexOf(p),1);sel=null;card.hidden=true;layout();foot(S.length?"":"Nothing here yet. Be the first to drop a patch.");dirty=true});two.after(r)}}
+  if(mine.has(p.id)||p.u===me){const r=el("button","","Remove from Mycel");r.style.width="100%";r.style.marginTop="8px";r.disabled=busy;r.onclick=()=>act(async()=>{await gone(p.id);mine.delete(p.id);keep();ALL.splice(ALL.indexOf(p),1);cut();sel=null;card.hidden=true;layout();foot(none());dirty=true});two.after(r)}}
 const keep=()=>store.set("mycel-mine",JSON.stringify([...mine]));
 async function act(f){if(busy)return;busy=true;show("Working...");let m="",bad=false;try{m=await f()||""}catch(e){m=String(e.message||e);bad=true}busy=false;if(sel)show(m,bad)}
 /* ---- the shared store ---- */
@@ -144,13 +146,17 @@ async function api(method,path="",body,k=key){let r;try{r=await fetch(API+path,{
 const olds=()=>{try{const a=JSON.parse(store.get("mycel-old")||"[]");return Array.isArray(a)?a.filter(k=>/^[0-9a-f]{64}$/.test(k)):[]}catch{return[]}};
 async function gone(id){let e;for(const k of [key,...olds()])try{return await api("DELETE","/"+id,null,k)}catch(x){e=e||x}throw e}
 const take=r=>({id:r.id,r0:parseInt(r.id.slice(0,6),16)%997,m:(KINDS[r.fw]||{})[r.type][0],n:r.name,u:r.player,t:r.note,fw:r.fw,type:r.type,h:Math.max(0,Math.floor((Date.now()-r.at)/36e5)),l:r.loads,p:[0,0,0]});
-async function fetchAll(){try{const L=(await api("GET")).patches.filter(r=>(KINDS[r.fw]||{})[r.type]);S=L.map(take);foot(S.length?"":"Nothing here yet. Be the first to drop a patch.")}catch(e){foot(String(e.message))}layout();dirty=true}
+async function fetchAll(){try{const L=(await api("GET")).patches.filter(r=>(KINDS[r.fw]||{})[r.type]);ALL=L.map(take);cut();foot(none())}catch(e){foot(String(e.message))}layout();dirty=true}
 /* the others' new patches, without opening the page again */
 async function refresh(){if(busy||document.hidden||document.querySelector("dialog[open]"))return;let L;try{L=(await api("GET")).patches.filter(r=>(KINDS[r.fw]||{})[r.type])}catch{return}if(busy||document.querySelector("dialog[open]"))return;
-  const was=new Map(S.map(p=>[p.id,p])),N=L.map(r=>{const n=take(r),p=was.get(r.id);return p?Object.assign(p,{l:Math.max(p.l,n.l),h:n.h}):n});if(N.length===S.length&&N.every((p,i)=>p===S[i]))return;
-  if(sel&&!N.includes(sel))close();S=N;layout();foot("");dirty=true}
+  const was=new Map(ALL.map(p=>[p.id,p])),N=L.map(r=>{const n=take(r),p=was.get(r.id);return p?Object.assign(p,{l:Math.max(p.l,n.l),h:n.h}):n});if(N.length===ALL.length&&N.every((p,i)=>p===ALL[i]))return;
+  if(sel&&!N.includes(sel))close();ALL=N;cut();layout();foot(none());dirty=true}
 setInterval(refresh,60000);document.addEventListener("visibilitychange",refresh);
-const foot=t=>{$("foot").textContent=(t?t+" ":S.length+(S.length===1?" patch. ":" patches. "))+"Drag to turn, click the map to zoom with the wheel, tap a node."};
+const none=()=>ALL.length&&!S.length?"No "+FW[F]+" patches yet. Be the first to drop one.":ALL.length?"":"Nothing here yet. Be the first to drop a patch.";
+/* the side shown: picked here, or the one the connected Digitone runs */
+function side(f,own){if(own)store.set("mycel-fw",f);if(f!==F){F=f;cut();home();layout();foot(none());found()}document.querySelectorAll("[data-f]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.f===F))}
+function found(){if(!q)return foot(none());const n=S.filter(ok).length,o=ALL.filter(p=>p.fw!==F&&ok(p)).length;foot(n+(n===1?" match":" matches")+" in "+FW[F]+(o?", "+o+" in "+FW[F==="rift"?"mk2":"rift"]:"")+".")}
+const foot=t=>{$("foot").textContent=(t?t+" ":S.length+(S.length===1?" patch. ":" patches. "))+"Drag to turn. Click the map, then scroll to zoom."};
 /* ---- the instrument: its own preset messages, one question at a time ---- */
 let midi=null,dev=null,wait=null;const nap=ms=>new Promise(r=>setTimeout(r,ms));
 const dn=ports=>[...ports.values()].filter(p=>/digitone/i.test(p.name||"")&&p.state!=="disconnected");
@@ -168,7 +174,7 @@ async function connect(){
   for(const o of outs){try{proto=await question(o,Uint8Array.from([...H,...pack7([0x55,0x01,1]),0xF7]),m=>{if(H.some((b,i)=>m[i]!==b))return null;const u=[];for(let i=6;i<m.length-1;i+=8)for(let k=1;k<8&&i+k<m.length-1;k++)u.push(m[i+k]|((m[i]<<k)&128));return u[0]===0x55&&u[1]===1&&u[2]===0x81?(u[4]<<8|u[5]):null},1200,"none");out=o;break}catch{}}
   if(!out)throw new Error("Your Digitone didn't answer. Mycel needs RIFT or DN2 mk2 on it, with USB CONFIG set to USB MIDI or Overbridge.");
   if(proto<10)throw new Error("Update your firmware first: Mycel needs RIFT v0.59 or DN2 mk2 v0.83, or later.");
-  dev={out,fw:proto>=12&&proto<100?"rift":"mk2"};status();return dev}
+  dev={out,fw:proto>=12&&proto<100?"rift":"mk2"};if(!sel)side(dev.fw);status();return dev}
 const status=()=>{$("st").textContent=dev?FW[dev.fw]+" connected":"Connect";$("st").className=dev?"on":"";if(sel&&!busy)show()};
 const read=t=>question(dev.out,SND.ask(t-1),m=>{const r=SND.parse(m);return r&&r.track===t-1&&SND.good(r.data)?r.data:null},1500,"Track "+t+" didn't answer. Leave the SYSEX DUMP screen on the Digitone, then try again.");
 const same=(a,b)=>SND.type(a)===SND.type(b)&&a.slice(17,33).every((v,i)=>v===b[17+i]);
@@ -183,10 +189,11 @@ async function loadPatch(p,t){const d=await ready(p),mineD=await own(t),got=awai
 async function putBack(t){await connect();const h=held.get(t);if(!same(await read(t),h.ours)){held.delete(t);throw new Error("Track "+t+" has a different sound on it now, so it was left alone.")}await put(t,h.mine);held.delete(t);return"Your own sound is back on track "+t+"."}
 async function listen(p,t){const d=await ready(p),was=await read(t),ch=(lch||t)-1;try{const got=await put(t,d);if(SND.type(got)!==p.type)throw new Error("Track "+t+" didn't take the patch.");show("Playing on track "+t+"...");dev.out.send([0x90|ch,60,100]);await nap(1100);dev.out.send([0x80|ch,60,0]);await nap(1300)}finally{await put(t,was)}
   return"That was "+p.n+". Track "+t+" has its own sound back. "+(lch?"No sound? Select track "+t+" on the Digitone: channel "+lch+" plays the selected track only if it's your AUTO CHANNEL.":"No sound? Set track "+t+" to MIDI channel "+t+" on the Digitone, or pick your auto channel under Listen plays on.")}
+document.querySelectorAll("[data-f]").forEach(b=>b.onclick=()=>{if(!busy)side(b.dataset.f,1)});side(F);
 document.querySelectorAll("[data-g]").forEach(b=>b.onclick=()=>{g=b.dataset.g;document.querySelectorAll("[data-g]").forEach(c=>c.setAttribute("aria-pressed",c===b));home();layout()});
 document.querySelectorAll("[data-z]").forEach(b=>b.onclick=()=>zm(+b.dataset.z));
 const home=()=>{close();TT=[0,0,0];tz=1;dirty=true};$("home").onclick=home;
-$("q").oninput=e=>{q=e.target.value.trim().toLowerCase();if(sel)close();TT=[0,0,0];tz=1;dirty=true};
+$("q").oninput=e=>{q=e.target.value.trim().toLowerCase();if(sel)close();found();TT=[0,0,0];tz=1;dirty=true};
 $("q").onkeydown=e=>{if(e.key==="Enter"&&q){const p=S.find(ok);if(p)pick(p)}};
 for(let c=1;c<17;c++){const o=el("option","","auto channel "+c);o.value=c;$("lc").append(o)}$("lc").value=lch;$("lc").onchange=()=>{lch=+$("lc").value;store.set("mycel-listen",String(lch))};
 const codes=()=>{$("kc").value=key;$("ki").value="";$("ks").textContent="";$("kd").showModal()};$("mv").onclick=codes;$("kx").onclick=()=>$("kd").close();$("kb").onclick=()=>{$("kc").select();document.execCommand("copy");$("ks").textContent="Copied. Paste it in the other place."};
@@ -200,7 +207,7 @@ $("pn").oninput=()=>$("pn").dataset.own=1;
 const drop=()=>{$("pn").value="";delete $("pn").dataset.own;$("nt").value="";$("du").value=me;const pickT=v=>{dtrk=v;peek()};tracks($("dt"),()=>dtrk,pickT);$("dd").showModal();peek()};
 $("drop").onclick=()=>{if(!busy)drop()};$("dx").onclick=()=>$("dd").close();
 $("df").onsubmit=async e=>{e.preventDefault();if(!got||busy)return;const n=$("pn").value.trim(),u=$("du").value.trim();if(!n||!u)return dsay(u?"Give the patch a name.":"Type your name first.",true);
-  busy=true;$("dg").disabled=true;dsay("Sending...");try{const r=await api("POST","",{name:n,player:u,note:$("nt").value.trim(),fw:dev.fw,data:btoa(String.fromCharCode(...got))});me=u;$("nm").value=u;store.set("pool-name",u);mine.add(r.id);keep();const p=take(r);S.unshift(p);q=$("q").value="";busy=false;layout();foot("");$("dd").close();const h0=hear;hear=false;pick(p);hear=h0;show("It's in Mycel. Everyone can load it now.")}catch(x){busy=false;$("dg").disabled=false;dsay(String(x.message),true);
+  busy=true;$("dg").disabled=true;dsay("Sending...");try{const r=await api("POST","",{name:n,player:u,note:$("nt").value.trim(),fw:dev.fw,data:btoa(String.fromCharCode(...got))});me=u;$("nm").value=u;store.set("pool-name",u);mine.add(r.id);keep();const p=take(r);ALL.unshift(p);q=$("q").value="";busy=false;F=p.fw;cut();side(F);layout();foot("");$("dd").close();const h0=hear;hear=false;pick(p);hear=h0;show("It's in Mycel. Everyone can load it now.")}catch(x){busy=false;$("dg").disabled=false;dsay(String(x.message),true);
   if(/already uses that name/.test(x.message)){dsay('"'+u+'" belongs to another browser or app. If that\'s you, bring your name here with its code. If not, pick another name.',true);const b=el("button","","That's my name");b.type="button";b.style.marginTop="8px";b.onclick=codes;$("ds").append(el("br"),b)}}};
 addEventListener("message",e=>{if(e.source!==parent||parent===window)return;if(e.data==="mycel-busy"||e.data==="mycel-free")held0=e.data==="mycel-busy";if(e.data==="mycel-drop"&&!busy&&!$("dd").open)drop()});
 addEventListener("keydown",e=>{if(e.key==="Escape"&&!document.querySelector("dialog[open]"))close()});
