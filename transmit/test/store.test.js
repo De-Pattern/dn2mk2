@@ -24,3 +24,8 @@ test("the file: a ZIP with a manifest and the object, unchanged", async () => {
   const { s } = await rig(); const i = (await s.items("projects"))[2], g = await s.pull(i), z = DN2.zipRead(Store.pack(i, g.bytes, "1.11", { family: "rift", version: "0.62-t18" })); const m = JSON.parse(new TextDecoder().decode(z.get("manifest.json")));
   assert.equal(m.FileType, "Project"); assert.deepEqual(m.ProductType, ["43"]); assert.equal(m.Transmit.firmware.version, "0.62-t18"); assert.deepEqual(new Uint8Array(z.get(m.Payload)), g.bytes); assert.equal(Store.fileName(i), "017 LIVE SET.dn2prj");
 });
+test("parts count from 1, as on the instrument: 0 is an empty answer with junk", async () => {
+  const { s, sim } = await rig(), i = (await s.items("projects"))[0], o = await s.ask(0x54, [...Buffer.from("/projects/1\0"), 0, 0, 0x20, 0, 1]), job = o.slice(6, 10), n = b => (b[23] << 24 | b[24] << 16 | b[25] << 8 | b[26]) >>> 0, seq = b => (b[10] << 24 | b[11] << 16 | b[12] << 8 | b[13]) >>> 0;
+  const z = await s.ask(0x55, [...job, 0, 0, 0, 0]); assert.equal(n(z), 0); assert.notEqual(seq(z), 0); const a = await s.ask(0x55, [...job, 0, 0, 0, 1]); assert.equal(seq(a), 1); assert.equal(n(a), 8192);
+  await assert.rejects(s.ask(0x55, [...job, 0, 0, 0, 5]), /sequence/); assert.deepEqual((await s.pull(i)).bytes, sim.st["/projects"].get(1)[1], "a read left open does not stop the next one");
+});

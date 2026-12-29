@@ -280,7 +280,8 @@
       const mine = js.slice(0, -1), bad = mine.filter(j => j.st !== "ok"); man.samples = a === "all" ? { files: smp.filter(j => j.st === "ok").length, of: smp.length } : null; man.complete = !bad.length && drive === was; man.failed = bad.map(j => ({ name: j.name, why: j.say }));
       await pc.save(dir, [], "backup.json", new TextEncoder().encode(JSON.stringify(man, null, 2))); await L.again();
       const n = k => man.items.filter(i => i.kind === k).length, got = `${some(n("projects"), "project")}, ${some(n("presets"), "preset")}, ${some(n("kits"), "kit")}${man.samples ? ` and ${some(man.samples.files, "sample")}` : ""}`; log(`backup: ${got}${bad.length ? `, ${some(bad.length, "transfer")} not whole` : ""}`);
-      setTimeout(() => tell(bad.length ? "The backup is not complete" : "Backed up", `${got}, in ${dir}.${bad.length ? ` Not whole: ${bad.map(j => j.name).slice(0, 8).join(", ")}. The Log says why.` : ""}`), 50);
+      await pc.save(dir, [], "log.txt", new TextEncoder().encode($("#log").textContent.replace(/\n/g, "\r\n"))).catch(() => {});
+      setTimeout(() => tell(bad.length ? "The backup is not complete" : "Backed up", `${got}, in ${dir}.${bad.length ? ` Not whole: ${bad.map(j => j.name).slice(0, 8).join(", ")}. log.txt in that folder says why.` : ""}`), 50);
     } });
     queue(js);
   }
