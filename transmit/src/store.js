@@ -59,9 +59,9 @@
       const o = await this.ask(OP.OPEN, [...cstr(`${this.path(i.kind, i.bank)}/${i.slot}`), ...be32(BLOCK), 1], 10000), job = be32(rd(o, 6)), parts = []; let size = 0;
       const close = () => this.ask(OP.CLOSE, job, 4000);
       try {
-        for (let n = 0; ; n++) {
+        for (let n = 1; ; n++) {        // the instrument counts its parts from 1: 0 asks for the last one again, and on a new job that is an empty answer with junk in it (OS 1.11, 0x401287de)
           if (cancel && cancel.now) throw new Cancelled(); if (n > 9000) throw new Error("it did not end");
-          const b = await this.ask(OP.READ, [...job, ...be32(n)], 10000), len = rd(b, 23); if (rd(b, 10) !== n) throw new Error("a part came out of order"); if (27 + len > b.length) throw new Error("a part came through cut short: close any other program that uses the Digitone, then try again");
+          const b = await this.ask(OP.READ, [...job, ...be32(n)], 10000), len = rd(b, 23); if (rd(b, 10) !== n) throw new Error(`a part came out of order (${n} asked, ${rd(b, 10)} came)`); if (27 + len > b.length) throw new Error("a part came through cut short: close any other program that uses the Digitone, then try again");
           if (len) { parts.push(Uint8Array.from(b.slice(27, 27 + len))); size += len; } progress && progress(Math.min(1, (len ? rd(b, 14) : 0) / 1000)); if (b[18]) break;
         }
       } catch (e) { if (!(e instanceof Lost)) await close().catch(() => {}); throw e; }

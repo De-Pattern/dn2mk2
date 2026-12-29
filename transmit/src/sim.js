@@ -27,9 +27,14 @@
           const [p] = path(), m = this.st && this.st[p]; if (p === "/soundbanks" || p === "/kits") return [1, ...Array(12).fill(0), ...[..."ABCDEFGH"].flatMap(b => [...z(b), 1, 1, ...b32(this.st[`${p}/${b}`].size)])];
           if (!m) return no("Error: Could not resolve path"); const out = [1, ...Array(12).fill(0), ...[...m].flatMap(([k, [n, d]]) => [...z(n), 0, 2, ...b32(k), ...b32(p === "/projects" ? 16777216 : 1024), 0, 0x7E, 1, 1])]; return this.cut ? out.slice(0, -5) : out;
         }
-        case 0x54: { const [p, o] = path(), at = p.lastIndexOf("/"), e = this.st && this.st[p.slice(0, at)]?.get(+p.slice(at + 1)); if (!e) return no("Error: Could not resolve path"); this.job = { id: ++this.jobs, d: e[1].slice(), form: u[o + 4] }; if (this.flip && this.jobs % 2) this.job.d[40] ^= 1; if (this.noend) this.job.d[this.job.d.length - 1] ^= 1; return [1, ...b32(this.job.id), ...b32(8192), 1]; }
-        case 0x55: { const j = this.job, n = rd(9); if (!j || rd(5) !== j.id) return no("no job"); const d = j.d.subarray(n * 8192, n * 8192 + 8192), last = (n + 1) * 8192 >= j.d.length; return [1, ...b32(j.id), ...b32(n), ...b32(Math.floor(1000 * Math.min(j.d.length, (n + 1) * 8192) / j.d.length)), last ? 1 : 0, ...b32(DN2.crc32(d)), ...b32(d.length), ...d]; }
-        case 0x56: { const j = this.job; if (!j) return no("no job"); this.job = null; return [1, ...b32(j.id), ...b32(j.d.length)]; }
+        case 0x54: { const [p, o] = path(), at = p.lastIndexOf("/"), e = this.st && this.st[p.slice(0, at)]?.get(+p.slice(at + 1)); if (!e) return no("Error: Could not resolve path"); this.job = { id: ++this.jobs, at: 0, d: e[1].slice(), form: u[o + 4] }; if (this.flip && this.jobs % 2) this.job.d[40] ^= 1; if (this.noend) this.job.d[this.job.d.length - 1] ^= 1; return [1, ...b32(this.job.id), ...b32(8192), 1]; }
+        /* as OS 1.11 does it (0x401287de): parts count from 1; the number of the last part again gives that part again, and its number and share are not filled in, so they are junk; 0 on a new job is that, with nothing in it */
+        case 0x55: {
+          const j = this.job, n = rd(9); if (!j) return no("File transfer is not active"); if (j.at * 8192 >= j.d.length) return no("File transfer is complete"); if (rd(5) !== j.id) return no("Invalid job id"); if (n !== j.at && n !== j.at + 1) return no("Invalid sequence number");
+          const again = n === j.at; j.at = n; const d = n ? j.d.subarray((n - 1) * 8192, n * 8192) : j.d.subarray(0, 0), last = n * 8192 >= j.d.length, junk = 0x40231969;
+          return [1, ...b32(j.id), ...b32(again ? junk : n), ...b32(again ? junk : Math.floor(1000 * Math.min(j.d.length, n * 8192) / j.d.length)), last ? 1 : 0, ...b32(DN2.crc32(d)), ...b32(d.length), ...d];
+        }
+        case 0x56: { const j = this.job; if (!j) return no("No active transfer job"); this.job = null; return j.at * 8192 >= j.d.length ? [1, ...b32(j.id), ...b32(j.d.length)] : no("Reader did not complete"); }
         default: this.wrote = true; return no("not here");
       }
     }
