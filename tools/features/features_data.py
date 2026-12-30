@@ -25,6 +25,7 @@ RIFT_M=[("fascia","FASCIA","Struck, bowed and blown bodies: skins, plates, bars,
 ("ligature","LIGATURE","A patchable synth of twelve blocks you wire on screen, 128 patches a project. In v0.61; out of the newest test builds for now.")]
 MK2_F=[("The Monomachine in chords","The original plays one note a track. Here all eight of its machines are polyphonic, on pages drawn like the Monomachine's, with its moving controls."),
 ("PERFORM macros","Eight macros, after the Analog Four MKII. Each moves up to five parameters on any tracks, on top of their LFOs and p-locks. [MOD] + [FX]"),
+("PERFORM recording","Turn a macro while live recording and the move is written into the pattern as parameter locks, on every track it reaches.",T),
 ("Four sample banks","508 sample slots a project (A to D)."),
 ("AUTO-PREVIEW","Samples play as you move through the browser."),
 ("DSP load meter","Hold [FUNC] on a PERC or Monomachine page."),

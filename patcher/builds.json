@@ -1,5 +1,20 @@
 [
  {
+  "version": "1.21-t1",
+  "name": "MOTION",
+  "sha256": "cf5932726c262bc911e2a12b6ca05e2e1904dc4879f2d81a684c2ed458b6ad10",
+  "zip": "dnfw-v1.21-t1.zip",
+  "inputs": [
+   "dn2",
+   "dt2",
+   "md",
+   "mnm"
+  ],
+  "zip_sha256": "7b967175b8eb365fe26cfb42d83290b5874249e358729fcf37c1a829e373f9a5",
+  "file": "DN2mod_v1.21-t1_MOTION_OS1.11.syx",
+  "test": true
+ },
+ {
   "version": "1.20-t1",
   "name": "SMEAR",
   "sha256": "9e480138477617b808e32dd147ca70cf43590af46b3b77315c26b4bec4e8a01c",
