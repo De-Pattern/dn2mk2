@@ -1,5 +1,20 @@
 [
  {
+  "version": "0.62-t19",
+  "name": "LIGHTERSILT",
+  "sha256": "7696c60e4dccdedc38cbb830e81a8279849e87f32ea530b12726ce55f4f950f1",
+  "zip": "dnfw-v0.62-t19.zip",
+  "inputs": [
+   "dn2",
+   "dt2",
+   "md",
+   "mnm"
+  ],
+  "zip_sha256": "a74a4b6e5c7b908f2da85260a7454f4047ea57675215b4251415f62453d35fa4",
+  "file": "RIFT_v0.62-t19_LIGHTERSILT_OS1.11.syx",
+  "test": true
+ },
+ {
   "version": "0.62-t18",
   "name": "CLEANSWITCH",
   "sha256": "1477e0296723bec357d5e24c42843dc95c1178ca0217f896f72c10ca33cf11b4",
