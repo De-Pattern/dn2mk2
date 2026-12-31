@@ -1,5 +1,20 @@
 [
  {
+  "version": "1.22-t1",
+  "name": "STEADY",
+  "sha256": "1992643f58fab954987ecfa48976843c179d6f0b9b5955b2bc976ab938dcc490",
+  "zip": "dnfw-v1.22-t1.zip",
+  "inputs": [
+   "dn2",
+   "dt2",
+   "md",
+   "mnm"
+  ],
+  "zip_sha256": "c013b4e45a3a96863d631ef24a9b18987f4b59f61e19706b5b5c0823b5c67490",
+  "file": "DN2mod_v1.22-t1_STEADY_OS1.11.syx",
+  "test": true
+ },
+ {
   "version": "1.21-t1",
   "name": "MOTION",
   "sha256": "cf5932726c262bc911e2a12b6ca05e2e1904dc4879f2d81a684c2ed458b6ad10",
