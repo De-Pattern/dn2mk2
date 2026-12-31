@@ -33,7 +33,8 @@ MK2_F=[("The Monomachine in chords","The original plays one note a track. Here a
 ("Stereo recording","The recorder and FLEX takes keep both sides when CHAN is on STEREO.",T),
 ("250 library folders","Up from 128. Samples you already have stay where they are.",T),
 ("USB MULTI","Every track, the main mix, the send effects and the inputs as 42 USB audio channels, with no driver and no Overbridge. Not yet confirmed on a real unit: turn your speakers down first.",T)]
-RIFT_F=[("The FELT filter","A warm lowpass for any track that gets darker the harder you drive it, on Lowpass 4's page. Its sounds open as Lowpass 4 on other firmware.","T"),
+RIFT_F=[("STRATA FIELD","A second way to play STRATA, on its own row in MACHINE SEL: single tones wake up inside the sound and answer each other.","T"),
+("The FELT filter","A warm lowpass for any track that gets darker the harder you drive it, on Lowpass 4's page. Its sounds open as Lowpass 4 on other firmware.","T"),
 ("MSTR DRIVE TAPE","The master overdrive knob drives a tape saturation and soft clipper instead of the stock overdrive. Chosen per project."),
 ("FLEX records a bus","SRC BUS records the sum of any tracks you pick with the [TRIG] keys."),
 ("+Drive export","Copy samples and whole folders from the +Drive back to your computer as WAV files."),

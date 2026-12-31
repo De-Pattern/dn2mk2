@@ -1,5 +1,20 @@
 [
  {
+  "version": "0.62-t21",
+  "name": "STRATAFIELD",
+  "sha256": "1502bc7ab16abe8a1b7374d75024925b8b5c258a23501764d31db30731f9b651",
+  "zip": "dnfw-v0.62-t21.zip",
+  "inputs": [
+   "dn2",
+   "dt2",
+   "md",
+   "mnm"
+  ],
+  "zip_sha256": "1803d7499fce2d3dd71850fd64d97bdbcbf0708cb47d9978438caaa9e7ba2ffc",
+  "file": "RIFT_v0.62-t21_STRATAFIELD_OS1.11.syx",
+  "test": true
+ },
+ {
   "version": "0.62-t20",
   "name": "LIGHTERSAMPLES",
   "sha256": "af0d2353b12a13bff4cb039a9ff9287188b1d64ef4e29582b39a3ae8185588fa",
