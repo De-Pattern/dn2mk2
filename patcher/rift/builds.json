@@ -1,5 +1,20 @@
 [
  {
+  "version": "0.62-t23",
+  "name": "SMOOTHKNOBS",
+  "sha256": "4612e6045fce288eb64448165706e489a82459b568d1c937e1ba9108cb762224",
+  "zip": "dnfw-v0.62-t23.zip",
+  "inputs": [
+   "dn2",
+   "dt2",
+   "md",
+   "mnm"
+  ],
+  "zip_sha256": "57a1a82316af6fa4747239f0c7edd03b0ad5ed2ae1c4bf4fce3ee6a320727c5d",
+  "file": "RIFT_v0.62-t23_SMOOTHKNOBS_OS1.11.syx",
+  "test": true
+ },
+ {
   "version": "0.62-t22",
   "name": "LOUDERTAKES",
   "sha256": "6efefb3772cf39d769a061654d6e26aa7864d1ebbc25469ef8f0fd67b5946198",
