@@ -1,5 +1,20 @@
 [
  {
+  "version": "0.62-t22",
+  "name": "LOUDERTAKES",
+  "sha256": "6efefb3772cf39d769a061654d6e26aa7864d1ebbc25469ef8f0fd67b5946198",
+  "zip": "dnfw-v0.62-t22.zip",
+  "inputs": [
+   "dn2",
+   "dt2",
+   "md",
+   "mnm"
+  ],
+  "zip_sha256": "b926bf9e48df89c0bda2ed2e9c13a6cced838dbd4fff3070a9dba9798b180401",
+  "file": "RIFT_v0.62-t22_LOUDERTAKES_OS1.11.syx",
+  "test": true
+ },
+ {
   "version": "0.62-t21",
   "name": "STRATAFIELD",
   "sha256": "1502bc7ab16abe8a1b7374d75024925b8b5c258a23501764d31db30731f9b651",
