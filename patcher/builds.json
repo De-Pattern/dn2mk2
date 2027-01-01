@@ -1,5 +1,20 @@
 [
  {
+  "version": "1.23-t1",
+  "name": "WIDE",
+  "sha256": "f46d9fba657c74fe77bf54bbc160f7758249e60985dfa846db1d4d643fe01019",
+  "zip": "dnfw-v1.23-t1.zip",
+  "inputs": [
+   "dn2",
+   "dt2",
+   "md",
+   "mnm"
+  ],
+  "zip_sha256": "dfdfe17e1ee9d034ed5c49474636b4ed3f61503ee58e117becba584fa7f9bd8d",
+  "file": "DN2mod_v1.23-t1_WIDE_OS1.11.syx",
+  "test": true
+ },
+ {
   "version": "1.22-t1",
   "name": "STEADY",
   "sha256": "1992643f58fab954987ecfa48976843c179d6f0b9b5955b2bc976ab938dcc490",
