@@ -1,5 +1,20 @@
 [
  {
+  "version": "0.62-t24",
+  "name": "LIGHTORGAN",
+  "sha256": "f31458c2f99d85aeb193881e243d30f77a830875ee16bf149d4f033bc735d44c",
+  "zip": "dnfw-v0.62-t24.zip",
+  "inputs": [
+   "dn2",
+   "dt2",
+   "md",
+   "mnm"
+  ],
+  "zip_sha256": "8192d2936c587244de3837f15784f3400186f236de65484e6d49407aca85cfe3",
+  "file": "RIFT_v0.62-t24_LIGHTORGAN_OS1.11.syx",
+  "test": true
+ },
+ {
   "version": "0.62-t23",
   "name": "SMOOTHKNOBS",
   "sha256": "4612e6045fce288eb64448165706e489a82459b568d1c937e1ba9108cb762224",
