@@ -1,5 +1,19 @@
 [
  {
+  "version": "1.24",
+  "name": "LONGPLAY",
+  "sha256": "de0f71c024fe6dd7fe1406be0443b5d4413802d46f38d0268f073e64d1f99fc2",
+  "zip": "dnfw-v1.24.zip",
+  "inputs": [
+   "dn2",
+   "dt2",
+   "md",
+   "mnm"
+  ],
+  "zip_sha256": "c8f5f8c26d4d39efe4b13b0a18ae5f8fc99a61442aeb4ce423bd50d68dfb776c",
+  "file": "DN2mod_v1.24_LONGPLAY_OS1.11.syx"
+ },
+ {
   "version": "1.23-t1",
   "name": "WIDE",
   "sha256": "f46d9fba657c74fe77bf54bbc160f7758249e60985dfa846db1d4d643fe01019",

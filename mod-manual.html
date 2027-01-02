@@ -18,7 +18,7 @@ ul{padding-left:20px}li{margin:3px 0}
 h4{font-size:14px;margin:16px 0 4px;color:var(--dim);letter-spacing:.06em}
 ol{padding-left:22px}
 </style></head><body><a class="pdfbtn" href="mod-manual.pdf" download title="The manual as one PDF">Download PDF</a><main><h1>DN2 mk2 MOD</h1>
-<p class="dim">User Manual · For firmware v1.16 VOWELS, based on Digitone II OS 1.11</p>
+<p class="dim">User Manual · For firmware v1.24 LONGPLAY, based on Digitone II OS 1.11</p>
 <nav><a href="#intro">Introduction</a><a href="#install">Install &amp; recovery</a><a href="#map">Quick reference</a><a href="#perc">PERC</a><a href="#mnm">Monomachine</a><a href="#samples">Sample machines</a><a href="#slice">SLICE &amp; GRID</a><a href="#flex">FLEX &amp; recorder</a><a href="#browser">Samples &amp; +Drive</a><a href="#seq">Sequencer</a><a href="#perform">PERFORM</a><a href="#inkey">In key</a><a href="#tuning">Microtuning</a><a href="#guardrail">DSP limit</a><a href="#dsp">DSP time</a><a href="#stock">Back to stock</a><a href="#credits">Testers</a><a href="#versions">Versions</a></nav>
 <h2 id="intro">1. INTRODUCTION</h2>
 <p>The DN2 mk2 MOD is unofficial firmware for the Elektron Digitone II. It adds the following to the instrument:</p>
@@ -158,7 +158,7 @@ ol{padding-left:22px}
 <tr><td><b>2FRQ</b><br>Op 2 Ratio</td><td><b>2ENV</b><br>Op 2 Envelope</td><td><b>2FB</b><br>Op 2 Feedback</td><td><b>TUNE</b><br>Tune</td></tr></table>
 <p><b>1FRQ</b> and <b>2FRQ</b> are continuous. Press and hold <span class="k">FUNC</span> while you turn them to jump between whole ratios: 0, 1 and 2 for 1FRQ, and 0 to 4 for 2FRQ (v0.66).</p>
 <h2 id="samples">6. SAMPLE MACHINES</h2>
-<p>The MOD includes the Digitakt II sample machines, running on the Digitakt II sample engine: ONESHOT, WERP, STRETCH, REPITCH, GRID, SLICE and FLEX. They play polyphonically, the same as the other Digitone II machines.</p>
+<p>The MOD includes the Digitakt II sample machines, running on the Digitakt II sample engine: ONESHOT, WERP, STRETCH, REPITCH, GRID, SLICE and FLEX. It also has SMEAR, a machine of its own (6.5). Apart from SMEAR, they play polyphonically, the same as the other Digitone II machines.</p>
 <ul>
 <li>SYN page 1 holds the machine parameters.</li>
 <li>SYN page 2 shows the waveform and the playhead.</li>
@@ -179,8 +179,21 @@ ol{padding-left:22px}
 <table class="grid">
 <tr><td><b>-</b></td><td><b>PLAY</b><br>Play Mode</td><td><b>-</b></td><td><b>SAMP</b><br>Sample Slot</td></tr>
 <tr><td><b>STRT</b><br>Start</td><td><b>LEN</b><br>Length</td><td><b>BARS</b><br>Bars</td><td><b>LEV</b><br>Sample Level</td></tr></table>
-<h3 id="s6-5">6.5 PARAMETER DETAILS</h3>
-<p><b>SAMP</b> selects the sample. The list starts at OFF and continues through four banks of project samples: A001–A127, B001–B127, C001–C127 and D001–D127 (v0.65). After the banks come the eight FLEX buffers, B1–B8, shown with the bank letter F. The SAMP box shows the current bank letter. A track set to a buffer plays the current take in that buffer. Turning SAMP opens the sample list. For more information, see <a href="#browser">"9. SAMPLES AND THE +DRIVE"</a>.</p>
+<h3 id="s6-5">6.5 SMEAR</h3>
+<p>SMEAR loops a part of a sample like tape, scatters it as grains, or blends the two (v1.24). It plays any sample in the four banks or a FLEX buffer. It has one voice per track, and a note loops until the next note on its track. Its time stretch is after heavylight's Capicola.</p>
+<table><tr><th>TUNE</th><td>Pitch, added to the note.</td></tr>
+<tr><th>SPD</th><td>Read speed, from −4 to +4. In the middle the sample stands still.</td></tr>
+<tr><th>BLND</th><td>Blends from tape to grains.</td></tr>
+<tr><th>STRT, SIZE</th><td>Start and length of the loop.</td></tr>
+<tr><th>DENS</th><td>How many grains play.</td></tr>
+<tr><th>OVLP</th><td>How far the grains overlap (page 2).</td></tr>
+<tr><th>SPRY</th><td>How far the grains scatter around the read point (page 2).</td></tr>
+<tr><th>PRND</th><td>Random pitch for each grain (page 2).</td></tr>
+<tr><th>WIN</th><td>Shape of the grain: GAUS, BHAR, EXPO, TRI, RAMP, SINC or RECT (page 2).</td></tr>
+<tr><th>FRZ</th><td>Holds the read point (page 2).</td></tr></table>
+<p>SPRY and PRND only change the sound when BLND is turned towards grains. With DENS and OVLP near the top SMEAR is heavy, and PERC cymbals beside it can lose hits.</p>
+<h3 id="s6-6">6.6 PARAMETER DETAILS</h3>
+<p><b>SAMP</b> selects the sample. The list starts at OFF and continues through four banks of project samples: A001–A127, B001–B127, C001–C127 and D001–D127 (v0.65). The knob stays in the current bank: a slow turn moves one sample at a time, and a fast turn skips ahead. At the end of every bank come the eight FLEX buffers, B1–B8, shown with the bank letter F. The SAMP box shows the current bank letter. A track set to a buffer plays the current take in that buffer. Turning SAMP opens the sample list. For more information, see <a href="#browser">"9. SAMPLES AND THE +DRIVE"</a>.</p>
 <p><b>STRT</b>, <b>LEN</b> and <b>LOOP</b> work as the fine controls on the Digitakt II, with a range of 0.00–120.00. Turn the knob for fine steps. Push and turn the knob for whole steps. If you change these parameters while a note plays, the change takes effect at the next trig or loop pass.</p>
 <p><b>TUNE</b> has fine resolution. One detent equals 0.01. Press and hold <span class="k">FUNC</span> while you turn the knob to change the value by 12.00. The screen draws TUNE as a ruler, the same as on WaveTone.</p>
 <p><b>PLAY</b> selects FWD, FWD LOOP, REV or REV LOOP. Each mode takes two detents. The WERP parameters MODE and BARS, and the GRID parameter GRID, take four detents per value.</p>
@@ -258,7 +271,7 @@ ol{padding-left:22px}
 <li><b>SRC</b> selects the source: a track, IN or MAIN.</li>
 <li><b>CHAN</b> selects the channel: L+R, L or R.</li>
 <li><b>BUF</b> selects the buffer of the track.</li>
-<li><b>R.LEN</b> sets the number of steps to record. MAX records the length of the pattern. Press and hold <span class="k">FUNC</span> while you turn the knob to change the value in bars.</li>
+<li><b>R.LEN</b> sets the number of steps to record. MAX records the length of the pattern. Press and hold <span class="k">FUNC</span> while you turn the knob to step through 16, 32, 48 and so on up to 128, then MAX.</li>
 <li><b>ARM</b> set to OFF stops the recorder trigs from recording.</li>
 <li><b>Q.REC</b> sets the boundary that a manual recording waits for.</li>
 <li><b>GAIN</b> sets the recording gain, from −24 dB to +38 dB.</li>
@@ -391,7 +404,7 @@ ol{padding-left:22px}
 <li>Your computer's samples are shown in their folders, which open and close as in Elektron Transfer.</li>
 </ul>
 <p>The samples do not enter a project until you use LOAD TO PROJECT.</p>
-<p>The library holds up to 16,384 samples and 128 folders. Each level of a folder path counts as one folder.</p>
+<p>The library holds up to 16,384 samples and 250 folders (128 before v1.24). Each level of a folder path counts as one folder.</p>
 <h2 id="seq">10. SEQUENCER FUNCTIONS</h2>
 <h3 id="s10-1">10.1 DIRECT JUMP</h3>
 <p>Press and hold <span class="k">PTN</span>, then press <span class="k">YES</span> to turn Direct Jump on or <span class="k">NO</span> to turn it off. The title bar shows the setting.</p>
@@ -470,7 +483,9 @@ ol{padding-left:22px}
 <li>Press <span class="k">NO</span> to go back.</li>
 </ul>
 <p>The macro targets move smoothly. Each target glides to its new offset over a few milliseconds, in the fine steps of the parameter (v0.76).</p>
-<div class="box"><b>Note.</b> Macro movements are not recorded into patterns. ERASE PROJECT does not clear the macros or the microtuning. Clear them manually.</div>
+<h3 id="s11-4">11.4 RECORDING A MACRO</h3>
+<p>From v1.24, a macro turned during live recording (<span class="k">REC</span> + <span class="k">PLAY</span>) is written into the pattern as parameter locks, on every track it reaches. When you stop turning, the macro goes back to the value it had, and the pattern plays the movement. Movements on MIDI tracks are not recorded. A pattern holds locks for 80 parameters in all.</p>
+<div class="box"><b>Note.</b> ERASE PROJECT does not clear the macros or the microtuning. Clear them manually.</div>
 <h2 id="inkey">12. IN KEY</h2>
 <p>These two functions come from w-winter's mods in dn2_firmware_explore and are included unchanged (v0.70). Both follow the scale and root set in KB SETUP for the track.</p>
 <h3 id="s12-1">12.1 ARP OFS IN SCALE</h3>
@@ -561,6 +576,7 @@ ol{padding-left:22px}
 <p>The projects and code the MOD builds on are credited in the README of its GitHub repository.</p>
 <h2 id="versions">APPENDIX A: VERSION HISTORY</h2>
 <p>Each build contains all earlier builds. Install only the newest one. The test results and known issues for each release are posted in the #announcements channel on Discord.</p>
+<div class="box" id="v1.24"><b>v1.24 · LONGPLAY</b><ul><li>New machine: SMEAR (6.5).</li><li>PERFORM movements are recorded into the pattern (11.4).</li><li>PERC, Monomachine and sample voices use less DSP time. PI-RC now matches the Machinedrum.</li><li>The sample knob turns like the Digitakt II's, with the FLEX buffers at the end of every bank. The library holds 250 folders.</li><li>CONTROL ALL works from the MOD's machine pages.</li><li>PERC and Monomachine machines no longer start on old tables after an update. Recordings are no longer lost or cut when made while samples load, and the metronome is not recorded.</li><li>Stereo and USB MULTI are not in this release. They stay in test builds (v1.23-t1). A stereo sample left by a test build is silent here, and is kept.</li></ul></div>
 <div class="box" id="v1.16"><b>v1.16 · VOWELS</b><ul><li>Monomachine VO-6 no longer skips notes with CONS at 37-42, 49-67 or 74-79.</li><li>A track changed from PERC, SLICE or a Monomachine machine back to another kind of machine gets its earlier VOICES back.</li></ul></div>
 <div class="box" id="v1.15"><b>v1.15 · MACROS</b><ul><li>MODULATION SETUP no longer crashes on a MIDI track's CC values (VAL1 to VAL16).</li><li>PERFORM does much less work in the audio interrupt.</li></ul></div>
 <div class="box" id="v1.14"><b>v1.14 · PERFORM</b><ul><li>PERFORM is back on: [MOD] + [FX], the eight macros, MODULATION SETUP and PERF MUTE.</li><li>MODULATION SETUP checks every name and machine-parameter lookup before using it, so a bad one shows as -- instead of crashing.</li></ul></div>
@@ -598,7 +614,7 @@ ol{padding-left:22px}
 <div class="box" id="v0.78"><b>v0.78 · ONEVOICE</b><ul><li>A track changed to PERC, SLICE or a Monomachine machine from another kind of machine starts on one voice, set through VOICE SETUP. You can raise VOICES by hand.</li><li>A change from one of these machines to another keeps the track's VOICES. Saved patterns keep the VOICES they were saved with.</li></ul></div>
 <div class="box" id="v0.77"><b>v0.77 · LIGHTER</b><ul><li>The ColdFire processor does less work in every audio frame. The slide smoother, the MUTE SRC voice pass and the sampler per-voice pass skip themselves when no function uses them. The sample voices are found in one scan per frame.</li><li>In the emulator, a frame takes 41,288 instructions, down from 42,347 in v0.76. Stock OS 1.11 takes 39,924.</li><li>The sound is unchanged. The DSP code is the same as in v0.76.</li></ul></div>
 <div class="box" id="v0.76-t4"><b>v0.76-t4 · STEREO (TEST BUILD)</b><ul><li><b>Known issue: t4 does not fix voices 9–16.</b> On the unit a stereo sample there still plays the left channel only. This is being measured; there will be no new stereo test build until it is found.</li><li>Replaces v0.76-t3. In t3, a stereo sample could still change to mono, or play out of another track, as voices were stolen and reused (UNISON does this quickly). The stereo code read the wrong voice’s track and fade from the DSP tables. It now reads them the same way as the DSP mixing loop.</li><li>All other functions are the same as in v0.76-t3. t4 is built on v0.76 and does not include the changes in v0.77 or v0.78.</li><li>Comb− and Comb+ play the left channel of a stereo sample on both sides. The recorder and FLEX still record in mono.</li></ul></div>
-<p class="dim">v0.76-t4 is listed under TEST in the patcher. v1.16 is the current release. If anything sounds wrong, return to v1.16 for everyday use. Back up the +Drive and projects first.</p>
+<p class="dim">v0.76-t4 is listed under TEST in the patcher. v1.24 is the current release. If anything sounds wrong, return to v1.24 for everyday use. Back up the +Drive and projects first.</p>
 <div class="box" id="v0.76-t3"><b>v0.76-t3 · STEREO (TEST BUILD) · WITHDRAWN</b><ul><li>Withdrawn from the patcher and replaced by v0.76-t4.</li><li>Replaces v0.76-t2. Stereo now works on every voice. In t2, a stereo sample changed to mono when the sampler used voices 9–16, and with an FM chord on the low voices the sampler could go silent until a power cycle. On a high voice, the stereo code overwrote the sound of another voice. The stereo code now uses the same voice table as the DSP pan stage.</li><li>All other functions are the same as in v0.76-t2. t3 is built on v0.76 and does not include the changes in v0.77.</li><li>Comb− and Comb+ play the left channel of a stereo sample on both sides. The recorder and FLEX still record in mono.</li></ul></div>
 <div class="box" id="v0.76-t2"><b>v0.76-t2 · STEREO (TEST BUILD) · WITHDRAWN</b><ul><li>Withdrawn from the patcher and replaced by v0.76-t3, then v0.76-t4.</li><li>Replaces v0.76-t1. Stereo samples now stay stereo. In t1, stereo samples changed to mono after a while, because a stereo note did not release its slot. A slot is now released when the sample of its note ends.</li><li>All other functions are the same as in v0.76-t1.</li></ul></div>
 <div class="box" id="v0.76-t1"><b>v0.76-t1 · STEREO (TEST BUILD) · WITHDRAWN</b><ul><li>Withdrawn from the patcher and replaced by v0.76-t3, then v0.76-t4.</li><li>v0.76 FLOW with true stereo samples. Import a stereo file in the web tool with "keep stereo" selected. The browser marks it ST, and the sample machines play it in stereo.</li><li>The left and right channels each go through the filter, overdrive, envelopes and amp of the voice with the same settings, and out to their own sides.</li><li>Up to four stereo voices play at once. A fifth voice plays the mono mix.</li><li>PREVIEW plays stereo samples in stereo. SLICE finds slices in stereo samples.</li><li>Comb− and Comb+ play the left channel of a stereo sample on both sides. The recorder and FLEX still record in mono.</li></ul></div>
